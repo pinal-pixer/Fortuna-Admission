@@ -123,19 +123,19 @@
 
 			if ( $this.find('.ast-show-comments-data').length === 0  ) {
 				var comments_count_wrapper 	= $this.find( '.comments-count-wrapper' );
-				var comment_data = '<div class="ast-show-comments-data">';
+				var comment_data = $( '<div class="ast-show-comments-data"></div>' );
 
 				$this.find( '.comment-respond' ).hide();
 
 				if ( comments_count_wrapper.length > 0 ) {
 					comments_count_wrapper.hide();
 					$this.find( '.ast-comment-list' ).hide();
-					comment_data += '<div class="ast-show-comments-count"><h3 class="comments-title">' + comments_count_wrapper.find('.comments-title').text() + '</h3></div>';
+					// Set the heading via .text() so comment/post markup is rendered as text, never parsed as HTML.
+					var comments_title = $( '<h3 class="comments-title"></h3>' ).text( comments_count_wrapper.find('.comments-title').text() );
+					comment_data.append( $( '<div class="ast-show-comments-count"></div>' ).append( comments_title ) );
 				}
 
-				comment_data += '<div class="ast-show-comments button ast-button">' + show_comments + '</div>';
-
-				comment_data += '</div>';
+				comment_data.append( $( '<div class="ast-show-comments button ast-button"></div>' ).text( show_comments ) );
 
 				$this.find( '.no-comments' ).hide();
 
@@ -215,6 +215,19 @@
 			return;
 		}
 
+		// Follow the previous-post URL only on this page's own origin; the anchor comes from rendered content.
+		try {
+			const resolved_url = new URL( post_url, window.location.href );
+
+			if ( resolved_url.origin !== window.location.origin ) {
+				return;
+			}
+
+			post_url = resolved_url.href;
+		} catch {
+			return;
+		}
+
 		// Check to see if pretty permalinks, if not then add partial-prev=1
 		if ( post_url.indexOf( '?' ) > -1 ) {
 			var np_url = post_url + '&partial-prev=1'
@@ -263,7 +276,17 @@
 
 		$.get( np_url , function( data ) {
 
-			var post = $( "<div>" + data + "</div>" );
+			const purifyConfig = {
+				ADD_TAGS: ['iframe'], // We can Add other tags as needed.
+				ADD_ATTR: ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen'], // Added required iframe attributes.
+				ALLOW_DATA_ATTR: false,
+				FORCE_BODY: true, // Keep leading <style>/<link> from the fetched post so per-post styles survive.
+			};
+
+			// Sanitize the response before jQuery builds nodes — an img onerror fires on construction, ahead of the later sanitize.
+			data = DOMPurify.sanitize( data, purifyConfig );
+
+			const post = $( "<div>" + data + "</div>" );
 
 			data = post.html(); // Returns the HTML data of the next post that was loaded.
 
@@ -276,12 +299,6 @@
 				post_ID = post_ID.replace('post-', ''); // Make sure that only the post ID remains.
 			}
 
-			const purifyConfig = {
-				ADD_TAGS: ['iframe'], // We can Add other tags as needed.
-				ADD_ATTR: ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen'], // Added required iframe attributes.
-				ALLOW_DATA_ATTR: false,
-			};
-			
 			post_html?.each( ( _, element ) => {
 				const sanitizedElement = DOMPurify.sanitize(element, purifyConfig);
 				$(content_container).append(sanitizedElement);

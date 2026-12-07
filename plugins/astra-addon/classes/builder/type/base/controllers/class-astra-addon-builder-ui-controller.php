@@ -165,10 +165,12 @@ if ( ! class_exists( 'Astra_Addon_Builder_UI_Controller' ) ) {
 												<?php if ( $show_flag && 'zz-other' !== $item['id'] ) { ?>
 													<span class="ast-lswitcher-item-<?php echo esc_attr( $builder_type ); ?>">
 														<?php
-															echo wp_kses(
-																self::fetch_flags_svg( $item['id'] ),
-																Astra_Addon_Kses::astra_addon_svg_kses_protocols()
-															);
+														// Fetch the flag SVG for the language item.
+														$flag_svg = ! empty( $item['flag'] ) ? $item['flag'] : self::fetch_flags_svg( $item['id'] );
+														echo wp_kses(
+															$flag_svg,
+															Astra_Addon_Kses::astra_addon_svg_kses_protocols()
+														);
 														?>
 													</span>
 												<?php } ?>

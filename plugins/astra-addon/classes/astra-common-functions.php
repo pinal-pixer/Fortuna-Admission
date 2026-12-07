@@ -935,3 +935,174 @@ if ( ! function_exists( 'astra_parse_selector' ) ) {
 		return implode( ', ', $filtered_selectors );
 	}
 }
+
+/**
+ * Recursively sanitize a value or array of values using sanitize_text_field.
+ *
+ * @param array|string $data Data to sanitize.
+ * @return array|string Sanitized data.
+ * @since 4.12.5
+ */
+function astra_addon_sanitize_recursive( $data ) {
+	if ( ! is_array( $data ) ) {
+		return sanitize_text_field( $data );
+	}
+
+	foreach ( $data as $key => $value ) {
+		$data[ $key ] = astra_addon_sanitize_recursive( $value );
+	}
+	return $data;
+}
+
+/**
+ * Sanitize a CSS value based on the expected type.
+ *
+ * Use this for any stored value written into a generated stylesheet: esc_attr() and
+ * esc_url() are not CSS-context escapes and leave the characters that close a rule.
+ *
+ * @param string $value The raw value to sanitize.
+ * @param string $type  The type of CSS value. Accepts 'spacing' (appends px to plain
+ *                      numbers), and since 4.13.11 'color', 'length', 'number' (a plain
+ *                      number for callers that append the unit) and 'url'.
+ *                      Default 'spacing'.
+ *
+ * @return string Sanitized value, or empty string if invalid.
+ *
+ * @since 4.12.5
+ */
+function astra_addon_sanitize_css_value( $value, $type = 'spacing' ) {
+	if ( ! is_scalar( $value ) ) {
+		return '';
+	}
+
+	// URLs skip sanitize_text_field(): it strips percent-encoded octets such as %20. Whitespace is rejected below anyway.
+	$value = 'url' === $type ? trim( (string) $value ) : sanitize_text_field( (string) $value );
+	if ( '' === $value ) {
+		return '';
+	}
+
+	switch ( $type ) {
+		case 'spacing':
+			if ( is_numeric( $value ) ) {
+				return $value . 'px';
+			}
+			return preg_match( '/^\d*\.?\d+(px|em|rem|%|vh|vw)$/', $value ) ? $value : '';
+			break;
+
+		case 'color':
+			$is_valid = preg_match( '/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value )
+				|| preg_match( '/^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*[0-9a-z.%\s,\/+-]+\)$/i', $value )
+				|| preg_match( '/^var\(\s*--[a-z0-9_-]+\s*\)$/i', $value )
+				|| preg_match( '/^[a-z]+$/i', $value );
+			return $is_valid ? $value : '';
+
+		case 'length':
+			if ( preg_match( '/^-?(?:\d+|\d*\.\d+)(?:px|em|rem|%|vh|vw|vmin|vmax|svh|lvh|dvh|svw|lvw|dvw|ch|ex|lh|rlh|cqw|cqh|cqi|cqb|cqmin|cqmax|pt|pc|cm|mm|in|q)?$/i', $value )
+				|| preg_match( '/^(?:inherit|initial|unset|revert)$/i', $value ) ) {
+				return $value;
+			}
+
+			// Single-level calc()/clamp()/min()/max(). No nested parentheses (blocks a smuggled url()), and no
+			// comment opener or closer even once whitespace is removed, as the CSS minifier drops spaces.
+			if ( preg_match( '/^(?:calc|clamp|min|max)\([0-9a-z.%\s,+*\/-]+\)$/i', $value ) ) {
+				$compact = str_replace( array( ' ', "\t", "\n", "\r", "\f", "\v" ), '', $value );
+				return false === strpos( $compact, '/*' ) && false === strpos( $compact, '*/' ) ? $value : '';
+			}
+			return '';
+
+		case 'number':
+			return preg_match( '/^\d+(?:\.\d+)?$/', $value ) ? $value : '';
+
+		case 'url':
+			// Each of these could end url(), end the declaration, or open a CSS comment that the minifier strips.
+			return ! preg_match( '/[\s()\'"\\\\;{}<>*]/', $value ) && '' !== esc_url_raw( $value ) ? $value : '';
+
+		default:
+			return '';
+	}
+}
+
+/**
+ * Return theme options from the database, bypassing option filters.
+ *
+ * This function exists in the theme though included here to prevent errors caused by version mismatches with the theme.
+ */
+if ( ! function_exists( 'astra_get_raw_options' ) ) {
+
+	/**
+	 * Retrieve the astra-settings option value without `pre_option_` / `option_` filters applied.
+	 *
+	 * Plugins like WPML String Translation filter `option_astra-settings` to replace registered
+	 * admin texts (header/footer HTML, button labels, etc.) with translations for the current
+	 * language. Reading the option through that filter and writing the whole array back would
+	 * permanently save translated strings into the database. Any read-modify-write of the full
+	 * options array must read through this function instead of get_option().
+	 *
+	 * @param mixed $default_value Value to return if the option does not exist.
+	 * @return mixed The stored theme options array, or $default_value if not set.
+	 *
+	 * @since 4.13.7
+	 */
+	function astra_get_raw_options( $default_value = array() ) {
+		$detached      = astra_detach_option_filters();
+		$theme_options = get_option( ASTRA_THEME_SETTINGS, $default_value );
+		astra_restore_option_filters( $detached );
+
+		return $theme_options;
+	}
+}
+
+/**
+ * Detach the astra-settings option filters.
+ *
+ * This function exists in the theme though included here to prevent errors caused by version mismatches with the theme.
+ */
+if ( ! function_exists( 'astra_detach_option_filters' ) ) {
+
+	/**
+	 * Detach all `pre_option_` / `option_` filters registered for astra-settings.
+	 *
+	 * @return array Detached hooks, keyed by hook name. Pass to astra_restore_option_filters().
+	 *
+	 * @since 4.13.7
+	 */
+	function astra_detach_option_filters() {
+		global $wp_filter;
+
+		$hooks    = array( 'pre_option_' . ASTRA_THEME_SETTINGS, 'option_' . ASTRA_THEME_SETTINGS );
+		$detached = array();
+
+		foreach ( $hooks as $hook ) {
+			if ( isset( $wp_filter[ $hook ] ) ) {
+				$detached[ $hook ] = $wp_filter[ $hook ];
+				unset( $wp_filter[ $hook ] );
+			}
+		}
+
+		return $detached;
+	}
+}
+
+/**
+ * Restore previously detached astra-settings option filters.
+ *
+ * This function exists in the theme though included here to prevent errors caused by version mismatches with the theme.
+ */
+if ( ! function_exists( 'astra_restore_option_filters' ) ) {
+
+	/**
+	 * Re-attach option filters detached via astra_detach_option_filters().
+	 *
+	 * @param array $detached Detached hooks, keyed by hook name.
+	 * @return void
+	 *
+	 * @since 4.13.7
+	 */
+	function astra_restore_option_filters( $detached ) {
+		global $wp_filter;
+
+		foreach ( $detached as $hook => $callbacks ) {
+			$wp_filter[ $hook ] = $callbacks; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restoring the filters detached in astra_detach_option_filters().
+		}
+	}
+}

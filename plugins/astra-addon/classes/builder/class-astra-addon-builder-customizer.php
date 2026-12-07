@@ -162,22 +162,33 @@ final class Astra_Addon_Builder_Customizer {
 			return;
 		}
 
-		// Base Dynamic CSS.
+		// Bail early if the header/footer builder is inactive — the bundled scripts only drive builder components.
+		if ( false === astra_addon_builder_helper()->is_header_footer_builder_active ) {
+			return;
+		}
+
+		$dir_name    = SCRIPT_DEBUG ? 'unminified' : 'minified';
+		$file_prefix = SCRIPT_DEBUG ? '' : '.min';
+
+		$bundle_handle = 'ahfb-addon-base-customizer-preview';
+
+		// Bundled builder component preview scripts (base + all components).
 		wp_enqueue_script(
-			'ahfb-addon-base-customizer-preview',
-			ASTRA_EXT_URI . 'classes/builder/type/base/assets/js/customizer-preview.js',
-			array( 'customize-preview' ),
+			$bundle_handle,
+			ASTRA_EXT_URI . 'classes/builder/type/assets/js/' . $dir_name . '/customizer-preview' . $file_prefix . '.js',
+			array( 'customize-preview', 'ahfb-builder-customizer-preview', 'astra-addon-customizer-preview-js', 'astra-addon-customizer-preview-helper' ),
 			ASTRA_EXT_VER,
 			true
 		);
 
-		// Localize variables for Astra Breakpoints JS.
+		// Single localized object consumed by every bundled component preview script.
 		wp_localize_script(
-			'ahfb-addon-base-customizer-preview',
+			$bundle_handle,
 			'astraBuilderPreview',
 			array(
 				'tablet_break_point' => astra_addon_get_tablet_breakpoint(),
 				'mobile_break_point' => astra_addon_get_mobile_breakpoint(),
+				'component_limit'    => astra_addon_builder_helper()->component_limit,
 			)
 		);
 	}

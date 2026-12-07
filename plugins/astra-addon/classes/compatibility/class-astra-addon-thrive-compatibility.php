@@ -64,7 +64,8 @@ if ( ! class_exists( 'Astra_Addon_Thrive_Compatibility' ) ) {
 				$tve_content = str_replace( 'id="tve_editor"', '', $tve_content );
 			}
 
-			echo do_shortcode( $tve_content );
+			// the_content already ran do_shortcode(); no second pass over the rendered output (reflected request text would execute).
+			echo $tve_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted the_content-filtered output.
 
 			wp_reset_postdata();
 		}

@@ -395,6 +395,31 @@ if ( ! class_exists( 'Astra_Customizer_Colors_Archive' ) ) {
 					'name'              => 'blog-read-more-h-color',
 					'title'             => __( 'Read More Color', 'astra-addon' ),
 				),
+
+				/**
+				 * Option: Post Content Text Background
+				 * Location: Custom Post Types > Blog / Archive > Design > Post Content
+				 */
+				array(
+					'name'              => ASTRA_THEME_SETTINGS . '[post-card-content-text-background]',
+					'default'           => astra_get_option( 'post-card-content-text-background' ),
+					'type'              => 'control',
+					'control'           => 'ast-color',
+					'section'           => 'section-blog',
+					'priority'          => 3,
+					'title'             => __( 'Text Background', 'astra-addon' ),
+					'transport'         => 'postMessage',
+					'sanitize_callback' => array( 'Astra_Customizer_Sanitizes', 'sanitize_alpha_color' ),
+					'context'           => array(
+						astra_addon_builder_helper()->design_tab_config,
+						'relation' => 'AND',
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[blog-layout]',
+							'operator' => '===',
+							'value'    => 'blog-layout-6',
+						),
+					),
+				),
 			);
 
 			// Option: Box shadow controls.

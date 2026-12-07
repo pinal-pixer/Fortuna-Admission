@@ -480,7 +480,19 @@ if ( ! class_exists( 'Astra_Ext_Sticky_Header_Loader' ) ) {
 		 * Customizer Preview
 		 */
 		public function preview_scripts() {
-			wp_register_script( 'astra-sticky-header-customizer-preview-js', ASTRA_ADDON_EXT_STICKY_HEADER_URI . 'assets/js/unminified/customizer-preview.js', array( 'customize-preview', 'astra-customizer-preview-js' ), ASTRA_EXT_VER, true );
+			if ( SCRIPT_DEBUG ) {
+				$js_path = 'assets/js/unminified/customizer-preview.js';
+			} else {
+				$js_path = 'assets/js/minified/customizer-preview.min.js';
+			}
+
+			wp_register_script(
+				'astra-sticky-header-customizer-preview-js',
+				ASTRA_ADDON_EXT_STICKY_HEADER_URI . $js_path,
+				array( 'customize-preview', 'astra-customizer-preview-js' ),
+				ASTRA_EXT_VER,
+				true
+			);
 
 			$sticky_header_style   = astra_get_option( 'sticky-header-style' );
 			$sticky_hide_on_scroll = astra_get_option( 'sticky-hide-on-scroll' );

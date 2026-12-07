@@ -643,9 +643,12 @@ class WPCode_Admin_Page_Tools extends WPCode_Admin_Page {
 				unset( $snippet['id'] );
 			}
 
-			$snippet         = apply_filters( 'wpcode_import_snippet_data', $snippet );
-			$snippet['code'] = isset( $snippet['code'] ) ? wp_slash( $snippet['code'] ) : '';
-			$new_snippet     = new WPCode_Snippet( $snippet );
+			// save() and wp_insert_post() unslash, so slash first, as library installs do before their filter.
+			$snippet = apply_filters( 'wpcode_import_snippet_data', wp_slash( $snippet ) );
+			if ( ! isset( $snippet['code'] ) ) {
+				$snippet['code'] = '';
+			}
+			$new_snippet = new WPCode_Snippet( $snippet );
 			$new_snippet->save();
 
 		}

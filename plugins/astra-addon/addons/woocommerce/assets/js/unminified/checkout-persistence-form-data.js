@@ -1,57 +1,92 @@
 /**
- * Checkout Labels as Placeholders
+ * Checkout Persistence Form Data
  *
  * @package Astra Addon
  * @since 1.1.0
  */
-jQuery( function( $ ) {
-	var ast_check_is_local_storage = function(){ 
-		var test = 'test';
+
+jQuery( function ( $ ) {
+	const storageKey = 'ast_checkout_form';
+	const checkoutForm = $( 'form.woocommerce-checkout' );
+
+	const isLocalStorageAvailable = () => {
+		const testKey = 'test';
+
 		try {
-			localStorage.setItem(test, test);
-			localStorage.removeItem(test);
+			localStorage.setItem( testKey, testKey );
+			localStorage.removeItem( testKey );
+
 			return true;
-		} catch(e) {
+		} catch ( e ) {
 			return false;
 		}
-	}
+	};
 
-	if ( false === ast_check_is_local_storage() ) {
+	if ( ! isLocalStorageAvailable() ) {
 		return;
 	}
 
-	var ast_form_data = {
-		set : function (){
-			
-			var checkout_data 	= [];
-			var checkout_form 	= $('form.woocommerce-checkout');
-			
-			localStorage.removeItem('ast_checkout_form');
+	const astFormData = {
+		/**
+		 * Stores the checkout form data in local storage.
+		 */
+		set() {
+			const checkoutData = [];
 
-			checkout_form.find('input[type=text], select').each(function(){
-				checkout_data.push({ name: this.name, value: this.value});
-			});
+			localStorage.removeItem( storageKey );
 
-			ast_checkout_form = JSON.stringify(checkout_data);
-			localStorage.setItem('ast_checkout_form', ast_checkout_form);
+			checkoutForm.find( 'input[type="text"], select' ).each( function () {
+				if ( ! this.name ) {
+					return;
+				}
+
+				checkoutData.push( {
+					name: this.name,
+					value: this.value,
+				} );
+			} );
+
+			localStorage.setItem( storageKey, JSON.stringify( checkoutData ) );
 		},
-		get : function (){
-			
-	
-			if( localStorage.getItem('ast_checkout_form') != null ){
-				
-				checkout_data = JSON.parse( localStorage.getItem('ast_checkout_form') );
-				
-				for (var i = 0; i < checkout_data.length; i++) {
-					$('form.woocommerce-checkout [name='+checkout_data[i].name+']').val(checkout_data[i].value);
+
+		/**
+		 * Restores the checkout form data from local storage.
+		 */
+		get() {
+			const storedData = localStorage.getItem( storageKey );
+
+			if ( storedData === null ) {
+				return;
+			}
+
+			let checkoutData;
+
+			try {
+				checkoutData = JSON.parse( storedData );
+			} catch ( e ) {
+				checkoutData = null;
+			}
+
+			if ( ! Array.isArray( checkoutData ) ) {
+				localStorage.removeItem( storageKey );
+				return;
+			}
+
+			for ( const field of checkoutData ) {
+				if ( ! field || ! field.name ) {
+					continue;
+				}
+
+				try {
+					checkoutForm.find( `[name="${ field.name }"]` ).val( field.value );
+				} catch ( e ) {
+					// A malformed field name must not stop restoring the remaining fields.
 				}
 			}
-		}
-	}
-	
-	ast_form_data.get();
-	
-	$("form.woocommerce-checkout input, form.woocommerce-checkout select").change( function() {
-		ast_form_data.set();
-	});
-});
+		},
+	};
+
+	astFormData.get();
+
+	checkoutForm.on( 'change', 'input, select', astFormData.set );
+} );

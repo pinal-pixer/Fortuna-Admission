@@ -165,9 +165,10 @@
 
 			var edd_checkout_content_max_width = wp.customize('astra-settings[edd-checkout-content-max-width]').get();
 
-			if ( 'custom' === value  && undefined !== astAddonTabletBreakpoint.value ) {
+			const tabletBreakpoint = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.tabletBreakPoint : 768;
+			if ( 'custom' === value ) {
 
-				dynamicStyle += '@media (min-width: ' + astAddonTabletBreakpoint.value + 'px) {'
+				dynamicStyle += '@media (min-width: ' + ( parseInt( tabletBreakpoint ) + 1 ) + 'px) {'
 				dynamicStyle += '.edd-checkout #edd_checkout_wrap {';
 				dynamicStyle += 'max-width: ' + edd_checkout_content_max_width + 'px;';
 				dynamicStyle += 'margin: 0 auto;';

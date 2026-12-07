@@ -295,9 +295,15 @@
 	 * Sticky Above Header background color opacity
 	 */
 	wp.customize( 'astra-settings[sticky-header-logo-width]', function( setting ) {
-		setting.bind( function( logo_width ) {
+		setting.bind( function( logo_width, old_logo_width ) {
 			let tabletBreakPoint    = astraCustomizer.tablet_breakpoint || 921,
 				mobileBreakPoint    = astraCustomizer.mobile_breakpoint || 544;
+
+			// A cleared device can't be undone client-side over the saved CSS, so rebuild it.
+			if ( old_logo_width && [ 'desktop', 'tablet', 'mobile' ].some( ( device ) => '' !== old_logo_width[ device ] && '' === logo_width[ device ] ) ) {
+				wp.customize.preview.send( 'refresh' );
+				return;
+			}
 
 			if ( logo_width['desktop'] != '' || logo_width['tablet'] != '' || logo_width['mobile'] != '' ) {
 				var dynamicStyle = `.ast-hfb-header .site-logo-img .sticky-custom-logo img {
@@ -334,6 +340,20 @@
 						width: ${logo_width['mobile']}px !important;
 					}
 				}`
+
+				// Skip empty devices so they inherit the larger breakpoint instead of an invalid "px".
+				const shrinkLogoSelector = 'body #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo';
+				const shrinkLogoCss      = ( width ) => `${ shrinkLogoSelector } { --ast-sticky-shrink-logo-width: ${ width }px; max-width: ${ width }px; }`;
+				if ( logo_width['desktop'] !== '' ) {
+					dynamicStyle += shrinkLogoCss( logo_width['desktop'] );
+				}
+				if ( logo_width['tablet'] !== '' ) {
+					dynamicStyle += `@media( max-width: ${tabletBreakPoint}px ) { ${ shrinkLogoCss( logo_width['tablet'] ) } }`;
+				}
+				if ( logo_width['mobile'] !== '' ) {
+					dynamicStyle += `@media( max-width: ${mobileBreakPoint}px ) { ${ shrinkLogoCss( logo_width['mobile'] ) } }`;
+				}
+
 				astra_add_dynamic_css( 'sticky-header-logo-width', dynamicStyle );
 			}
 			else{

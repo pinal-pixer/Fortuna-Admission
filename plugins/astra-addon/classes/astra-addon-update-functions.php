@@ -176,7 +176,8 @@ function astra_addon_background_updater_4_8_4() {
  * @return void
  */
 function astra_addon_background_updater_4_9_2() {
-	$theme_options = astra_get_options();
+	// Plain get_option, not astra_get_options — its request-static cache may hold a filtered copy that would bypass the updater filter detach.
+	$theme_options = get_option( 'astra-settings', array() );
 	if ( ! isset( $theme_options['v4-9-2-comp'] ) ) {
 		$theme_options['v4-9-2-comp'] = false;
 		update_option( 'astra-settings', $theme_options );
@@ -192,8 +193,8 @@ function astra_addon_background_updater_4_9_2() {
 function astra_addon_background_updater_4_10_0() {
 	// Retrieve the installed time and optin status of BSF Analytics and update it as per product specific key.
 	$analytics_options = array(
-		'bsf_analytics_installed_time' => 'astra_analytics_installed_time',
-		'bsf_analytics_optin'          => 'astra_analytics_optin',
+		'bsf_analytics_installed_time' => 'astra_usage_installed_time',
+		'bsf_analytics_optin'          => 'astra_usage_optin',
 	);
 
 	foreach ( $analytics_options as $source => $target ) {
@@ -214,9 +215,50 @@ function astra_addon_background_updater_4_10_0() {
  * @return void
  */
 function astra_addon_background_updater_4_11_3() {
-	$theme_options = astra_get_options();
+	// Plain get_option, not astra_get_options — its request-static cache may hold a filtered copy that would bypass the updater filter detach.
+	$theme_options = get_option( 'astra-settings', array() );
 	if ( ! isset( $theme_options['load_more_btn_comp'] ) ) {
 		$theme_options['load_more_btn_comp'] = false;
 		update_option( 'astra-settings', $theme_options );
 	}
+}
+
+/**
+ * Background updater function for addon v4.13.11
+ *
+ * Sticky Logo Width now also sizes the shrunk site logo. Clear a width left over from a separate sticky logo so existing sites don't change.
+ *
+ * @since 4.13.11
+ * @return void
+ */
+function astra_addon_background_updater_4_13_11() {
+	// Plain get_option, not astra_get_options — its request-static cache may hold a filtered copy that would bypass the updater filter detach.
+	$theme_options = get_option( 'astra-settings', array() );
+	$logo_width    = isset( $theme_options['sticky-header-logo-width'] ) && is_array( $theme_options['sticky-header-logo-width'] ) ? $theme_options['sticky-header-logo-width'] : array();
+
+	$has_sticky_logo   = ! empty( $theme_options['different-sticky-logo'] ) && ! empty( $theme_options['sticky-header-logo'] );
+	$is_shrink_enabled = ! isset( $theme_options['header-main-shrink'] ) || ! empty( $theme_options['header-main-shrink'] );
+	$has_sticky_row    = ! empty( $theme_options['header-main-stick'] ) || ! empty( $theme_options['header-above-stick'] ) || ! empty( $theme_options['header-below-stick'] );
+
+	// Only sites where the shrunk-logo rule applies (shrink plus a sticky row) can change.
+	if ( ! $is_shrink_enabled || ! $has_sticky_row || $has_sticky_logo || '' === implode( '', array_map( 'strval', $logo_width ) ) ) {
+		return;
+	}
+
+	// An SVG logo already used this width in the shrunk header, so keep it there.
+	$logos = array(
+		wp_get_attachment_url( get_theme_mod( 'custom_logo' ) ),
+		isset( $theme_options['mobile-header-logo'] ) ? $theme_options['mobile-header-logo'] : '',
+		isset( $theme_options['transparent-header-logo'] ) ? $theme_options['transparent-header-logo'] : '',
+	);
+
+	foreach ( $logos as $logo ) {
+		// Extension from the URL, not wp_check_filetype(), which misses SVG when it isn't an allowed upload type.
+		if ( $logo && 'svg' === strtolower( pathinfo( (string) wp_parse_url( $logo, PHP_URL_PATH ), PATHINFO_EXTENSION ) ) ) {
+			return;
+		}
+	}
+
+	unset( $theme_options['sticky-header-logo-width'] );
+	update_option( 'astra-settings', $theme_options );
 }

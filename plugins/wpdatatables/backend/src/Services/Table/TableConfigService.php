@@ -409,9 +409,17 @@ class TableConfigService
             'dark',
             'raspberry-cream',
             'mojito',
-            'dark-mojito']) ? $table->tableSkin : get_option('wdtBaseSkin');
+            'dark-mojito',
+            'prism', 'aurora', 'editorial']) ? $table->tableSkin : get_option('wdtBaseSkin');
 
         // Preparing the config
+        // Keep the opt-in safe public-source reader when the classic editor rebuilds config.
+        $tabellaPublicSource = !empty($table->tabella_public_source);
+        if (!empty($table->id)) {
+            $previous = $this->tableRepository->findRowById((int)$table->id);
+            $tabellaPublicSource = $previous && !empty(json_decode($previous->advanced_settings, true)['tabella_public_source']);
+        }
+        $tabellaPublicSource = $tabellaPublicSource && ($table->file_location ?? '') === 'wp_any_url' && in_array($table->table_type, ['csv','xls','json'], true);
         $tableConfig = array(
             'title' => $table->title,
             'show_title' => $table->show_title,
@@ -496,6 +504,7 @@ class TableConfigService
                     'simple_template_id' => $table->simple_template_id,
                     'customRowDisplay' => $table->customRowDisplay,
                     'customStringEmptyFiltering' => $table->customStringEmptyFiltering,
+                    'tabella_public_source' => $tabellaPublicSource,
                     'loader' => $table->loader,
                     'showCartInformation' => $table->showCartInformation,
                     'index_column' => $table->index_column,
@@ -1110,6 +1119,69 @@ class TableConfigService
     }
 
     /**
+     * Rewrites the text values of a manual table column into the SQL format of
+     * the date/datetime/time type the column is about to be altered to.
+     * Values that cannot be read as a date or time become NULL.
+     *
+     * @param mixed  $connection
+     * @param string $tableName
+     * @param string $columnName
+     * @param string $columnType date, datetime or time
+     */
+    private function convertManualColumnValuesToTemporal($connection, $tableName, $columnName, $columnType)
+    {
+        global $wpdb;
+
+        $isSeparate = Connection::isSeparate($connection);
+        $sql = $isSeparate ? Connection::getInstance($connection) : null;
+        $selectQuery = "SELECT wdt_ID, {$columnName} AS wdt_value FROM {$tableName} WHERE {$columnName} IS NOT NULL";
+        $rows = $isSeparate ? $sql->getAssoc($selectQuery) : $wpdb->get_results($selectQuery, ARRAY_A);
+        // getAssoc() on a separate connection also returns false for an empty result
+        if (!$isSeparate && $wpdb->last_error !== '') {
+            throw new Exception(__('The column values could not be read, so the column type was not changed.', 'wpdatatables'));
+        }
+        if (empty($rows)) {
+            return;
+        }
+
+        $formats = ['date' => 'Y-m-d', 'datetime' => 'Y-m-d H:i:s', 'time' => 'H:i:s'];
+        $dateFormat = get_option('wdtDateFormat');
+        $converted = [];
+
+        foreach ($rows as $row) {
+            $value = trim((string)$row['wdt_value']);
+            if (!array_key_exists($value, $converted)) {
+                if ($value === '') {
+                    $timestamp = false;
+                } else if ($columnType === 'time' || preg_match('/^\d{4}-\d{1,2}-\d{1,2}/', $value)) {
+                    $timestamp = strtotime($value);
+                } else {
+                    $timestamp = ToolsService::wdtConvertStringToUnixTimestamp($value, $dateFormat);
+                }
+                $converted[$value] = ($timestamp === false || $timestamp === '' || $timestamp === null)
+                    ? null
+                    : date($formats[$columnType], (int)$timestamp);
+            }
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            $cases = '';
+            $ids = [];
+            foreach ($chunk as $row) {
+                $id = (int)$row['wdt_ID'];
+                $newValue = $converted[trim((string)$row['wdt_value'])];
+                $ids[] = $id;
+                $cases .= " WHEN {$id} THEN " . ($newValue === null ? 'NULL' : ToolsService::prepareSearchLiteral($newValue, $connection));
+            }
+            $updateQuery = "UPDATE {$tableName} SET {$columnName} = CASE wdt_ID{$cases} END WHERE wdt_ID IN (" . implode(',', $ids) . ')';
+            $updated = $isSeparate ? $sql->doQuery($updateQuery) : $wpdb->query($updateQuery);
+            if ($updated === false) {
+                throw new Exception(__('The column values could not be converted, so the column type was not changed.', 'wpdatatables'));
+            }
+        }
+    }
+
+    /**
      * Save the columns for the table in DB
      *
      * @param $frontendColumns array of column config objects in front-end format
@@ -1309,8 +1381,18 @@ class TableConfigService
                 $mysql_table_name = $table_config->mysql_table_name;
                 $alterQuery = "ALTER TABLE {$mysql_table_name} MODIFY COLUMN {$columnConfig['orig_header']} {$newType}";
                 $alterQueryNull = '';
-                if (in_array($newType, ['date', 'datetime', 'time'])
-                    && !in_array($columnsTypesArray[$column->getOriginalHeader()], ['date', 'datetime'])) {
+                $previousType = $columnsTypesArray[$column->getOriginalHeader()];
+                $isTemporalType = in_array($columnConfig['column_type'], ['date', 'datetime', 'time'], true);
+                if ($isTemporalType && !in_array($previousType, ['int', 'float', 'date', 'datetime', 'time'], true)) {
+                    // Text values are converted to the new type instead of being cleared
+                    $this->convertManualColumnValuesToTemporal(
+                        $table->connection,
+                        $mysql_table_name,
+                        $columnConfig['orig_header'],
+                        $columnConfig['column_type']
+                    );
+                } else if (in_array($newType, ['date', 'datetime', 'time'])
+                    && !in_array($previousType, ['date', 'datetime'])) {
                     $alterQueryNull = "UPDATE {$mysql_table_name} SET {$columnConfig['orig_header']} = null";
                 }
 

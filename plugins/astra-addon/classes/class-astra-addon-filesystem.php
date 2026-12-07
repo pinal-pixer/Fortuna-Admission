@@ -34,8 +34,12 @@ class Astra_Addon_Filesystem {
 	/**
 	 * Get WP_Filesystem instance.
 	 *
+	 * Returns null when WP_Filesystem() fails to initialise (e.g. FTP method
+	 * selected without valid credentials), preventing fatal errors when callers
+	 * invoke filesystem methods on a partially initialised global.
+	 *
 	 * @since 2.6.4
-	 * @return WP_Filesystem
+	 * @return \WP_Filesystem_Base|null Filesystem instance, or null on failure.
 	 */
 	public function get_filesystem() {
 		global $wp_filesystem;
@@ -46,11 +50,22 @@ class Astra_Addon_Filesystem {
 			$context = apply_filters( 'request_filesystem_credentials_context', false ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 
 			add_filter( 'request_filesystem_credentials', array( $this, 'request_filesystem_credentials' ) );
-
-			$creds = request_filesystem_credentials( site_url(), '', false, $context, null );
-
-			WP_Filesystem( $creds, $context );
+			$creds  = request_filesystem_credentials( site_url(), '', false, $context, null );
+			$result = WP_Filesystem( $creds, $context );
 			remove_filter( 'request_filesystem_credentials', array( $this, 'request_filesystem_credentials' ) );
+
+			// WP_Filesystem() returns true only when fully connected; false covers
+			// missing credentials, wrong password, and connect() failures alike.
+			if ( true !== $result ) {
+				return null;
+			}
+		}
+
+		// Secondary guard: WP_Filesystem() always sets the global before returning its
+		// status, so a previously-failed call (e.g. from load_filesystem()) leaves a
+		// partially-initialised FTP object behind. Reject it before callers use it.
+		if ( ! $wp_filesystem || $wp_filesystem->errors->has_errors() ) {
+			return null;
 		}
 
 		// Set the permission constants if not already set.
@@ -104,8 +119,14 @@ class Astra_Addon_Filesystem {
 	public function maybe_create_uploads_dir( $dir ) {
 		// Create the upload dir if it doesn't exist.
 		if ( ! file_exists( $dir ) ) {
+			$filesystem = astra_addon_filesystem()->get_filesystem();
+			if ( ! $filesystem ) {
+				astra_addon_filesystem()->update_filesystem_access_status( false );
+				return false;
+			}
+
 			// Create the directory.
-			$status = astra_addon_filesystem()->get_filesystem()->mkdir( $dir );
+			$status = $filesystem->mkdir( $dir );
 
 			// IF a directory cannot be created, return with false status.
 			if ( false === $status ) {
@@ -114,7 +135,7 @@ class Astra_Addon_Filesystem {
 			}
 
 			// Add an index file for security.
-			astra_addon_filesystem()->get_filesystem()->put_contents( $dir . 'index.php', '' );
+			$filesystem->put_contents( $dir . 'index.php', '' );
 		}
 
 		return true;
@@ -183,10 +204,14 @@ class Astra_Addon_Filesystem {
 	 * @param String $file Path to the file or directory.
 	 * @param bool   $recursive If set to true, changes file group recursively.
 	 * @param bool   $type Type of resource. 'f' for file, 'd' for directory.
-	 * @return void
+	 * @return bool True on success, false on failure or when filesystem is unavailable.
 	 */
 	public function delete( $file, $recursive = false, $type = false ) {
-		astra_addon_filesystem()->get_filesystem()->delete( $file, $recursive, $type );
+		$filesystem = astra_addon_filesystem()->get_filesystem();
+		if ( ! $filesystem ) {
+			return false;
+		}
+		return $filesystem->delete( $file, $recursive, $type );
 	}
 
 	/**
@@ -198,7 +223,11 @@ class Astra_Addon_Filesystem {
 	 * @return bool $put_content returns false if file write is not successful.
 	 */
 	public function put_contents( $file_path, $style_data ) {
-		return astra_addon_filesystem()->get_filesystem()->put_contents( $file_path, $style_data );
+		$filesystem = astra_addon_filesystem()->get_filesystem();
+		if ( ! $filesystem ) {
+			return false;
+		}
+		return $filesystem->put_contents( $file_path, $style_data );
 	}
 
 	/**
@@ -209,6 +238,10 @@ class Astra_Addon_Filesystem {
 	 * @return bool $get_contents Gets te file contents.
 	 */
 	public function get_contents( $file_path ) {
-		return astra_addon_filesystem()->get_filesystem()->get_contents( $file_path );
+		$filesystem = astra_addon_filesystem()->get_filesystem();
+		if ( ! $filesystem ) {
+			return false;
+		}
+		return $filesystem->get_contents( $file_path );
 	}
 }

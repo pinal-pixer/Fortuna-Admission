@@ -142,6 +142,7 @@ class PluginLoader {
 
 		if ( is_admin() ) {
 			Core\Admin::init();
+			Core\WhiteLabel::init();
 		}
 
 		( new License_Handler() )->init();
@@ -201,7 +202,7 @@ class PluginLoader {
 			$activation_url = wp_nonce_url( 'plugins.php?action=activate&amp;plugin=' . $plugin . '&amp;plugin_status=all&amp;paged=1&amp;s', 'activate-plugin_' . $plugin );
 
 			$message  = '<h3>' . esc_html__( 'Activate the Spectra Plugin', 'spectra-pro' ) . '</h3>';
-			$message .= '<p>' . esc_html__( 'Before you can use all the features of Spectra Pro, you need to activate the Spectra plugin first.', 'spectra-pro' ) . '</p>';
+			$message .= '<p>' . esc_html__( 'Before you can use all the features of Spectra Legacy Pro, you need to activate the Spectra Legacy plugin first.', 'spectra-pro' ) . '</p>';
 			$message .= '<p>' . sprintf( '<a href="%s" class="button-primary">%s</a>', $activation_url, esc_html__( 'Activate Now', 'spectra-pro' ) ) . '</p>';
 		} else {
 			if ( ! current_user_can( 'install_plugins' ) ) {
@@ -211,7 +212,7 @@ class PluginLoader {
 			$install_url = wp_nonce_url( self_admin_url( 'update.php?action=install-plugin&plugin=ultimate-addons-for-gutenberg' ), 'install-plugin_ultimate-addons-for-gutenberg' );
 
 			$message  = '<h3>' . esc_html__( 'Install and Activate the Spectra Plugin', 'spectra-pro' ) . '</h3>';
-			$message .= '<p>' . esc_html__( 'Before you can use all the features of Spectra Pro, you need to install and activate the Spectra plugin first.', 'spectra-pro' ) . '</p>';
+			$message .= '<p>' . esc_html__( 'Before you can use all the features of Spectra Legacy Pro, you need to install and activate the Spectra Legacy plugin first.', 'spectra-pro' ) . '</p>';
 			$message .= '<p>' . sprintf( '<a href="%s" class="button-primary">%s</a>', $install_url, esc_html__( 'Install Spectra', 'spectra-pro' ) ) . '</p>';
 		}//end if
 
@@ -235,7 +236,7 @@ class PluginLoader {
 		$file_path = 'ultimate-addons-for-gutenberg/ultimate-addons-for-gutenberg.php';
 
 		$upgrade_link = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' ) . $file_path, 'upgrade-plugin_' . $file_path );
-		$message      = '<p>' . esc_html__( 'Spectra Pro is not working because you are using an old version of Spectra.', 'spectra-pro' ) . '</p>';
+		$message      = '<p>' . esc_html__( 'Spectra Legacy Pro is not working because you are using an old version of Spectra Legacy.', 'spectra-pro' ) . '</p>';
 		$message     .= '<p>' . sprintf( '<a href="%s" class="button-primary">%s</a>', $upgrade_link, esc_html__( 'Update Spectra Now', 'spectra-pro' ) ) . '</p>';
 
 		// Phpcs ignore comment is required as $message variable is already escaped.
@@ -257,7 +258,7 @@ class PluginLoader {
 			'popup_title'       => 'Quick Feedback',
 			'support_url'       => 'https://wpspectra.com/contact/',
 			// Translators: Message asking users for deactivation feedback. %1s is the product name.
-			'popup_description' => sprintf( 'If you have a moment, please share why you are deactivating %1s:', 'Spectra Pro' ),
+			'popup_description' => sprintf( 'If you have a moment, please share why you are deactivating %1s:', 'Spectra Legacy Pro' ),
 			'show_on_screens'   => [ 'plugins' ],
 			'plugin_version'    => SPECTRA_PRO_VER,
 		];

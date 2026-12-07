@@ -73,6 +73,15 @@ class Astra_Language_Switcher_Component_Configs {
 		}
 
 		/**
+		 * Filter to add additional languages in Language Switcher component.
+		 * Format: array( label: 'Language Name', value: 'language-code' )
+		 *
+		 * @param array $additional_languages Additional Languages.
+		 * @since 4.11.12
+		 */
+		$additional_languages = apply_filters( 'astra_language_switcher_additional_languages', array() );
+
+		/**
 		 * These options are related to Header Section - language switcher.
 		 */
 		$_configs = array(
@@ -96,19 +105,20 @@ class Astra_Language_Switcher_Component_Configs {
 				'panel'    => 'panel-' . $builder_type . '-builder-group',
 			),
 			array(
-				'name'      => ASTRA_THEME_SETTINGS . '[' . $builder_type . '-language-switcher-options]',
-				'section'   => $_section,
-				'type'      => 'control',
-				'control'   => 'ast-language-selector',
-				'title'     => __( 'Select Languages', 'astra-addon' ),
-				'transport' => 'postMessage',
-				'priority'  => 2,
-				'default'   => astra_get_option( $builder_type . '-language-switcher-options' ),
-				'partial'   => array(
+				'name'                 => ASTRA_THEME_SETTINGS . '[' . $builder_type . '-language-switcher-options]',
+				'section'              => $_section,
+				'type'                 => 'control',
+				'control'              => 'ast-language-selector',
+				'title'                => __( 'Select Languages', 'astra-addon' ),
+				'transport'            => 'postMessage',
+				'priority'             => 2,
+				'default'              => astra_get_option( $builder_type . '-language-switcher-options' ),
+				'additional_languages' => $additional_languages,
+				'partial'              => array(
 					'selector'        => '.ast-' . $builder_type . '-language-switcher',
 					'render_callback' => array( $class_obj, $builder_type . '_language_switcher' ),
 				),
-				'context'   => $type_context,
+				'context'              => $type_context,
 			),
 
 			/**

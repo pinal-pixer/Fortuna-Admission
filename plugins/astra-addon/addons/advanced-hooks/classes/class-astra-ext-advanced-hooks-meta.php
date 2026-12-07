@@ -1075,6 +1075,10 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 						'default'  => '',
 						'sanitize' => 'FILTER_SANITIZE_STRING',
 					),
+					'ast-advanced-hook-actions'   => array(
+						'default'  => array(),
+						'sanitize' => 'FILTER_SANITIZE_STRING',
+					),
 					'ast-advanced-hook-priority'  => array(
 						'default'  => '',
 						'sanitize' => 'FILTER_SANITIZE_STRING',
@@ -1214,7 +1218,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 					continue;
 				}
 
-				$location_rules = unserialize( $header->meta_value ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+				$location_rules = maybe_unserialize( $header->meta_value );
 
 				if ( is_array( $location_rules ) && isset( $location_rules['rule'] ) ) {
 
@@ -1378,7 +1382,6 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 			$start_wrapper = '<script id="astra-editor-button-switch-mode" type="text/html" >';
 			$end_wrapper   = '</script>';
 			$label         = __( 'Enable Code Editor', 'astra-addon' );
-			$icon          = 'dashicons-editor-code';
 
 			echo wp_kses(
 				$start_wrapper,
@@ -1392,7 +1395,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 			?>
 				<div class="ast-advanced-hook-enable-php-wrapper">
 					<button type="button" class="ast-advanced-hook-enable-php-btn button button-primary button-large" data-editor-type="<?php echo esc_attr( $editor_type ); ?>" data-label="<?php echo esc_attr( $label ); ?>" >
-						<i class="dashicons <?php echo esc_attr( $icon ); ?>"></i>
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m17 6 6 6-6 6"/><path d="m7 6-6 6 6 6"/><path d="m14.5 3-5 18"/></svg>
 						<span class="ast-btn-title"><?php echo esc_html( $label ); ?></span>
 					</button>
 				</div>
@@ -1499,12 +1502,68 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 				 * Get options
 				 */
 				$content = isset( $meta['ast-advanced-hook-php-code']['default'] ) ? $meta['ast-advanced-hook-php-code']['default'] : "<?php\n	// Add your snippet here.\n?>";
+
+				$this->maybe_render_snippet_state_notice( $post->ID );
 				?>
 				<div class="wp-editor-container astra-php-editor-container">
 					<textarea id="ast-advanced-hook-php-code" name="ast-advanced-hook-php-code" class="wp-editor-area ast-advanced-hook-php-content"><?php echo esc_textarea( $content ); ?></textarea>
 				</div>
 				<?php
 			}
+		}
+
+		/**
+		 * Explain the stored snippet's front-end state when it is not the obvious one.
+		 *
+		 * @since 4.13.8
+		 * @param int $post_id Post Id.
+		 * @return void
+		 */
+		private function maybe_render_snippet_state_notice( $post_id ) {
+
+			// Code meta is retained when a layout switches to the WordPress editor, so this would
+			// otherwise fire on layouts that have no code editor at all.
+			if ( ! ASTRA_WITH_EXTENDED_FUNCTIONALITY || ! astra_addon_is_code_editor_layout( $post_id ) ) {
+				return;
+			}
+
+			$code = get_post_meta( $post_id, 'ast-advanced-hook-php-code', true );
+
+			if ( ! is_string( $code ) || '' === $code ) {
+				return;
+			}
+
+			$author_id = (int) get_post_field( 'post_author', $post_id );
+
+			// Same predicate as the front end, so this cannot disagree with what actually runs.
+			if ( astra_addon_is_snippet_executable() ) {
+
+				if ( user_can( $author_id, 'manage_options' ) ) {
+					return;
+				}
+
+				$detail = get_userdata( $author_id )
+					? __( 'The user it is assigned to is no longer an administrator.', 'astra-addon' )
+					: __( 'The user it was assigned to no longer exists.', 'astra-addon' );
+				?>
+				<div class="notice notice-info inline ast-advanced-hook-snippet-orphaned">
+					<p>
+						<strong><?php esc_html_e( 'This snippet is running.', 'astra-addon' ); ?></strong>
+						<?php echo esc_html( $detail ); ?>
+						<?php esc_html_e( 'Only administrators can create or edit these layouts, so this code is still trusted and runs. Review it below and clear it if it should no longer run.', 'astra-addon' ); ?>
+					</p>
+				</div>
+				<?php
+				return;
+			}
+			?>
+			<div class="notice notice-warning inline ast-advanced-hook-snippet-inactive">
+				<p>
+					<strong><?php esc_html_e( 'This snippet is not running.', 'astra-addon' ); ?></strong>
+					<?php esc_html_e( 'PHP execution is disabled on this site, so the code is not executed and is stripped from the front end.', 'astra-addon' ); ?>
+				</p>
+			</div>
+			<?php
 		}
 
 		/**
@@ -1525,7 +1584,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 			wp_nonce_field( basename( __FILE__ ), ASTRA_ADVANCED_HOOKS_POST_TYPE );
 			$stored = get_post_meta( $post->ID );
 
-			$advanced_hooks_meta = array( 'ast-advanced-time-duration', 'ast-advanced-display-device', 'ast-advanced-hook-location', 'ast-advanced-hook-exclusion', 'ast-advanced-hook-users', 'ast-advanced-hook-padding', 'ast-advanced-hook-header', 'ast-advanced-hook-footer', 'ast-404-page', 'ast-advanced-hook-content' );
+			$advanced_hooks_meta = array( 'ast-advanced-time-duration', 'ast-advanced-display-device', 'ast-advanced-hook-location', 'ast-advanced-hook-exclusion', 'ast-advanced-hook-users', 'ast-advanced-hook-padding', 'ast-advanced-hook-header', 'ast-advanced-hook-footer', 'ast-404-page', 'ast-advanced-hook-content', 'ast-advanced-hook-actions' );
 
 			// Set stored and override defaults.
 			foreach ( $stored as $key => $value ) {
@@ -1556,12 +1615,23 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 			$display_devices   = isset( $meta['ast-advanced-display-device']['default'] ) ? $meta['ast-advanced-display-device']['default'] : array();
 			$time_duration     = isset( $meta['ast-advanced-time-duration']['default'] ) ? $meta['ast-advanced-time-duration']['default'] : array();
 			$custom_action     = isset( $meta['ast-custom-hook']['default'] ) ? $meta['ast-custom-hook']['default'] : '';
+			$actions           = isset( $meta['ast-advanced-hook-actions']['default'] ) ? $meta['ast-advanced-hook-actions']['default'] : array();
+
+			if ( ! is_array( $actions ) || empty( $actions ) ) {
+				$actions = array(
+					array(
+						'action' => $action,
+						'custom' => $custom_action,
+					),
+				);
+			}
 
 			$ast_advanced_hooks = array(
 				'include-locations' => $display_locations,
 				'exclude-locations' => $exclude_locations,
 				'layout'            => $layout,
 				'action'            => $action,
+				'actions'           => $actions,
 				'priority'          => $priority,
 				'user_roles'        => $user_roles,
 				'padding'           => $padding,
@@ -1590,6 +1660,11 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 				return;
 			}
 
+			// save_post fires for every post type; only write Custom Layout meta onto a Custom Layout.
+			if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== get_post_type( $post_id ) ) {
+				return;
+			}
+
 			// Checks save status.
 			$is_autosave = wp_is_post_autosave( $post_id );
 			$is_revision = wp_is_post_revision( $post_id );
@@ -1598,6 +1673,11 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 
 			// Exits script depending on save status.
 			if ( $is_autosave || $is_revision || ! $is_valid_nonce ) {
+				return;
+			}
+
+			// Verify user has permission to edit this post.
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
 				return;
 			}
 
@@ -1626,6 +1706,13 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 					$meta_value = ! empty( $post_key ) ? array_map( 'esc_attr', $post_key ) : array();
 				} elseif ( in_array( $key, array( 'ast-advanced-hook-location', 'ast-advanced-hook-exclusion' ) ) ) {
 					$meta_value = Astra_Target_Rules_Fields::get_format_rule_value( $_POST, $key );
+				} elseif ( 'ast-advanced-hook-actions' === $key ) {
+					$raw = isset( $_POST[ $key ] ) && is_array( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per row in sanitize_hook_actions().
+					if ( isset( $raw['predefined'] ) || isset( $raw['custom'] ) ) {
+						$raw = self::rows_from_selection( isset( $raw['predefined'] ) ? $raw['predefined'] : array(), isset( $raw['custom'] ) ? $raw['custom'] : '' );
+					}
+					$meta_value = self::sanitize_hook_actions( $raw );
+					$meta_value = ! empty( $meta_value ) ? $meta_value : '';
 				} else {
 					// Sanitize values.
 					$sanitize_filter = isset( $data['sanitize'] ) ? $data['sanitize'] : 'FILTER_SANITIZE_STRING';
@@ -1661,8 +1748,129 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 				}
 			}
 
+			self::sync_legacy_hook_meta( $post_id );
+
 			// Correct the target rules for 404-page layout.
 			$this->target_rules_404_layout();
+		}
+
+		/**
+		 * Build placement rows from a multi-select submission.
+		 *
+		 * The editors post the predefined hook slugs as a list and the custom
+		 * hook names as one comma separated string; this turns both into the
+		 * stored `{ action, custom }` row shape.
+		 *
+		 * @since 4.13.11
+		 * @param mixed  $predefined   Selected predefined hook slugs (may include `custom_hook`).
+		 * @param string $custom_names Comma separated custom hook names.
+		 * @return array Unsanitized rows.
+		 */
+		public static function rows_from_selection( $predefined, $custom_names ) {
+			$rows = array();
+
+			foreach ( (array) $predefined as $slug ) {
+				if ( 'custom_hook' !== $slug ) {
+					$rows[] = array(
+						'action' => $slug,
+						'custom' => '',
+					);
+				}
+			}
+
+			if ( in_array( 'custom_hook', (array) $predefined, true ) ) {
+				foreach ( preg_split( '/[\s,]+/', (string) $custom_names ) as $name ) {
+					if ( '' !== $name ) {
+						$rows[] = array(
+							'action' => 'custom_hook',
+							'custom' => $name,
+						);
+					}
+				}
+			}
+
+			return $rows;
+		}
+
+		/**
+		 * Sanitize the multi-hook placement rows.
+		 *
+		 * Each row is `{ action, custom }`; `custom` only matters when `action` is
+		 * `custom_hook`. Rows without a usable hook name are dropped and
+		 * duplicates (by resolved hook name) are removed.
+		 *
+		 * @since 4.13.11
+		 * @param mixed $rows Raw rows from the request.
+		 * @return array Clean rows.
+		 */
+		public static function sanitize_hook_actions( $rows ) {
+			$clean = array();
+			$seen  = array();
+
+			if ( ! is_array( $rows ) ) {
+				return $clean;
+			}
+
+			foreach ( $rows as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$action = isset( $row['action'] ) ? sanitize_text_field( $row['action'] ) : '';
+				$custom = isset( $row['custom'] ) ? sanitize_text_field( $row['custom'] ) : '';
+
+				if ( '' === $action || '0' === $action ) {
+					continue;
+				}
+				if ( 'custom_hook' !== $action ) {
+					$custom = '';
+				} elseif ( '' === $custom ) {
+					continue;
+				}
+
+				$resolved = 'custom_hook' === $action ? $custom : $action;
+				if ( isset( $seen[ $resolved ] ) ) {
+					continue;
+				}
+				$seen[ $resolved ] = true;
+
+				$clean[] = array(
+					'action' => $action,
+					'custom' => $custom,
+				);
+			}
+
+			return $clean;
+		}
+
+		/**
+		 * Mirror the first multi-hook row into the legacy single-hook meta keys.
+		 *
+		 * Keeps `ast-advanced-hook-action` / `ast-custom-hook` in sync for code
+		 * that still reads them. Runs after both the classic metabox save and a
+		 * REST (block editor) save.
+		 *
+		 * @since 4.13.11
+		 * @param int|WP_Post $post Post ID or object.
+		 * @return void
+		 */
+		public static function sync_legacy_hook_meta( $post ) {
+			$post_id = $post instanceof WP_Post ? $post->ID : (int) $post;
+			if ( ! $post_id ) {
+				return;
+			}
+
+			$rows = get_post_meta( $post_id, 'ast-advanced-hook-actions', true );
+			if ( ! is_array( $rows ) || empty( $rows ) || ! isset( $rows[0]['action'] ) ) {
+				return;
+			}
+
+			update_post_meta( $post_id, 'ast-advanced-hook-action', $rows[0]['action'] );
+
+			if ( 'custom_hook' === $rows[0]['action'] && ! empty( $rows[0]['custom'] ) ) {
+				update_post_meta( $post_id, 'ast-custom-hook', $rows[0]['custom'] );
+			} else {
+				delete_post_meta( $post_id, 'ast-custom-hook' );
+			}
 		}
 
 		/**
@@ -1894,37 +2102,57 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 					</td>
 					<td class="ast-advanced-hook-row-content">
 						<?php
-						$description = '';
+						$selected_hooks = array();
+						$custom_names   = array();
+						$descriptions   = array();
+						foreach ( (array) $options['actions'] as $row ) {
+							if ( empty( $row['action'] ) ) {
+								continue;
+							}
+							$selected_hooks[] = $row['action'];
+							if ( 'custom_hook' === $row['action'] && ! empty( $row['custom'] ) ) {
+								$custom_names[] = $row['custom'];
+							}
+						}
+						$has_custom = in_array( 'custom_hook', $selected_hooks, true );
 						?>
-						<select id="ast-advanced-hook-action" name="ast-advanced-hook-action" style="width: 50%;" >
-							<option value="0"><?php printf( '&mdash; %s &mdash;', esc_html__( 'Select', 'astra-addon' ) ); ?></option>
-							<?php if ( is_array( self::$hooks ) && ! empty( self::$hooks ) ) { ?>
-								<?php foreach ( self::$hooks as $hook_cat ) { ?>
-								<optgroup label="<?php echo esc_attr( $hook_cat['title'] ); ?>" >
-									<?php if ( is_array( $hook_cat['hooks'] ) && ! empty( $hook_cat['hooks'] ) ) { ?>
-										<?php foreach ( $hook_cat['hooks'] as $key => $hook ) { ?>
-											<?php
-											if ( $key === $options['action'] && isset( $hook['description'] ) ) {
-												$description = $hook['description'];
-											}
-											$hook_description = isset( $hook['description'] ) ? $hook['description'] : '';
-											?>
-											<option <?php selected( $key, $options['action'] ); ?> value="<?php echo esc_attr( $key ); ?>" data-desc="<?php echo esc_attr( $hook_description ); ?>"><?php echo esc_html( $hook['title'] ); ?></option>
+						<div class="ast-hook-actions-wrap">
+							<select multiple="multiple" class="ast-hook-actions-select" name="ast-advanced-hook-actions[predefined][]" data-placeholder="<?php esc_attr_e( 'Select one or more hooks', 'astra-addon' ); ?>">
+								<?php if ( is_array( self::$hooks ) && ! empty( self::$hooks ) ) { ?>
+									<?php foreach ( self::$hooks as $hook_cat ) { ?>
+									<optgroup label="<?php echo esc_attr( $hook_cat['title'] ); ?>" >
+										<?php if ( is_array( $hook_cat['hooks'] ) && ! empty( $hook_cat['hooks'] ) ) { ?>
+											<?php foreach ( $hook_cat['hooks'] as $key => $hook ) { ?>
+												<?php
+												$hook_description = isset( $hook['description'] ) ? $hook['description'] : '';
+												if ( '' !== $hook_description && in_array( $key, $selected_hooks, true ) ) {
+													$descriptions[] = $hook_description;
+												}
+												?>
+												<option <?php selected( in_array( $key, $selected_hooks, true ) ); ?> value="<?php echo esc_attr( $key ); ?>" data-desc="<?php echo esc_attr( $hook_description ); ?>"><?php echo esc_html( $hook['title'] ); ?></option>
+											<?php } ?>
 										<?php } ?>
+									</optgroup>
 									<?php } ?>
-								</optgroup>
 								<?php } ?>
-							<?php } ?>
-						</select>
-						<p class="description ast-advanced-hook-action-desc <?php echo '' == $description ? 'ast-no-desc' : ''; ?>"><?php echo esc_html( $description ); ?></p>
-					</td>
-				</tr>
-				<tr class="ast-advanced-hook-row ast-layout-hooks-required ast-custom-action-wrap">
-					<td class="ast-advanced-hook-row-heading">
-						<label><?php esc_html_e( 'Custom Hook Name', 'astra-addon' ); ?></label>
-					</td>
-					<td class="ast-advanced-hook-row-content">
-					<input type="text" name="ast-custom-hook" value="<?php echo esc_attr( $options['custom-action'] ); ?>"/>
+							</select>
+							<div class="ast-hook-actions-custom-wrap" <?php echo $has_custom ? '' : 'style="display:none;"'; ?>>
+								<input type="text" class="ast-hook-actions-custom" name="ast-advanced-hook-actions[custom]" value="<?php echo esc_attr( implode( ', ', $custom_names ) ); ?>" placeholder="<?php esc_attr_e( 'e.g. hook_one, hook_two', 'astra-addon' ); ?>" />
+							</div>
+							<div class="description ast-advanced-hook-action-desc <?php echo empty( $descriptions ) ? 'ast-no-desc' : ''; ?>">
+								<?php
+								foreach ( $descriptions as $description ) {
+									// Most descriptions read "hook_name - text"; show the name as code when present.
+									$parts = explode( ' - ', $description, 2 );
+									if ( isset( $parts[1] ) && ! preg_match( '/\s/', $parts[0] ) ) {
+										?>
+										<p><code><?php echo esc_html( $parts[0] ); ?></code> <?php echo esc_html( $parts[1] ); ?></p>
+									<?php } else { ?>
+										<p><?php echo esc_html( $description ); ?></p>
+									<?php } ?>
+								<?php } ?>
+							</div>
+						</div>
 					</td>
 				</tr>
 				<tr class="ast-advanced-hook-row ast-layout-hooks-required">

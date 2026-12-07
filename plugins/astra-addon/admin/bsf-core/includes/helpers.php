@@ -14,7 +14,7 @@
  * @return $bsf_api_site.
  */
 function bsf_get_api_site( $prefer_unsecure = false, $is_rest_api = false ) {
-	$rest_api_endoint = true === $is_rest_api ? 'wp-json/bsf-products/v1/' : '';
+	$rest_api_endoint = ( true === $is_rest_api ) ? 'wp-json/bsf-products/v1/' : '';
 
 	if ( defined( 'BSF_API_URL' ) ) {
 		$bsf_api_site = BSF_API_URL . $rest_api_endoint;
@@ -36,7 +36,9 @@ function bsf_get_api_site( $prefer_unsecure = false, $is_rest_api = false ) {
  * @return $url.
  */
 function bsf_get_api_url( $prefer_unsecure = false ) {
-	return bsf_get_api_site( $prefer_unsecure ) . 'wp-admin/admin-ajax.php';
+	$url = bsf_get_api_site( $prefer_unsecure ) . 'wp-admin/admin-ajax.php';
+
+	return $url;
 }
 
 /**
@@ -76,7 +78,7 @@ if ( ! function_exists( 'bsf_convert_core_path_to_relative' ) ) {
 	/**
 	 * Depracate bsf_convert_core_path_to_relative() to in favour of bsf_core_url()
 	 *
-	 * @param  $path $path deprecated.
+	 * @param mixed $path Deprecated.
 	 * @return String       URL of bsf-core directory.
 	 */
 	function bsf_convert_core_path_to_relative( $path ) {
@@ -101,11 +103,9 @@ if ( ! function_exists( 'bsf_core_url' ) ) {
 
 		if ( strpos( $path, $theme_dir ) !== false ) {
 			return rtrim( get_template_directory_uri() . '/admin/bsf-core/', '/' ) . $append;
-		}
-		if ( strpos( $path, $plugin_dir ) !== false ) {
+		} elseif ( strpos( $path, $plugin_dir ) !== false ) {
 			return rtrim( plugin_dir_url( BSF_UPDATER_FILE ), '/' ) . $append;
-		}
-		if ( strpos( $path, dirname( plugin_basename( BSF_UPDATER_FILE ) ) ) !== false ) {
+		} elseif ( strpos( $path, dirname( plugin_basename( BSF_UPDATER_FILE ) ) ) !== false ) {
 			return rtrim( plugin_dir_url( BSF_UPDATER_FILE ), '/' ) . $append;
 		}
 
@@ -124,7 +124,7 @@ if ( ! function_exists( 'get_brainstorm_product' ) ) {
 	function get_brainstorm_product( $product_id = '' ) {
 		$all_products = brainstorm_get_all_products();
 
-		foreach ( $all_products as $product ) {
+		foreach ( $all_products as $key => $product ) {
 			$product_id_bsf = isset( $product['id'] ) ? ( is_numeric( $product['id'] ) ? (int) $product['id'] : $product['id'] ) : '';
 			if ( $product_id === $product_id_bsf ) {
 				return $product;
@@ -163,9 +163,9 @@ if ( ! function_exists( 'brainstorm_get_all_products' ) ) {
 
 		if ( false === $skip_bundled ) {
 
-			foreach ( $brainstrom_bundled_products as $parent ) {
+			foreach ( $brainstrom_bundled_products as $parent_id => $parent ) {
 
-				foreach ( $parent as $product ) {
+				foreach ( $parent as $key => $product ) {
 
 					if ( isset( $all_products[ $product->id ] ) ) {
 						$all_products[ $product->id ] = array_merge( $all_products[ $product->id ], (array) $product );
@@ -180,6 +180,7 @@ if ( ! function_exists( 'brainstorm_get_all_products' ) ) {
 	}
 }
 if ( ! function_exists( 'bsf_extension_nag' ) ) {
+
 
 	/**
 	 * Generate's markup to generate notice to ask users to install required extensions.
@@ -203,6 +204,7 @@ if ( ! function_exists( 'bsf_extension_nag' ) ) {
 			return;
 		}
 
+		$bsf_installed_plugins     = '';
 		$bsf_not_installed_plugins = '';
 		$bsf_not_activated_plugins = '';
 		$installer                 = '';
@@ -235,7 +237,7 @@ if ( ! function_exists( 'bsf_extension_nag' ) ) {
 			echo '<div class="updated notice is-dismissible"><p></p>';
 			if ( '' !== $bsf_not_activated_plugins ) {
 				echo '<p>';
-				echo esc_html( $bsf_product_name ) . esc_html__( ' requires following plugins to be active : ', 'bsf' );
+				echo esc_html( $bsf_product_name ) . esc_html__( ' requires following plugins to be active : ', 'astra-addon' );
 				echo '<strong><em>';
 				echo esc_html( $bsf_not_activated_plugins );
 				echo '</strong></em>';
@@ -245,7 +247,7 @@ if ( ! function_exists( 'bsf_extension_nag' ) ) {
 
 			if ( '' !== $bsf_not_installed_plugins ) {
 				echo '<p>';
-				echo esc_html( $bsf_product_name ) . esc_html__( ' requires following plugins to be installed and activated : ', 'bsf' );
+				echo esc_html( $bsf_product_name ) . esc_html__( ' requires following plugins to be installed and activated : ', 'astra-addon' );
 				echo '<strong><em>';
 				echo esc_html( $bsf_not_installed_plugins );
 				echo '</strong></em>';
@@ -254,14 +256,14 @@ if ( ! function_exists( 'bsf_extension_nag' ) ) {
 			}
 
 			if ( true === $bsf_activate ) {
-				$installer .= '<a href="' . get_admin_url() . 'plugins.php?plugin_status=inactive">' . __( 'Begin activating plugins', 'bsf' ) . '</a> | ';
+				$installer .= '<a href="' . get_admin_url() . 'plugins.php?plugin_status=inactive">' . __( 'Begin activating plugins', 'astra-addon' ) . '</a> | ';
 			}
 
 			if ( true === $bsf_install ) {
-				$installer .= '<a href="' . bsf_exension_installer_url( $product_id ) . '">' . __( 'Begin installing plugins', 'bsf' ) . '</a> | ';
+				$installer .= '<a href="' . bsf_exension_installer_url( $product_id ) . '">' . __( 'Begin installing plugins', 'astra-addon' ) . '</a> | ';
 			}
 
-			$installer .= '<a href="' . esc_url( add_query_arg( 'bsf-dismiss-notice', $product_id ) ) . '">' . __( 'Dismiss This Notice', 'bsf' ) . '</a>';
+			$installer .= '<a href="' . esc_url( add_query_arg( 'bsf-dismiss-notice', $product_id ) ) . '">' . __( 'Dismiss This Notice', 'astra-addon' ) . '</a>';
 
 			$installer = ltrim( $installer, '| ' );
 
@@ -292,7 +294,7 @@ if ( ! function_exists( 'bsf_nag_brainstorm_updater_multisite' ) ) {
 		echo '<div class="notice notice-error uct-notice is-dismissible"><p>';
 
 		/* translators: %1$s: strong tag %2%s: strong tag  %3%s: anchor tag %4%s: closing anchor tag */
-		sprintf( __( 'Looks like you are on a WordPress Multisite, you will need to install and network activate %1$s Brainstorm Updater for Multisite %2$s plugin. Download it from %3$s here %4$s', 'bsf' ), '<strong><em>', '<strong><em>', '<a href="http://bsf.io/bsf-updater-mu" target="_blank">', '</a>' );
+		sprintf( __( 'Looks like you are on a WordPress Multisite, you will need to install and network activate %1$s Brainstorm Updater for Multisite %2$s plugin. Download it from %3$s here %4$s', 'astra-addon' ), '<strong><em>', '<strong><em>', '<a href="http://bsf.io/bsf-updater-mu" target="_blank">', '</a>' );
 
 		echo '</p>';
 		echo '</div>';
@@ -318,7 +320,7 @@ function bsf_get_loaded_bsf_core_name() {
 	}
 
 	$brainstrom_products = get_option( 'brainstrom_products', array() );
-	foreach ( $brainstrom_products as $products ) {
+	foreach ( $brainstrom_products as $type => $products ) {
 		foreach ( $products as $product ) {
 			if ( $product['slug'] === $product_slug ) {
 				$product_name = $product['name'];
@@ -384,6 +386,100 @@ function bsf_display_rollback_version_form( $product_id ) {
 	}
 
 	return true;
+}
+
+if ( ! function_exists( 'bsf_get_license_expires' ) ) {
+
+	/**
+	 * Get the stored license expiry date for a product.
+	 *
+	 * @since 1.29.14
+	 *
+	 * @param string $product_id Product ID.
+	 * @return string Date string (Y-m-d H:i:s), 'lifetime', or empty string when not set.
+	 */
+	function bsf_get_license_expires( $product_id ) {
+		if ( ! class_exists( 'BSF_License_Manager' ) ) {
+			return '';
+		}
+		return (string) BSF_License_Manager::instance()->bsf_get_product_info( $product_id, 'expires' );
+	}
+}
+
+if ( ! function_exists( 'bsf_is_license_expired' ) ) {
+
+	/**
+	 * Returns true if the stored license expiry date is in the past.
+	 * Lifetime licenses and products with no stored expiry always return false.
+	 *
+	 * @since 1.29.14
+	 *
+	 * @param string $product_id Product ID.
+	 * @return bool
+	 */
+	function bsf_is_license_expired( $product_id ) {
+		$expires = bsf_get_license_expires( $product_id );
+		if ( empty( $expires ) || 'lifetime' === $expires ) {
+			return false;
+		}
+		$expires_ts = strtotime( $expires );
+		if ( false === $expires_ts ) {
+			return false;
+		}
+		return $expires_ts < time();
+	}
+}
+
+if ( ! function_exists( 'bsf_is_license_expiring_soon' ) ) {
+
+	/**
+	 * Returns true if the stored license expires within the given number of days.
+	 * Lifetime licenses and products with no stored expiry always return false.
+	 *
+	 * @since 1.29.14
+	 *
+	 * @param string    $product_id Product ID.
+	 * @param int|float $days       Threshold in days (default 14); non-integer values are cast to int.
+	 * @return bool
+	 */
+	function bsf_is_license_expiring_soon( $product_id, $days = 14 ) {
+		$expires = bsf_get_license_expires( $product_id );
+		if ( empty( $expires ) || 'lifetime' === $expires ) {
+			return false;
+		}
+		$expires_ts = strtotime( $expires );
+		if ( false === $expires_ts ) {
+			return false;
+		}
+		$now = time();
+		return $expires_ts > $now && $expires_ts <= ( $now + ( (int) $days * DAY_IN_SECONDS ) );
+	}
+}
+
+if ( ! function_exists( 'bsf_product_updates_disabled' ) ) {
+	/**
+	 * Whether update checks are disabled for a product via its
+	 * `BSF_{PRODUCT_ID}_CHECK_UPDATES` constant.
+	 *
+	 * The product id is uppercased with dashes converted to underscores, e.g.
+	 * `astra-pro-sites` maps to the `BSF_ASTRA_PRO_SITES_CHECK_UPDATES` constant.
+	 * Updates are treated as disabled when that constant is defined and set to
+	 * boolean `false` or the string `'false'`.
+	 *
+	 * @since 1.29.18
+	 *
+	 * @param string $product_id Product ID.
+	 * @return bool True if update checks are disabled for the product.
+	 */
+	function bsf_product_updates_disabled( $product_id ) {
+		if ( '' === $product_id ) {
+			return false;
+		}
+
+		$constant = 'BSF_' . strtoupper( str_replace( '-', '_', $product_id ) ) . '_CHECK_UPDATES';
+
+		return defined( $constant ) && ( 'false' === constant( $constant ) || false === constant( $constant ) );
+	}
 }
 
 /**

@@ -62,9 +62,14 @@
 			}
 
 			var $thisbutton  = $( this ),
-			product_id   = $('input[name="add-to-cart"]').val() || $(this).val() || '',
-			variation_id = $('input[name="variation_id"]').val() || '';
-			
+			product_id   = $form.find('input[name="add-to-cart"]').val() || $form.find('input[name="product_id"]').val() || $(this).val() || '',
+			variation_id = $form.find('input[name="variation_id"]').val() || '';
+
+			if ( $form.hasClass('variations_form') && ! variation_id ) {
+				$form[0].reportValidity();
+				return false;
+			}
+
 			if( $thisbutton.hasClass( 'disabled' ) ) {
 				return;
 			}
@@ -74,11 +79,11 @@
 			$thisbutton.addClass( 'loading' );
 
 			// Set Quantity.
-			// For grouped product quantity should be array instead of single value
-			var quantity = $('input[name="quantity"]').val();
-			if( $('.woocommerce-grouped-product-list-item' ).length){
-				var quantities = $('input.qty'),
-					quantity   = [];
+			// For grouped product quantity is keyed by child product ID. An object, not an array, so large IDs don't send thousands of empty indexes past max_input_vars.
+			var quantity = $form.find('input[name="quantity"]').val();
+			if( $form.find('.woocommerce-grouped-product-list-item' ).length){
+				var quantities = $form.find('input.qty'),
+					quantity   = {};
 
 				$.each(quantities, function(index, val) {
 					var name = $( this ).attr( 'name' );
@@ -105,7 +110,7 @@
 
 			// Include quantity data
 			if (quantity) {
-				if (Array.isArray(quantity)) {
+				if ('object' === typeof quantity) {
 					$.each(quantity, function (name, value) {
 						formData.append('quantity[' + name + ']', value);
 					});
@@ -116,7 +121,7 @@
 
 			// Process the AJAX
 			$.ajax({
-				url: astra.ajax_url,
+				url: astra.single_product_ajax_url || astra.ajax_url,
 				type:'POST',
 				data:formData,
 				contentType: false,
@@ -127,14 +132,21 @@
 						return false;
 					}
 
-					// Trigger event so themes can refresh other areas.
-					$( document.body ).trigger( 'wc_fragment_refresh' );
+					// added_to_cart carries this response's fragments — WooCommerce core applies and caches them, no extra refresh request needed.
 					$( document.body ).trigger( 'added_to_cart', [ results.fragments, results.cart_hash, $thisbutton ] );
+
+					if ( results.fragments ) {
+						// Fragments are applied by now; fire the refreshed event so code gated on it (e.g. theme qty inputs) re-initializes.
+						$( document.body ).trigger( 'wc_fragments_refreshed' );
+					} else {
+						// Response carried no fragments — fall back to a WooCommerce core refresh.
+						$( document.body ).trigger( 'wc_fragment_refresh' );
+					}
 
 					if( astra.is_single_product ) {
 						const slideInCart = $( '#astra-mobile-cart-drawer' );
 
-						if( 'slide_in_cart' === astra.add_to_cart_options_single && slideInCart ) {
+						if( 'slide_in_cart' === astra.add_to_cart_options_single && slideInCart.length ) {
 							slideInCart.addClass( 'active' );
 							$( 'html' ).addClass( 'ast-mobile-cart-active' );
 						}

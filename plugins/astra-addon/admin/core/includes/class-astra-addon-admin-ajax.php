@@ -251,6 +251,20 @@ class Astra_Addon_Admin_Ajax {
 	 */
 	public function clear_cache() {
 
+		$response_data = array( 'message' => $this->get_error_msg( 'permission' ) );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( $response_data );
+		}
+
+		/**
+		 * Nonce verification.
+		 */
+		if ( ! check_ajax_referer( 'astra_addon_update_admin_setting', 'security', false ) ) {
+			$response_data = array( 'message' => $this->get_error_msg( 'nonce' ) );
+			wp_send_json_error( $response_data );
+		}
+
 		Astra_Minify::refresh_assets();
 
 		wp_send_json_success();

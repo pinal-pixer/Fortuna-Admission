@@ -41,6 +41,17 @@ function astra_ext_sticky_header_with_site_layouts_dynamic_css( $dynamic_css, $d
 	$page_width = '100%';
 	if ( 'ast-box-layout' === $site_layout ) {
 		$page_width = astra_get_option( 'site-layout-box-width' ) . 'px';
+
+		// Center the fixed header without relying on .ast-sticky-active — the class is already removed while the slide/fade exit transition is still visible.
+		$box_layout_sticky_css = array(
+			'#ast-fixed-header' => array(
+				'right'        => '0',
+				'margin-left'  => 'auto',
+				'margin-right' => 'auto',
+			),
+		);
+
+		$parse_css .= astra_parse_css( $box_layout_sticky_css );
 	}
 	if ( 'ast-padded-layout' === $site_layout ) {
 

@@ -325,6 +325,7 @@ class WdtmcpAbilitiesHelper
         $standard = defined('WDT_STANDARD_INTEGRATIONS_PATH') ? WDT_STANDARD_INTEGRATIONS_PATH : '';
 
         return array(
+            'separate_db'        => array($standard, 'separate-db-connection/wdt-separate-connection-integration.php'),
             'google_sheet_api'   => array($starter, 'google-sheet-api/wdt-google-sheet-api-integration.php'),
             'update_manual_file' => array($standard, 'update-manual-from-file/wdt-update-manual-from-file-integration.php'),
         );

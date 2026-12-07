@@ -3219,7 +3219,11 @@ class Helpers {
 	 *     @type string       $search     Search text to filter containing words.
 	 *     @type array        $loglevels  Array of log level filters.
 	 *     @type array        $messages   Array of message type filters.
-	 *     @type array        $initiators Array of initiator filters.
+	 *     @type array        $initiators Array of initiator objects, each with all three keys
+	 *                                     'value' (label), 'initiator_key' (slug such as
+	 *                                     'wp_cli') and 'search_options' (array with the label).
+	 *                                     The events page drops the whole filter if any
+	 *                                     object lacks 'value' or 'search_options'.
 	 *     @type string       $context    Context filter string.
 	 * }
 	 * @return string The filtered events log URL (must be escaped with esc_url() before output).
@@ -3282,14 +3286,16 @@ class Helpers {
 			$query_args['date'] = $args['date'];
 		}
 
+		// Parameter names and formats below must match what the events page
+		// reads in src/components/EventsGui.jsx (issue 388).
 		// Handle search filter.
 		if ( ! empty( $args['search'] ) ) {
-			$query_args['search'] = $args['search'];
+			$query_args['q'] = $args['search'];
 		}
 
-		// Handle log levels filter.
+		// Handle log levels filter. Comma-separated, like "info,warning".
 		if ( ! empty( $args['loglevels'] ) && is_array( $args['loglevels'] ) ) {
-			$query_args['loglevels'] = wp_json_encode( $args['loglevels'] );
+			$query_args['levels'] = implode( ',', $args['loglevels'] );
 		}
 
 		// Handle message types filter.
@@ -3297,9 +3303,9 @@ class Helpers {
 			$query_args['messages'] = wp_json_encode( $args['messages'] );
 		}
 
-		// Handle initiators filter.
+		// Handle initiators filter. Same object shape as exclude_initiators.
 		if ( ! empty( $args['initiators'] ) && is_array( $args['initiators'] ) ) {
-			$query_args['initiators'] = wp_json_encode( $args['initiators'] );
+			$query_args['initiator'] = wp_json_encode( $args['initiators'] );
 		}
 
 		// Handle context filter.
@@ -3313,11 +3319,11 @@ class Helpers {
 		}
 
 		if ( ! empty( $args['exclude_loglevels'] ) && is_array( $args['exclude_loglevels'] ) ) {
-			$query_args['exclude-levels'] = wp_json_encode( $args['exclude_loglevels'] );
+			$query_args['exclude-levels'] = implode( ',', $args['exclude_loglevels'] );
 		}
 
 		if ( ! empty( $args['exclude_loggers'] ) && is_array( $args['exclude_loggers'] ) ) {
-			$query_args['exclude-loggers'] = wp_json_encode( $args['exclude_loggers'] );
+			$query_args['exclude-loggers'] = implode( ',', $args['exclude_loggers'] );
 		}
 
 		if ( ! empty( $args['exclude_messages'] ) && is_array( $args['exclude_messages'] ) ) {
@@ -3445,6 +3451,17 @@ class Helpers {
 	}
 
 	/**
+	 * Most roles of one user that are stored with an event.
+	 *
+	 * The first role goes in `_user_role`, the rest in `_user_role_2`,
+	 * `_user_role_3` and so on. Users rarely have more than two or three
+	 * (a site role plus a bbPress forum role, or a GiveWP subscriber role).
+	 *
+	 * @since 5.37.0
+	 */
+	const MAX_STORED_USER_ROLES = 10;
+
+	/**
 	 * Get the primary role of a user.
 	 *
 	 * WordPress allows multiple roles per user. This function returns
@@ -3455,6 +3472,22 @@ class Helpers {
 	 * @return string The primary role slug, or empty string if no valid role found.
 	 */
 	public static function get_user_primary_role( $user = null ) {
+		$roles = self::get_user_valid_roles( $user );
+
+		return $roles[0] ?? '';
+	}
+
+	/**
+	 * Get all registered roles of a user, in the order WordPress has them.
+	 *
+	 * That order is the order the roles were added to the user, so the first
+	 * one is the role the user got first, usually their site role.
+	 *
+	 * @since 5.37.0
+	 * @param int|\WP_User|null $user User ID, WP_User object, or null for current user.
+	 * @return array<int,string> Role slugs, exactly as WordPress stores them.
+	 */
+	public static function get_user_valid_roles( $user = null ) {
 		if ( $user === null ) {
 			$user = wp_get_current_user();
 		} elseif ( is_numeric( $user ) ) {
@@ -3462,7 +3495,7 @@ class Helpers {
 		}
 
 		if ( ! $user instanceof \WP_User || empty( $user->roles ) ) {
-			return '';
+			return [];
 		}
 
 		// Validate roles against registered roles (as done in user-edit.php).
@@ -3472,8 +3505,52 @@ class Helpers {
 			array_keys( (array) $wp_roles->roles )
 		);
 
-		$primary_role = array_shift( $valid_roles );
-		return $primary_role !== null ? (string) $primary_role : '';
+		return array_values( array_unique( array_map( 'strval', $valid_roles ) ) );
+	}
+
+	/**
+	 * Context keys that hold the roles of the user behind an event.
+	 *
+	 * `_user_role` is the first role, then `_user_role_2` up to
+	 * `_user_role_{MAX_STORED_USER_ROLES}`. The role filter, the privacy
+	 * eraser and the logger all use this list, so they cannot drift apart.
+	 *
+	 * @since 5.37.0
+	 * @return array<int,string>
+	 */
+	public static function get_user_role_context_keys() {
+		$keys = [ '_user_role' ];
+
+		for ( $i = 2; $i <= self::MAX_STORED_USER_ROLES; $i++ ) {
+			$keys[] = '_user_role_' . $i;
+		}
+
+		return $keys;
+	}
+
+	/**
+	 * Roles of a user as event context: `_user_role` => first role,
+	 * `_user_role_2` => second role, and so on.
+	 *
+	 * One key per role, not a list in one value: role slugs can contain any
+	 * character, commas and spaces included, so no separator is safe, and
+	 * each value can be compared whole.
+	 *
+	 * @since 5.37.0
+	 * @param int|\WP_User|null $user User ID, WP_User object, or null for current user.
+	 * @return array<string,string> Empty if the user has no registered role.
+	 */
+	public static function get_user_role_context( $user = null ) {
+		$roles = array_slice( self::get_user_valid_roles( $user ), 0, self::MAX_STORED_USER_ROLES );
+		$keys  = self::get_user_role_context_keys();
+
+		$context = [];
+
+		foreach ( $roles as $index => $role ) {
+			$context[ $keys[ $index ] ] = $role;
+		}
+
+		return $context;
 	}
 
 	/**

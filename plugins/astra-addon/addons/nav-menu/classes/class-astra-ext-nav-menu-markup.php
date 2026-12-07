@@ -247,6 +247,10 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 
 			check_ajax_referer( 'astra-addon-get-posts-by-query', 'nonce' );
 
+			if ( ! current_user_can( 'edit_posts' ) ) {
+				wp_send_json_error( array( 'message' => __( 'Permission denied.', 'astra-addon' ) ) );
+			}
+
 			$search_string = isset( $_POST['q'] ) ? sanitize_text_field( $_POST['q'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verification is not required for this POST request as it's a search query.
 			$data          = array();
 			$result        = array();
@@ -429,7 +433,7 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 		 * @return bool
 		 */
 		public function get_mega_menu_option_permission() {
-			return true;
+			return current_user_can( 'edit_theme_options' );
 		}
 
 		/**
@@ -451,11 +455,16 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 		public function set_mega_menu_option( $req ) {
 
 			$fields  = isset( $req['options'] ) ? $req['options'] : array();
-			$menu_id = isset( $req['menu_id'] ) ? sanitize_text_field( $req['menu_id'] ) : '';
+			$menu_id = isset( $req['menu_id'] ) ? absint( $req['menu_id'] ) : 0;
 			$widgets = isset( $req['widgets'] ) ? $req['widgets'] : array();
 
 			if ( ! current_user_can( 'edit_theme_options' ) ) {
-				wp_die();
+				return new WP_Error( 'rest_forbidden', __( 'Permission denied.', 'astra-addon' ), array( 'status' => 403 ) );
+			}
+
+			// Validate menu_id is a nav_menu_item post type to prevent arbitrary post meta writes.
+			if ( empty( $menu_id ) || 'nav_menu_item' !== get_post_type( $menu_id ) ) {
+				return new WP_Error( 'invalid_menu_item', __( 'Invalid menu item ID.', 'astra-addon' ), array( 'status' => 400 ) );
 			}
 
 			if ( ! empty( $widgets ) ) {
@@ -471,7 +480,7 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 					if ( 'megamenu_custom_text' === $key ) {
 						$value = wp_kses_post( wp_unslash( $value ) );
 					} else {
-						$value = wp_unslash( $value );
+						$value = astra_addon_sanitize_recursive( wp_unslash( $value ) );
 					}
 
 					update_post_meta( $menu_id, '_menu_item_' . $key, $value );
@@ -592,6 +601,12 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 					'divider'         => 'top-spacing',
 					'custom_value'    => 'megamenu',
 					'title'           => __( 'Mega Menu', 'astra-addon' ),
+					// translators: %s is a link to the mega menu documentation.
+					'description'     => sprintf(
+						/* translators: %s: Learn more documentation link. */
+						__( 'Turn a standard dropdown into a full-width, fully designed mega menu. %s', 'astra-addon' ),
+						'<a href="' . astra_get_pro_url( '/docs-category/astra-pro-modules/pro-features/nav-menu/', 'astra-pro', 'nav-menu' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Learn how', 'astra-addon' ) . '</a>'
+					),
 					'tab_type'        => 'general',
 					'as_heading'      => true,
 					'depth'           => 0,
@@ -751,6 +766,27 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 					),
 				),
 
+				// Option: Mega Menu Trigger Behavior.
+				array(
+					'name'     => ASTRA_THEME_SETTINGS . '_menu_item_megamenu_trigger',
+					'defaults' => get_post_meta( $menu_item_id, '_menu_item_megamenu_trigger', true ) ? get_post_meta( $menu_item_id, '_menu_item_megamenu_trigger', true ) : 'hover',
+					'control'  => 'ast-select',
+					'title'    => __( 'Open Mega Menu On', 'astra-addon' ),
+					'divider'  => '',
+					'choices'  => array(
+						'hover' => __( 'Hover', 'astra-addon' ),
+						'click' => __( 'Click', 'astra-addon' ),
+					),
+					'context'  => array(
+						array(
+							'value'        => array( 'megamenu' ),
+							'target_value' => get_post_meta( $menu_item_id, '_menu_item_megamenu', true ),
+						),
+					),
+					'tab_type' => 'general',
+					'depth'    => 0,
+				),
+
 				// Option: Icon Heading.
 				array(
 					'name'     => ASTRA_THEME_SETTINGS . '_menu_item_icon_label_title',
@@ -902,11 +938,12 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 					'defaults'        => get_post_meta( $menu_item_id, '_menu_item_megamenu_content_src', true ),
 					'control'         => 'ast-select',
 					'title'           => __( 'Content Source', 'astra-addon' ),
+					'description'     => __( '<strong>Custom Text:</strong> add your own text or HTML.<br><strong>Template / Custom Layout:</strong> display a saved Custom Layout.<br><strong>Widget:</strong> show widgets in the dropdown.', 'astra-addon' ),
 					'divider'         => '',
 					'choices'         => array(
 						'default'     => __( 'Default', 'astra-addon' ),
 						'custom_text' => __( 'Custom Text', 'astra-addon' ),
-						'template'    => __( 'Template', 'astra-addon' ),
+						'template'    => __( 'Template / Custom Layout', 'astra-addon' ),
 						'widget'      => __( 'Widget', 'astra-addon' ),
 					),
 					'tab_type'        => 'general',
@@ -949,7 +986,7 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 					'defaults'       => get_post_meta( $menu_item_id, '_menu_item_megamenu_template', true ),
 					'control'        => 'ast-template',
 					'defaults_title' => get_the_title( (int) get_post_meta( $menu_item_id, '_menu_item_megamenu_template', true ) ),
-					'title'          => __( 'Template', 'astra-addon' ),
+					'title'          => __( 'Template / Custom Layout', 'astra-addon' ),
 					'tab_type'       => 'general',
 					'depth'          => 1,
 					'context'        => array(
@@ -1814,6 +1851,7 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 
 			return $classes;
 		}
+
 	}
 }
 

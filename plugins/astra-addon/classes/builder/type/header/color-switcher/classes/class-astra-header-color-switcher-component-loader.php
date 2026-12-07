@@ -26,7 +26,6 @@ class Astra_Header_Color_Switcher_Component_Loader {
 		add_filter( 'astra_theme_defaults', array( $this, 'theme_defaults' ) );
 		add_filter( 'astra_global_current_palette', array( $this, 'current_switcher_palette' ) );
 		add_filter( 'astra_addon_js_localize', array( $this, 'localize_frontend_pro_variables' ) );
-		add_action( 'customize_preview_init', array( $this, 'preview_scripts' ), 110 );
 		add_filter( 'get_custom_logo', array( $this, 'switch_logo' ), 10, 2 );
 	}
 
@@ -166,7 +165,7 @@ class Astra_Header_Color_Switcher_Component_Loader {
 		$default_logo_id    = get_theme_mod( 'custom_logo' );
 		$alternate_logo_url = astra_get_option( 'color-switcher-alternate-logo' );
 		$default_logo_url   = '';
-		
+
 		if ( $default_logo_id ) {
 			$default_logo_url = wp_get_attachment_image_url( $default_logo_id, 'full' );
 		}
@@ -196,24 +195,6 @@ class Astra_Header_Color_Switcher_Component_Loader {
 		}
 
 		return $localize_vars;
-	}
-
-	/**
-	 * Enqueue customizer preview scripts.
-	 *
-	 * @since 4.10.0
-	 */
-	public function preview_scripts() {
-		$folder = SCRIPT_DEBUG ? 'unminified' : 'minified';
-		$prefix = SCRIPT_DEBUG ? '.js' : '.min.js';
-
-		wp_enqueue_script(
-			'astra-addon-header-color-switcher-customizer-preview-js',
-			ASTRA_ADDON_HEADER_COLOR_SWITCHER_URI . '/assets/js/' . $folder . '/customizer-preview' . $prefix,
-			array( 'customize-preview', 'ahfb-addon-base-customizer-preview', 'astra-addon-customizer-preview-helper' ),
-			ASTRA_EXT_VER,
-			true
-		);
 	}
 
 	/**

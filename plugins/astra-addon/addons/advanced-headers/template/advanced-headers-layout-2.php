@@ -50,7 +50,8 @@ if ( $astra_addon_show_breadcrumb ) {
 						 */
 						esc_html( apply_filters( 'astra_advanced_header_layout_2_title_tag', 'h1' ) ),
 						do_shortcode( $before_title ),
-						do_shortcode( $astra_advanced_header_layout_2_title ),
+						// Shortcodes only in singular (author-set) titles; archive/search titles carry request data (?s=).
+						is_singular() ? do_shortcode( $astra_advanced_header_layout_2_title ) : $astra_advanced_header_layout_2_title,
 						do_shortcode( $after_title )
 					);
 				}

@@ -787,7 +787,10 @@ if ( ! function_exists( 'bsf_set_options' ) ) {
 			}
 		}
 
-		if ( isset( $_REQUEST['bsf-skip-author-nonce'] ) && wp_verify_nonce( $_REQUEST['bsf-skip-author-nonce'], 'bsf-skip-author' ) && isset( $_GET['bsf-skip-author'] ) || empty( $ids ) && '' === $skip_author_option ) {
+		if (
+			( isset( $_REQUEST['bsf-skip-author-nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['bsf-skip-author-nonce'] ) ), 'bsf-skip-author' ) && isset( $_GET['bsf-skip-author'] ) )
+			|| ( empty( $ids ) && '' === $skip_author_option )
+		) {
 			update_site_option( 'bsf_skip_author', true );
 		} elseif ( ! empty( $ids ) && '1' === $skip_author_option ) {
 			update_site_option( 'bsf_skip_author', false );
@@ -831,6 +834,9 @@ if ( ! function_exists( 'bsf_set_options' ) ) {
 
 		// Reset Brainstorm Registration.
 		if ( isset( $_GET['reset-bsf-users'] ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
 			delete_option( 'brainstrom_users' );
 			delete_option( 'brainstrom_products' );
 			delete_option( 'brainstrom_bundled_products' );
@@ -839,13 +845,19 @@ if ( ! function_exists( 'bsf_set_options' ) ) {
 
 		// Reset Bundled products.
 		if ( isset( $_GET['remove-bundled-products'] ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+			if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'bsf-remove-bundled-products' ) ) {
+				return;
+			}
 
 			global $ultimate_referer;
 			$ultimate_referer = 'on-refresh-bundled-products';
 			delete_option( 'brainstrom_bundled_products' );
 			get_bundled_plugins();
 
-			$redirect = isset( $_GET['redirect'] ) ? esc_url_raw( urldecode( esc_attr( $_GET['redirect'] ) ) ) : '';
+			$redirect = isset( $_GET['redirect'] ) ? esc_url_raw( urldecode( sanitize_text_field( wp_unslash( $_GET['redirect'] ) ) ) ) : '';
 
 			if ( '' !== $redirect && filter_var( $redirect, FILTER_VALIDATE_URL ) ) {
 				$redirect = add_query_arg( 'bsf-reload-page', '', $redirect );

@@ -263,13 +263,18 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 			);
 
 			add_action( 'init', array( $this, 'register_meta_settings' ) );
+			add_filter( 'rest_post_search_query', array( $this, 'exclude_layouts_from_rest_search' ) );
+			add_action( 'pre_get_posts', array( $this, 'exclude_layouts_from_frontend_queries' ) );
 			add_action( 'init', array( $this, 'register_react_script' ) );
+			add_action( 'rest_after_insert_' . ASTRA_ADVANCED_HOOKS_POST_TYPE, array( 'Astra_Ext_Advanced_Hooks_Meta', 'sync_legacy_hook_meta' ) );
 			if ( ! is_customize_preview() ) {
 				add_action( 'enqueue_block_editor_assets', array( $this, 'load_react_script' ) );
 			}
 
 			add_action( 'wp_ajax_ast_advanced_hook_display_toggle', array( $this, 'ast_advanced_hook_display_toggle' ) );
 			add_action( 'wp_ajax_ast_advanced_layout_quick_preview', array( $this, 'ast_advanced_layout_quick_preview' ) );
+			add_filter( 'post_row_actions', array( $this, 'add_duplicate_action' ), 10, 2 );
+			add_action( 'admin_init', array( $this, 'handle_duplicate_layout' ) );
 
 			add_action( 'admin_footer', array( $this, 'layout_preview_template' ) );
 			add_action( 'in_admin_header', array( $this, 'ast_advanced_admin_top_header' ) );
@@ -358,8 +363,11 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				case 'advanced_hook_action':
 					$layout = get_post_meta( $post_id, 'ast-advanced-hook-layout', true );
 					if ( 'hooks' === $layout ) {
-						$action = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
-						$action = ! empty( self::$meta_hooks[ $action ] ) ? self::$meta_hooks[ $action ] : $action;
+						$labels = array();
+						foreach ( Astra_Ext_Advanced_Hooks_Markup::get_hook_actions( $post_id ) as $hook ) {
+							$labels[] = ! empty( self::$meta_hooks[ $hook ] ) ? self::$meta_hooks[ $hook ] : $hook;
+						}
+						$action = implode( ', ', $labels );
 					} else {
 						$action = $layout;
 					}
@@ -491,17 +499,34 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 			}
 
 			$args = array(
-				'labels'              => $labels,
-				'show_in_menu'        => false,
-				'public'              => true,
-				'show_ui'             => true,
-				'query_var'           => true,
-				'can_export'          => true,
-				'show_in_admin_bar'   => true,
-				'exclude_from_search' => true,
-				'show_in_rest'        => $rest_support,
-				'supports'            => apply_filters( 'astra_advanced_hooks_supports', array( 'title', 'editor', 'elementor', 'custom-fields' ) ),
-				'rewrite'             => array( 'slug' => apply_filters( 'astra_advanced_hooks_rewrite_slug', 'astra-advanced-hook' ) ),
+				'labels'                => $labels,
+				'show_in_menu'          => false,
+				'public'                => true,
+				'show_ui'               => true,
+				'query_var'             => true,
+				'can_export'            => true,
+				'show_in_admin_bar'     => true,
+				'exclude_from_search'   => true,
+				'show_in_rest'          => $rest_support,
+				'supports'              => apply_filters( 'astra_advanced_hooks_supports', array( 'title', 'editor', 'elementor', 'custom-fields' ) ),
+				'rewrite'               => array( 'slug' => apply_filters( 'astra_advanced_hooks_rewrite_slug', 'astra-advanced-hook' ) ),
+				// Admin-only: these layouts can hold an executable PHP snippet, so creating/editing
+				// them requires manage_options across all vectors (admin UI, XML-RPC, REST).
+				'capability_type'       => 'post',
+				'map_meta_cap'          => true,
+				'capabilities'          => array(
+					'create_posts'           => 'manage_options',
+					'edit_posts'             => 'manage_options',
+					'edit_others_posts'      => 'manage_options',
+					'publish_posts'          => 'manage_options',
+					'edit_published_posts'   => 'manage_options',
+					'delete_posts'           => 'manage_options',
+					'delete_others_posts'    => 'manage_options',
+					'delete_published_posts' => 'manage_options',
+					'read_private_posts'     => 'manage_options',
+				),
+				// The post type is public for front-end rendering; this keeps REST reads admin-only too.
+				'rest_controller_class' => 'Astra_Ext_Advanced_Hooks_REST_Controller',
 			);
 
 			register_post_type( ASTRA_ADVANCED_HOOKS_POST_TYPE, apply_filters( 'astra_advanced_hooks_post_type_args', $args ) );
@@ -711,8 +736,11 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 
 			$responsive_visibility_status = 'array' === gettype( get_post_meta( get_the_ID(), 'ast-advanced-display-device', true ) ) ? true : false;
 
-			// UAG plugin slug.
-			$plugin_slug = 'ultimate-addons-for-gutenberg/ultimate-addons-for-gutenberg.php';
+			// Spectra Blocks plugin slug.
+			$plugin_slug = 'spectra-blocks/spectra-blocks.php';
+
+			// Legacy Spectra keeps the notice hidden on sites already running it.
+			$legacy_plugin_slug = 'ultimate-addons-for-gutenberg/ultimate-addons-for-gutenberg.php';
 
 			wp_enqueue_script( 'astra-custom-layout' );
 			wp_localize_script(
@@ -734,7 +762,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'ajax_nonce'                 => wp_create_nonce( 'astra-addon-get-posts-by-query' ),
 					'installPluginNoticeNonce'   => wp_create_nonce( 'bsf_activate_extension_nonce' ),
 					'isPluginInstalled'          => file_exists( WP_PLUGIN_DIR . '/' . $plugin_slug ),
-					'isPluginActivated'          => is_plugin_active( $plugin_slug ),
+					'isPluginActivated'          => is_plugin_active( $plugin_slug ) || is_plugin_active( $legacy_plugin_slug ),
 					'userRoles'                  => Astra_Target_Rules_Fields::get_user_selections(),
 					'ResponsiveVisibilityStatus' => $responsive_visibility_status,
 					'siteurl'                    => get_option( 'siteurl' ),
@@ -751,7 +779,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -775,7 +803,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -856,6 +884,91 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 		}
 
 		/**
+		 * Whether a user can manage Custom Layouts.
+		 *
+		 * Uses the post type's own 'edit_posts' capability (manage_options by default), so sites that
+		 * delegate layouts through 'astra_advanced_hooks_post_type_args' keep a consistent access model.
+		 *
+		 * @since 4.13.12
+		 * @param int|null $user_id User ID to check. Defaults to the current user.
+		 * @return bool
+		 */
+		public static function user_can_manage_layouts( $user_id = null ) {
+			$post_type  = get_post_type_object( ASTRA_ADVANCED_HOOKS_POST_TYPE );
+			$capability = $post_type ? $post_type->cap->edit_posts : 'manage_options';
+
+			return null === $user_id ? current_user_can( $capability ) : user_can( $user_id, $capability );
+		}
+
+		/**
+		 * Authorization callback for the Custom Layout post metas.
+		 *
+		 * @since 4.13.12
+		 * @param bool   $allowed   Whether the user can add the meta. Default false.
+		 * @param string $meta_key  The meta key.
+		 * @param int    $object_id Post ID.
+		 * @param int    $user_id   User ID being checked.
+		 * @return bool Whether the user may add, edit or delete these metas.
+		 */
+		public function can_edit_layout_meta( $allowed = false, $meta_key = '', $object_id = 0, $user_id = null ) {
+			return self::user_can_manage_layouts( $user_id );
+		}
+
+		/**
+		 * Keep Custom Layouts out of front-end main queries (post type archive, feeds, searches)
+		 * for users who cannot manage them. The post type is public so layouts can render through
+		 * secondary queries; singular views are handled by advanced_hook_template_frontend().
+		 *
+		 * @since 4.13.12
+		 * @param WP_Query $query The query being prepared.
+		 * @return void
+		 */
+		public function exclude_layouts_from_frontend_queries( $query ) {
+			if ( is_admin() || ! $query->is_main_query() || $query->is_singular() ) {
+				return;
+			}
+
+			$post_types = (array) $query->get( 'post_type' );
+
+			if ( ! in_array( ASTRA_ADVANCED_HOOKS_POST_TYPE, $post_types, true ) || self::user_can_manage_layouts() ) {
+				return;
+			}
+
+			$post_types = array_values( array_diff( $post_types, array( ASTRA_ADVANCED_HOOKS_POST_TYPE ) ) );
+
+			if ( empty( $post_types ) ) {
+				// Only layouts were requested; an empty post_type would fall back to other types.
+				$query->set( 'post__in', array( 0 ) );
+			} else {
+				$query->set( 'post_type', $post_types );
+			}
+		}
+
+		/**
+		 * Keep Custom Layouts out of the REST search endpoint for users who cannot manage them.
+		 *
+		 * @since 4.13.12
+		 * @param array $query_args WP_Query arguments used by the REST post search handler.
+		 * @return array
+		 */
+		public function exclude_layouts_from_rest_search( $query_args ) {
+			if ( empty( $query_args['post_type'] ) || self::user_can_manage_layouts() ) {
+				return $query_args;
+			}
+
+			$post_types = array_values( array_diff( (array) $query_args['post_type'], array( ASTRA_ADVANCED_HOOKS_POST_TYPE ) ) );
+
+			if ( empty( $post_types ) ) {
+				// Only layouts were requested; an empty post_type would fall back to other types.
+				$query_args['post__in'] = array( 0 );
+			} else {
+				$query_args['post_type'] = $post_types;
+			}
+
+			return $query_args;
+		}
+
+		/**
 		 * Register Post Meta options for react based fields.
 		 *
 		 * @since 3.6.4
@@ -867,7 +980,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'string',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => true,
 				)
 			);
@@ -879,7 +992,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'single'        => true,
 					'show_in_rest'  => true,
 					'type'          => 'string',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 				)
 			);
 
@@ -890,7 +1003,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'default'       => array( 'sticky-header-on-devices' => 'desktop' ),
 					'show_in_rest'  => array(
 						'schema' => array(
@@ -918,7 +1031,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'default'       => array( 'sticky-footer-on-devices' => 'desktop' ),
 					'show_in_rest'  => array(
 						'schema' => array(
@@ -943,7 +1056,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -967,7 +1080,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -995,7 +1108,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'single'        => true,
 					'type'          => 'object',
 					'default'       => array( 'location' => 'after_blocks' ),
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -1022,7 +1135,35 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
+				)
+			);
+
+			register_post_meta(
+				ASTRA_ADVANCED_HOOKS_POST_TYPE,
+				'ast-advanced-hook-actions',
+				array(
+					'single'            => true,
+					'type'              => 'array',
+					'default'           => array(),
+					'auth_callback'     => array( $this, 'can_edit_layout_meta' ),
+					'sanitize_callback' => array( 'Astra_Ext_Advanced_Hooks_Meta', 'sanitize_hook_actions' ),
+					'show_in_rest'      => array(
+						'schema' => array(
+							'type'  => 'array',
+							'items' => array(
+								'type'       => 'object',
+								'properties' => array(
+									'action' => array(
+										'type' => 'string',
+									),
+									'custom' => array(
+										'type' => 'string',
+									),
+								),
+							),
+						),
+					),
 				)
 			);
 
@@ -1033,7 +1174,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 				)
 			);
 
@@ -1044,7 +1185,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'show_in_rest'  => true,
 					'single'        => true,
 					'type'          => 'string',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 				)
 			);
 
@@ -1056,7 +1197,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'single'        => true,
 					'type'          => 'object',
 					'default'       => array(),
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -1080,7 +1221,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'object',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
@@ -1104,23 +1245,27 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'single'        => true,
 					'type'          => 'object',
 					'default'       => array(
-						'rule'         => array(),
-						'specific'     => array(),
-						'specificText' => array(),
+						'rule'           => array(),
+						'specific'       => array(),
+						'specificText'   => array(),
+						'apply_on_child' => false,
 					),
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
 							'properties' => array(
-								'rule'         => array(
+								'rule'           => array(
 									'type' => 'array',
 								),
-								'specific'     => array(
+								'specific'       => array(
 									'type' => 'array',
 								),
-								'specificText' => array(
+								'specificText'   => array(
 									'type' => 'array',
+								),
+								'apply_on_child' => array(
+									'type' => 'boolean',
 								),
 							),
 						),
@@ -1135,23 +1280,27 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 					'single'        => true,
 					'type'          => 'object',
 					'default'       => array(
-						'rule'         => array(),
-						'specific'     => array(),
-						'specificText' => array(),
+						'rule'           => array(),
+						'specific'       => array(),
+						'specificText'   => array(),
+						'apply_on_child' => false,
 					),
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'       => 'object',
 							'properties' => array(
-								'rule'         => array(
+								'rule'           => array(
 									'type' => 'array',
 								),
-								'specific'     => array(
+								'specific'       => array(
 									'type' => 'array',
 								),
-								'specificText' => array(
+								'specificText'   => array(
 									'type' => 'array',
+								),
+								'apply_on_child' => array(
+									'type' => 'boolean',
 								),
 							),
 						),
@@ -1165,7 +1314,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'array',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'show_in_rest'  => array(
 						'schema' => array(
 							'type'  => 'array',
@@ -1184,7 +1333,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 				array(
 					'single'        => true,
 					'type'          => 'array',
-					'auth_callback' => '__return_true',
+					'auth_callback' => array( $this, 'can_edit_layout_meta' ),
 					'default'       => array( 'desktop', 'mobile', 'tablet' ),
 					'show_in_rest'  => array(
 						'schema' => array(
@@ -1462,6 +1611,71 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Loader' ) ) {
 			}
 
 			wp_die();
+		}
+
+		/**
+		 * Add duplicate action to post row actions.
+		 *
+		 * @since 4.11.13
+		 * @param array  $actions The actions for the post.
+		 * @param object $post The post object.
+		 * @return array
+		 */
+		public function add_duplicate_action( $actions, $post ) {
+			if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $post->ID ) ) {
+				return $actions;
+			}
+
+			$url = wp_nonce_url(
+				add_query_arg(
+					array(
+						'post'   => $post->ID,
+						'action' => 'ast_duplicate_layout',
+					),
+					admin_url( 'admin.php' )
+				),
+				'ast_duplicate_layout_' . $post->ID,
+				'ast_duplicate_nonce'
+			);
+
+			$actions['duplicate'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Duplicate', 'astra-addon' ) . '</a>';
+
+			return $actions;
+		}
+
+		/**
+		 * Handle duplicate layout action from admin table.
+		 *
+		 * @since 4.11.13
+		 */
+		public function handle_duplicate_layout() {
+			if ( ! isset( $_GET['action'] ) || 'ast_duplicate_layout' !== $_GET['action'] ) {
+				return;
+			}
+
+			$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+			$nonce   = isset( $_GET['ast_duplicate_nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['ast_duplicate_nonce'] ) ) : '';
+
+			if ( ! $post_id || ! wp_verify_nonce( $nonce, 'ast_duplicate_layout_' . $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+				wp_die( esc_html__( 'Security check failed', 'astra-addon' ) );
+			}
+
+			$original_post = get_post( $post_id );
+
+			if ( ! $original_post || ASTRA_ADVANCED_HOOKS_POST_TYPE !== $original_post->post_type ) {
+				wp_die( esc_html__( 'Invalid layout', 'astra-addon' ) );
+			}
+
+			// Use the common helper function from the Theme Builder class
+			$theme_builder = Astra_Addon_Theme_Builder::get_instance();
+			$new_post_id   = $theme_builder->create_layout_duplicate( $post_id );
+
+			if ( is_wp_error( $new_post_id ) ) {
+				wp_die( esc_html__( 'Failed to duplicate layout', 'astra-addon' ) );
+			}
+
+			wp_safe_redirect( admin_url( 'edit.php?post_type=' . ASTRA_ADVANCED_HOOKS_POST_TYPE ) );
+			exit;
 		}
 	}
 }

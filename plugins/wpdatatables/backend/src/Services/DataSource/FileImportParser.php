@@ -456,9 +456,13 @@ class FileImportParser
             $this->setHighestColumn($objWorksheet->getHighestDataColumn());
 
             $headingsArray = $objWorksheet->rangeToArray('A1:' . $this->getHighestColumn() . '1', null, true, true, true);
-            while (!end($headingsArray[1])) {
+            // Zero is a valid header. Trim only empty cells and stop if the row is empty.
+            while ($headingsArray[1] && in_array(end($headingsArray[1]), ['', null], true)) {
                 array_pop($headingsArray[1]);
-            };
+            }
+            if (!$headingsArray[1]) {
+                throw new WDTException(esc_html__('One or more columns doesn\'t have a header. Please enter headers for all columns in order to proceed.'));
+            }
             foreach ($headingsArray[1] as $heading) {
                 if ($heading === '' || $heading === null)
                     throw new WDTException(esc_html__('One or more columns doesn\'t have a header. Please enter headers for all columns in order to proceed.'));

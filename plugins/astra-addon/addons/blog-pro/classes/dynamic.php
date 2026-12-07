@@ -67,6 +67,241 @@ function astra_ext_blog_pro_dynamic_css( $dynamic_css, $dynamic_css_filtered = '
 		);
 	}
 
+	// Blog Card Content Alignment.
+	$blog_card_alignment_h = astra_get_option( 'blog-card-content-alignment-h' );
+	$blog_card_alignment_v = astra_get_option( 'blog-card-content-alignment-v' );
+
+	if ( $blog_card_alignment_h || $blog_card_alignment_v ) {
+
+		$align_items_map = array(
+			'left'   => $is_site_rtl ? 'flex-end' : 'flex-start',
+			'center' => 'center',
+			'right'  => $is_site_rtl ? 'flex-start' : 'flex-end',
+		);
+
+		$align_items = isset( $align_items_map[ $blog_card_alignment_h ] ) ? $align_items_map[ $blog_card_alignment_h ] : 'center';
+
+		$css_output['.post-content'] = array(
+			'display'        => 'flex',
+			'flex-direction' => 'column',
+			'align-items'    => $align_items,
+			'text-align'     => $blog_card_alignment_h,
+			'height'         => '100%',
+		);
+
+		$css_output['.post-content .ast-blog-featured-section'] = array(
+			'align-self' => 'stretch',
+			'width'      => '100%',
+		);
+
+		$effective_v = $blog_card_alignment_v ? $blog_card_alignment_v : 'middle';
+
+		if ( 'top' !== $effective_v ) {
+			$css_output['.post-content > *:first-child'] = array(
+				'margin-top' => 'auto',
+			);
+
+			if ( 'middle' === $effective_v ) {
+				$css_output['.post-content > *:last-child'] = array(
+					'margin-bottom' => 'auto',
+				);
+			}
+
+			// Pin featured image to top when it's the first child.
+			$css_output['.post-content > .ast-blog-featured-section:first-child']     = array(
+				'margin-top' => '0',
+			);
+			$css_output['.post-content > .ast-blog-featured-section:first-child + *'] = array(
+				'margin-top' => 'auto',
+			);
+		}
+
+		$inherit_card_style = astra_get_option( 'related-posts-inherit-card-style' );
+		if ( $inherit_card_style ) {
+			$css_output['.ast-related-post-content'] = array(
+				'display'        => 'flex',
+				'flex-direction' => 'column',
+				'align-items'    => $align_items,
+				'text-align'     => $blog_card_alignment_h,
+				'height'         => '100%',
+			);
+
+			$css_output['.ast-related-post-content .ast-blog-featured-section'] = array(
+				'align-self' => 'stretch',
+				'width'      => '100%',
+			);
+
+			if ( 'top' !== $effective_v ) {
+				$css_output['.ast-related-post-content > *:first-child'] = array(
+					'margin-top' => 'auto',
+				);
+
+				if ( 'middle' === $effective_v ) {
+					$css_output['.ast-related-post-content > *:last-child'] = array(
+						'margin-bottom' => 'auto',
+					);
+				}
+
+				$css_output['.ast-related-post-content > .ast-blog-featured-section:first-child']     = array(
+					'margin-top' => '0',
+				);
+				$css_output['.ast-related-post-content > .ast-blog-featured-section:first-child + *'] = array(
+					'margin-top' => 'auto',
+				);
+			}
+		}
+	}
+
+	// Blog Category Alignment.
+	$blog_category_alignment_h = astra_get_option( 'blog-category-alignment-h' );
+	$blog_category_alignment_v = astra_get_option( 'blog-category-alignment-v' );
+
+	if ( ( $blog_category_alignment_h || $blog_category_alignment_v ) && in_array( $blog_layout, array( 'blog-layout-4', 'blog-layout-5' ) ) ) {
+		if ( $blog_category_alignment_v ) {
+			$padding_offset = '20px';
+			$positions      = array(
+				'h' => array(
+					'left'   => array(
+						$ltr_left  => $padding_offset,
+						$ltr_right => 'auto',
+					),
+					'center' => array(
+						$ltr_left   => '50%',
+						$ltr_right  => 'auto',
+						'transform' => 'translateX(-50%)',
+					),
+					'right'  => array(
+						$ltr_left  => 'auto',
+						$ltr_right => $padding_offset,
+					),
+				),
+				'v' => array(
+					'top'    => array(
+						'top'    => $padding_offset,
+						'bottom' => 'auto',
+					),
+					'middle' => array(
+						'top'       => '50%',
+						'bottom'    => 'auto',
+						'transform' => 'translateY(-50%)',
+					),
+					'bottom' => array(
+						'top'    => 'auto',
+						'bottom' => $padding_offset,
+					),
+				),
+			);
+
+			$css_output[ '.' . $blog_layout . ' .post-thumb-img-content' ] = array( 'position' => 'relative' );
+
+			$cat_pos = array_merge(
+				$blog_category_alignment_v ? $positions['v'][ $blog_category_alignment_v ] : array(
+					'top'    => $padding_offset,
+					'bottom' => 'auto',
+				),
+				$blog_category_alignment_h ? $positions['h'][ $blog_category_alignment_h ] : array(
+					'left'  => $padding_offset,
+					'right' => 'auto',
+				)
+			);
+
+			$cat_styles = array( 'position' => 'absolute !important' );
+			foreach ( $cat_pos as $key => $value ) {
+				if ( 'transform' !== $key ) {
+					$cat_styles[ $key ] = $value;
+				}
+			}
+
+			if ( 'middle' === $blog_category_alignment_v && 'center' === $blog_category_alignment_h ) {
+				$cat_styles['transform'] = 'translate(-50%, -50%)';
+			} elseif ( 'center' === $blog_category_alignment_h ) {
+				$cat_styles['transform'] = 'translateX(-50%)';
+			} elseif ( 'middle' === $blog_category_alignment_v ) {
+				$cat_styles['transform'] = 'translateY(-50%)';
+			}
+
+			$css_output[ '.' . $blog_layout . ' .ast-blog-single-element.ast-taxonomy-container.cat-links' ] = $cat_styles;
+		} else {
+			$css_output[ '.' . $blog_layout . ' .ast-blog-single-element.ast-taxonomy-container.cat-links' ] = array(
+				'text-align' => $blog_category_alignment_h,
+			);
+		}
+	} elseif ( in_array( $blog_layout, array( 'blog-layout-4', 'blog-layout-5' ) ) ) {
+		$css_output[ '.' . $blog_layout . ' .post-thumb-img-content' ]                                   = array( 'position' => 'static' );
+		$css_output[ '.' . $blog_layout . ' .ast-blog-single-element.ast-taxonomy-container.cat-links' ] = array(
+			'position'   => 'static',
+			'text-align' => 'inherit',
+		);
+	} elseif ( ( $blog_category_alignment_h || $blog_category_alignment_v ) && 'blog-layout-6' === $blog_layout ) {
+		$padding_offset = '20px';
+		$positions      = array(
+			'h' => array(
+				'left'   => array(
+					$ltr_left  => $padding_offset,
+					$ltr_right => 'auto',
+				),
+				'center' => array(
+					$ltr_left   => '50%',
+					$ltr_right  => 'auto',
+					'transform' => 'translateX(-50%)',
+				),
+				'right'  => array(
+					$ltr_left  => 'auto',
+					$ltr_right => $padding_offset,
+				),
+			),
+			'v' => array(
+				'top'    => array(
+					'top'    => $padding_offset,
+					'bottom' => 'auto',
+				),
+				'middle' => array(
+					'top'       => '50%',
+					'bottom'    => 'auto',
+					'transform' => 'translateY(-50%)',
+				),
+				'bottom' => array(
+					'top'    => 'auto',
+					'bottom' => $padding_offset,
+				),
+			),
+		);
+
+		$post_styles = array( 'position' => 'relative' );
+		if ( 'top' === $blog_category_alignment_v ) {
+			$post_styles['margin-top'] = '25px';
+		}
+		$css_output['.blog-layout-6 .ast-article-inner'] = $post_styles;
+
+		$cat_pos = array_merge(
+			$blog_category_alignment_v ? $positions['v'][ $blog_category_alignment_v ] : array(
+				'top'    => $padding_offset,
+				'bottom' => 'auto',
+			),
+			$blog_category_alignment_h ? $positions['h'][ $blog_category_alignment_h ] : array(
+				'left'  => $padding_offset,
+				'right' => 'auto',
+			)
+		);
+
+		$cat_styles = array( 'position' => 'absolute !important' );
+		foreach ( $cat_pos as $key => $value ) {
+			if ( 'transform' !== $key ) {
+				$cat_styles[ $key ] = $value;
+			}
+		}
+
+		if ( 'middle' === $blog_category_alignment_v && 'center' === $blog_category_alignment_h ) {
+			$cat_styles['transform'] = 'translate(-50%, -50%)';
+		} elseif ( 'center' === $blog_category_alignment_h ) {
+			$cat_styles['transform'] = 'translateX(-50%)';
+		} elseif ( 'middle' === $blog_category_alignment_v ) {
+			$cat_styles['transform'] = 'translateY(-50%)';
+		}
+
+		$css_output['.blog-layout-6 .ast-blog-single-element.ast-taxonomy-container.cat-links'] = $cat_styles;
+	}
+
 	if ( false === astra_get_option( 'ast-single-post-navigation' ) && 'badge' === astra_get_option( 'single-post-navigation-style' ) ) {
 		$css_output['.single .post-navigation a']                        = array(
 			'padding'       => '8px 14px',
@@ -722,14 +957,9 @@ function astra_ext_blog_pro_dynamic_css( $dynamic_css, $dynamic_css_filtered = '
 	if ( is_home() || is_archive() || is_search() ) {
 
 		// Blog card.
-		$blog_archive_bs_class  = '';
-		$blog_archive_card_grid = astra_addon_get_blog_grid_columns( 'desktop' );
+		$blog_archive_bs_class = '';
 		if ( 'blog-layout-4' === $blog_layout || 'blog-layout-6' === $blog_layout ) {
-			if ( 1 === $blog_archive_card_grid ) {
-				$blog_archive_bs_class = '.ast-blog-layout-4-grid .ast-article-post, .ast-blog-layout-5-grid .ast-article-post, .ast-blog-layout-6-grid .ast-article-post';
-			} else {
-				$blog_archive_bs_class = '.ast-blog-layout-4-grid .ast-article-inner, .ast-blog-layout-5-grid .ast-article-inner, .ast-blog-layout-6-grid .ast-article-inner';
-			}
+			$blog_archive_bs_class = '.ast-blog-layout-4-grid .ast-article-inner, .ast-blog-layout-5-grid .ast-article-inner, .ast-blog-layout-6-grid .ast-article-inner';
 		}
 
 		if ( 'blog-layout-5' === $blog_layout ) {
@@ -751,6 +981,34 @@ function astra_ext_blog_pro_dynamic_css( $dynamic_css, $dynamic_css_filtered = '
 			$css_output['.ast-blog-layout-5-grid .ast-article-inner']['flex-direction']          = 'row-reverse';
 			$css_output['.ast-blog-layout-5-grid .post-content'][ 'padding-' . $ltr_left . '' ]  = '1.5em';
 			$css_output['.ast-blog-layout-5-grid .post-content'][ 'padding-' . $ltr_right . '' ] = '0';
+		}
+
+		// Cover Layout: More Blog Pro options.
+		if ( 'blog-layout-6' === $blog_layout ) {
+			// Cover Layout: Card Height.
+			$card_height = astra_get_option( 'post-card-height' );
+			$css_output['.ast-blog-layout-6-grid .ast-article-post']['height'] = astra_get_css_value( $card_height, 'px' );
+
+			// Card Layout: Text Border Radius.
+			$text_border_radius = astra_get_option( 'post-card-content-text-border-radius' );
+			$device_vars        = array(
+				'desktop' => 'css_output',
+				'tablet'  => 'css_output_tablet',
+				'mobile'  => 'css_output_mobile',
+			);
+
+			foreach ( $device_vars as $device => $var_name ) {
+				if ( ! is_array( ${$var_name} ) ) {
+					${$var_name} = array();
+				}
+
+				${$var_name}['div.ast-blog-layout-6-grid .blog-layout-6 .ast-blog-single-element *:not(img)'] = array(
+					'border-top-left-radius'     => astra_responsive_spacing( $text_border_radius, 'top', $device ),
+					'border-top-right-radius'    => astra_responsive_spacing( $text_border_radius, 'right', $device ),
+					'border-bottom-right-radius' => astra_responsive_spacing( $text_border_radius, 'bottom', $device ),
+					'border-bottom-left-radius'  => astra_responsive_spacing( $text_border_radius, 'left', $device ),
+				);
+			}
 		}
 	}
 
@@ -802,6 +1060,16 @@ function astra_ext_blog_pro_dynamic_css( $dynamic_css, $dynamic_css_filtered = '
 		$mobile_blog_filter_visibility  = $blog_filter_visibility_setting['mobile'] ? 'block' : 'none';
 
 	if ( $blog_filter ) {
+		if ( is_customize_preview() ) {
+			// Positioning the edit shortcut icon.
+			$blog_filter_static_css .= '
+				.ast-post-filter.customizer-item-block-preview .customize-partial-edit-shortcut {
+					top: 0;
+					left: 32px;
+				}
+			';
+		}
+
 		$blog_filter_static_css .= '
 			' . $blog_filter_class . '{
 				overflow: hidden;
@@ -991,13 +1259,13 @@ function astra_ext_blog_pro_dynamic_css( $dynamic_css, $dynamic_css_filtered = '
 					transition: all 0.2s linear;
 					color: #000;
 				}
-		
+
 				.ast-load-more.active {
 					display: inline-block;
 					padding: 0 1.5em;
 					line-height: 3em;
 				}
-		
+
 				.ast-load-more.no-more:hover {
 					border-color: var(--ast-border-color);
 					color: #000;

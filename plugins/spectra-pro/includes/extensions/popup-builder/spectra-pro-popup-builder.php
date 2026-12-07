@@ -809,6 +809,10 @@ class Spectra_Pro_Popup_Builder {
 
 		check_ajax_referer( 'spectra_pro_ajax_nonce', 'nonce' );
 
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_send_json_error( __( 'Insufficient permissions.', 'spectra-pro' ) );
+		}
+
 		$search_string = isset( $_POST['search'] ) ? sanitize_text_field( $_POST['search'] ) : '';
 		$data          = array();
 		$result        = array();

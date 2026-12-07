@@ -71,7 +71,8 @@ if ( ! class_exists( 'Astra_Addon_Brizy_Compatibility' ) ) {
 
 				$content = apply_filters( 'brizy_content', $post->get_compiled_html(), Brizy_Editor_Project::get(), $post->get_wp_post() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 
-				echo do_shortcode( $content );
+				// Compiled output already has its shortcodes expanded; no do_shortcode() over rendered output (reflected request text would execute).
+				echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted Brizy compiled HTML.
 			}
 		}
 
@@ -125,7 +126,8 @@ if ( ! class_exists( 'Astra_Addon_Brizy_Compatibility' ) ) {
 				'wp_head',
 				static function() use ( $post ) {
 					$html = new Brizy_Editor_CompiledHtml( $post->get_compiled_html() );
-					echo do_shortcode( $html->get_head() );
+					// Compiled head markup; no do_shortcode() over rendered output (reflected request text in the title would execute).
+					echo $html->get_head(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted Brizy compiled head markup.
 				}
 			);
 

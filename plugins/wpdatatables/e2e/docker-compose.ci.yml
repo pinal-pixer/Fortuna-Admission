@@ -1,0 +1,55 @@
+# Provisions the WordPress site the Playwright suite runs against, for .github/workflows/e2e.yml.
+# Also runnable locally to reproduce a CI failure against a built ZIP:
+#
+#   PLUGIN_DIR=/tmp/plugin docker compose -f e2e/docker-compose.ci.yml up -d --wait
+#
+# PLUGIN_DIR must contain an unpacked wpdatatables/ directory (see the workflow's "Unpack the
+# ZIP" step) — the point is to test what ships, not the checkout.
+#
+# This is the only compose file in the repo. The day-to-day local harness is different: it drives
+# the external melogranoventures/wp-docker stack through e2e/scripts/setup-env.sh, which needs
+# Traefik and an /etc/hosts entry and therefore cannot run on a GitHub runner.
+
+name: wpdatatables-e2e-ci
+
+services:
+  db:
+    image: mariadb:11.1.2
+    container_name: wpdt-db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MARIADB_DATABASE: ${DB_NAME:-wordpress}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    # Every current core version is published against php8.2-8.5, so both knobs move freely.
+    image: wordpress:${WP_VERSION:-7.0.4}-php${PHP_VERSION:-8.3}-apache
+    container_name: wpdt-wp
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${DB_USER:-root}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-root}
+      WORDPRESS_DB_NAME: ${DB_NAME:-wordpress}
+      # The image does not write this into wp-config.php — it eval()s the variable at load time.
+      # wpdatatables.php declares MELOGRANO_BI_GATE_URL behind `if (!defined(...))`, so this wins
+      # and keeps nightly runs out of production telemetry. Belt-and-braces: the workflow also
+      # builds with WDT_BUILD_ENV=staging, which leaves the constant on staging anyway.
+      WORDPRESS_CONFIG_EXTRA: |
+        define('MELOGRANO_BI_GATE_URL', 'https://melograno-bi-gate-staging.tms-products-account.workers.dev');
+    volumes:
+      - ${PLUGIN_DIR:-/tmp/plugin}/wpdatatables:/var/www/html/wp-content/plugins/wpdatatables
+      - ./ci-php.ini:/usr/local/etc/php/conf.d/zz-wpdatatables.ini:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/wp-login.php"]
+      interval: 5s
+      timeout: 5s
+      retries: 60

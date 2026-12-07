@@ -43,6 +43,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks' ) ) {
 		public function __construct() {
 			require_once ASTRA_ADDON_EXT_ADVANCED_HOOKS_DIR . 'classes/class-astra-wp-block-parser.php';
 			require_once ASTRA_ADDON_EXT_ADVANCED_HOOKS_DIR . 'classes/class-astra-ext-advanced-hooks-loader.php';
+			require_once ASTRA_ADDON_EXT_ADVANCED_HOOKS_DIR . 'classes/class-astra-ext-advanced-hooks-rest-controller.php';
 			require_once ASTRA_ADDON_EXT_ADVANCED_HOOKS_DIR . 'classes/class-astra-ext-advanced-hooks-markup.php';
 			require_once ASTRA_ADDON_EXT_ADVANCED_HOOKS_DIR . 'classes/class-astra-ext-advanced-hooks-meta.php';
 			require_once ASTRA_ADDON_EXT_ADVANCED_HOOKS_DIR . 'classes/ext-advanced-hooks-dynamic.css.php';

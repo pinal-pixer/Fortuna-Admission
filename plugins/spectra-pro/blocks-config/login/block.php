@@ -315,6 +315,8 @@ class Block extends Base {
 
 					<form id="<?php echo esc_attr( 'spectra-pro-login-form-' . $attributes['block_id'] ); ?>" action="#" method="post" class="spectra-pro-login-form">
 						<?php wp_nonce_field( 'spectra-pro-login-nonce', '_nonce' ); ?>
+						<input type="hidden" name="post_id" value="<?php echo esc_attr( (string) get_the_ID() ); ?>" />
+						<input type="hidden" name="block_id" value="<?php echo esc_attr( $attributes['block_id'] ); ?>" />
 
 						<div class="spectra-pro-login-form__user-login">
 							<?php
@@ -453,9 +455,27 @@ class Block extends Base {
 	 */
 	public function login_form_handler() {
 		check_ajax_referer( 'spectra-pro-login-nonce', '_nonce' );
-		$recaptcha_status = ( isset( $_POST['recaptchaStatus'] ) ? filter_var( sanitize_text_field( $_POST['recaptchaStatus'] ), FILTER_VALIDATE_BOOLEAN ) : false );
-		if ( $recaptcha_status ) {
-			$recaptcha_type   = ( isset( $_POST['reCaptchaType'] ) ? sanitize_text_field( $_POST['reCaptchaType'] ) : 'v2' );
+
+		// Reject oversized credentials up-front to prevent application-level DoS
+		// (e.g. a multi-MB password forcing expensive hashing work in wp_signon).
+		$field_max_lengths = array(
+			'password' => 4096,
+			'username' => 100,
+		);
+		foreach ( $field_max_lengths as $field_key => $max_length ) {
+			if ( isset( $_POST[ $field_key ] ) && strlen( (string) $_POST[ $field_key ] ) > $max_length ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Intentional: raw length is checked before sanitization. Sanitizing a multi-MB payload first would itself be the expensive operation we are guarding against; sanitization occurs after this early-exit guard passes.
+				wp_send_json_error( esc_html__( 'One or more fields exceeded the allowed length.', 'spectra-pro' ) );
+			}
+		}
+
+		// Read reCAPTCHA setting from server-side block attributes, not client POST data.
+		$post_id     = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+		$block_id    = isset( $_POST['block_id'] ) ? sanitize_text_field( wp_unslash( $_POST['block_id'] ) ) : '';
+		$block_attrs = $this->get_login_block_attributes( $post_id, $block_id );
+
+		$recaptcha_enable = isset( $block_attrs['reCaptchaEnable'] ) ? (bool) $block_attrs['reCaptchaEnable'] : false;
+		if ( $recaptcha_enable ) {
+			$recaptcha_type   = isset( $block_attrs['reCaptchaType'] ) ? $block_attrs['reCaptchaType'] : 'v2';
 			$recaptcha_secret = '';
 			if ( 'v2' === $recaptcha_type ) {
 				$recaptcha_secret = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_recaptcha_secret_key_v2', '' );
@@ -478,7 +498,7 @@ class Block extends Base {
 		}//end if
 
 		$username   = ( isset( $_POST['username'] ) ? sanitize_text_field( $_POST['username'] ) : '' );
-		$password   = ( isset( $_POST['password'] ) ? sanitize_text_field( $_POST['password'] ) : '' );
+		$password   = ( isset( $_POST['password'] ) ? $_POST['password'] : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Passwords must not be modified to match WordPress core password handling.
 		$rememberme = ( isset( $_POST['rememberme'] ) ? true : false );
 		$user       = wp_signon(
 			array(
@@ -488,6 +508,23 @@ class Block extends Base {
 			),
 			false
 		);
+
+		// Fallback for backward compatibility: passwords registered before the fix were
+		// corrupted by sanitize_text_field() on raw $_POST (without wp_unslash).
+		// Retry with the exact legacy behavior so existing users are not locked out.
+		if ( is_wp_error( $user ) && isset( $_POST['password'] ) ) {
+			$legacy_password = sanitize_text_field( $_POST['password'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Intentional: replicating legacy behavior exactly for backward compatibility.
+			if ( $legacy_password !== $password ) {
+				$user = wp_signon(
+					array(
+						'user_login'    => $username,
+						'user_password' => $legacy_password,
+						'remember'      => $rememberme,
+					),
+					false
+				);
+			}
+		}
 
 		if ( is_wp_error( $user ) ) {
 			wp_send_json_error( $user->get_error_message() );
@@ -526,6 +563,10 @@ class Block extends Base {
 
 		if ( empty( $_POST['username'] ) ) {
 			$this->send_custom_error_msg( esc_html__( 'The username/password field is empty. Please add a valid username/email to reset your password.', 'spectra-pro' ) );
+		}
+
+		if ( strlen( (string) $_POST['username'] ) > 100 ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Intentional: raw length is checked before sanitization. Sanitizing a multi-MB payload first would itself be the expensive operation we are guarding against; sanitization occurs after this early-exit guard passes.
+			$this->send_custom_error_msg( esc_html__( 'The submitted value is too long.', 'spectra-pro' ) );
 		}
 
 		$user_login = sanitize_text_field( $_POST['username'] );
@@ -587,6 +628,52 @@ class Block extends Base {
 		} else {
 			$this->send_custom_error_msg( __( 'Email failed to send.', 'spectra-pro' ) );
 		}
+	}
+
+	/**
+	 * Get login block attributes from post content.
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $block_id Block ID.
+	 * @return array Block attributes or empty array.
+	 * @since 1.2.10
+	 */
+	private function get_login_block_attributes( $post_id, $block_id ) {
+		if ( empty( $post_id ) || empty( $block_id ) ) {
+			return array();
+		}
+
+		$content_post = get_post( $post_id );
+		if ( ! $content_post instanceof \WP_Post ) {
+			return array();
+		}
+
+		$blocks = parse_blocks( $content_post->post_content );
+		return $this->find_block_attributes( $blocks, 'uagb/login', $block_id );
+	}
+
+	/**
+	 * Recursively find block attributes by block name and block ID.
+	 *
+	 * @param array  $blocks     Parsed blocks array.
+	 * @param string $block_name Block name to find.
+	 * @param string $block_id   Block ID to match.
+	 * @return array Block attributes or empty array.
+	 * @since 1.2.10
+	 */
+	private function find_block_attributes( $blocks, $block_name, $block_id ) {
+		foreach ( $blocks as $block ) {
+			if ( $block_name === $block['blockName'] && isset( $block['attrs']['block_id'] ) && $block_id === $block['attrs']['block_id'] ) {
+				return $block['attrs'];
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$inner = $this->find_block_attributes( $block['innerBlocks'], $block_name, $block_id );
+				if ( ! empty( $inner ) ) {
+					return $inner;
+				}
+			}
+		}
+		return array();
 	}
 
 }

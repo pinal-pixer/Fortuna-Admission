@@ -267,10 +267,20 @@ td.ast-advanced-hook-row-heading {
 .astra-php-snippt-enabled #wpb_visual_composer {
     display: none !important;
 }
+.wp-core-ui .button.ast-advanced-hook-enable-php-btn,
+.ast-advanced-hook-enable-php-btn {
+    margin-right: 2px;
+    -js-display: inline-flex;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
 .ast-advanced-hook-enable-php-btn i {
     font-size: 1.2em;
     line-height: 1.8;
     height: auto;
+    color: inherit !important;
 }
 .ast-advanced-hook-enable-php-wrapper {
     margin: 0;
@@ -322,11 +332,13 @@ li.ast-advanced-time-duration-enabled {
 .ast-custom-layout-meta-wrap .components-input-control__container select.components-select-control__input,
 .ast-display-rule .components-input-control__container select.components-select-control__input {
     line-height: 17px;
+    height: 40px;
 }
 .ast-display-rule {
     -js-display: flex;
     display: flex;
     justify-content: space-between;
+    align-items: center;
 }
 .target_rule-condition-delete {
     cursor: pointer;
@@ -351,8 +363,6 @@ li.ast-advanced-time-duration-enabled {
 .ast-single-options {
     width: 86px;
     margin-top: 3px;
-	-js-display: inline-flex;
-	display: inline-flex;
 }
 .ast-single-options .ast-option {
     width: 23px;
@@ -360,6 +370,30 @@ li.ast-advanced-time-duration-enabled {
     margin-right: 18px;
     line-height: 23px;
     cursor: pointer;
+}
+.ast-hook-actions-wrap .ast-hook-actions-select,
+.ast-hook-actions-wrap .select2-container {
+    width: 100% !important;
+}
+.ast-hook-actions-wrap .ast-hook-actions-custom,
+.ast-hook-actions-wrap .ast-content-text-field {
+    width: 100%;
+    margin-top: 8px;
+}
+.ast-hook-actions-wrap .ast-advanced-hook-action-desc p {
+    margin: 6px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #757575;
+}
+.ast-hook-actions-wrap .ast-advanced-hook-action-desc code {
+    font-size: 11px;
+    padding: 1px 4px;
+    background: #f0f0f1;
+    color: #1e1e1e;
+}
+.ast-hook-actions-wrap .ast-advanced-hook-action-desc.ast-no-desc {
+    display: none;
 }
 .ast-meta-select .ast__control {
     margin-top: 10px;
@@ -379,9 +413,10 @@ li.ast-advanced-time-duration-enabled {
 .ast-meta-select .css-1pahdxg-control {
     box-shadow: 0 0 0 1px #2271b1;
 }
-.ast-meta-select .ast__input input {
+.ast-meta-select input.ast__input {
     border: 0;
     box-shadow: none;
+    min-height: 26px;
 }
 .ast-layout-settings-modal {
     width: 100%;

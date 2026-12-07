@@ -457,6 +457,9 @@ class WPCode_Abilities_Snippets {
 			return $id;
 		}
 
+		// Usage tracking counts snippets by where they were created.
+		update_post_meta( $id, '_wpcode_created_via', 'abilities' );
+
 		return $this->snippet_response( new WPCode_Snippet( $id ) );
 	}
 
@@ -499,7 +502,7 @@ class WPCode_Abilities_Snippets {
 
 		// Library snippets are never activated by the ability. The payload is unslashed and save() unslashes it.
 		$data['active'] = false;
-		$data['code']   = wp_slash( $data['code'] );
+		$data           = wp_slash( $data );
 
 		$error = $this->save_refused_error( new WPCode_Snippet( $data ) );
 		if ( $error ) {
@@ -619,7 +622,6 @@ class WPCode_Abilities_Snippets {
 		if ( $active !== $stored_active ) {
 			$snippet->active = $active;
 		}
-		$this->keep_compress_output( $snippet );
 
 		$error = $this->save_refused_error( $snippet );
 		if ( $error ) {
@@ -684,7 +686,6 @@ class WPCode_Abilities_Snippets {
 		}
 
 		$snippet->active = $active;
-		$this->keep_compress_output( $snippet );
 
 		$error = $this->save_refused_error( $snippet );
 		if ( $error ) {
@@ -806,19 +807,6 @@ class WPCode_Abilities_Snippets {
 		}
 
 		return $code;
-	}
-
-	/**
-	 * Keep the stored compress output flag: save() deletes it when the property is not set.
-	 *
-	 * @param WPCode_Snippet $snippet The snippet to save.
-	 *
-	 * @return void
-	 */
-	private function keep_compress_output( $snippet ) {
-		if ( get_post_meta( $snippet->get_id(), '_wpcode_compress_output', true ) ) {
-			$snippet->compress_output = true;
-		}
 	}
 
 	/**

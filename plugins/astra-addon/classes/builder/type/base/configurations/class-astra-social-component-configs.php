@@ -47,24 +47,25 @@ class Astra_Social_Component_Configs {
 			$_configs = array(
 
 				array(
-					'name'       => ASTRA_THEME_SETTINGS . '[' . $builder_type . '-social-' . $index . '-stack]',
-					'default'    => astra_get_option( $builder_type . '-social-' . $index . '-stack' ),
-					'section'    => $_section,
-					'type'       => 'control',
-					'control'    => 'ast-selector',
-					'title'      => __( 'Stack On', 'astra-addon' ),
-					'priority'   => 3,
-					'choices'    => array(
+					'name'        => ASTRA_THEME_SETTINGS . '[' . $builder_type . '-social-' . $index . '-stack]',
+					'default'     => astra_get_option( $builder_type . '-social-' . $index . '-stack' ),
+					'section'     => $_section,
+					'type'        => 'control',
+					'control'     => 'ast-selector',
+					'title'       => __( 'Stack On', 'astra-addon' ),
+					'description' => __( 'Icons will stack vertically on the selected device and smaller screens.', 'astra-addon' ),
+					'priority'    => 3,
+					'choices'     => array(
 						'desktop' => __( 'Desktop', 'astra-addon' ),
 						'tablet'  => __( 'Tablet', 'astra-addon' ),
 						'mobile'  => __( 'Mobile', 'astra-addon' ),
 						'none'    => __( 'None', 'astra-addon' ),
 					),
-					'transport'  => 'postMessage',
-					'context'    => astra_addon_builder_helper()->general_tab,
-					'renderAs'   => 'text',
-					'responsive' => false,
-					'divider'    => array( 'ast_class' => 'ast-top-section-divider' ),
+					'transport'   => 'postMessage',
+					'context'     => astra_addon_builder_helper()->general_tab,
+					'renderAs'    => 'text',
+					'responsive'  => false,
+					'divider'     => array( 'ast_class' => 'ast-top-section-divider' ),
 				),
 			);
 

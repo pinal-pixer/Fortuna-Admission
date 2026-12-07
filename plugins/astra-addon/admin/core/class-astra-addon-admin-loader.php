@@ -158,9 +158,12 @@ class Astra_Addon_Admin_Loader {
 			/* Ajax init */
 			require_once ASTRA_ADDON_ADMIN_DIR . 'includes/class-astra-addon-admin-ajax.php';
 
-			/* BSF Analytics */
-			require_once ASTRA_ADDON_ADMIN_DIR . 'class-astra-addon-bsf-analytics.php';
+			/* License Activation Notice */
+			require_once ASTRA_ADDON_ADMIN_DIR . 'includes/class-astra-addon-license-notice.php';
 		}
+
+		/* BSF Analytics */
+		require_once ASTRA_ADDON_ADMIN_DIR . 'class-astra-addon-bsf-analytics.php';
 	}
 
 	/**
@@ -257,8 +260,14 @@ class Astra_Addon_Admin_Loader {
 	 * @since 4.0.0
 	 */
 	public function settings_admin_scripts() {
+
+		// Payload carries licence state and privileged nonces; gate on capability, not the page slug alone.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		// Enqueue admin scripts.
-		if ( ! empty( $_GET['page'] ) && ( self::$plugin_slug === sanitize_text_field( $_GET['page'] ) || false !== strpos( sanitize_text_field( $_GET['page'] ), self::$plugin_slug . '_' ) ) ) { //phpcs:ignore
+		if ( ! empty( $_GET['page'] ) && ( self::$plugin_slug === sanitize_text_field( $_GET['page'] ) || 0 === strpos( sanitize_text_field( $_GET['page'] ), self::$plugin_slug . '_' ) ) ) { //phpcs:ignore
 			add_action( 'admin_enqueue_scripts', array( $this, 'styles_scripts' ) );
 		}
 	}
@@ -326,6 +335,7 @@ class Astra_Addon_Admin_Loader {
 			'theme_rollback_url'                   => esc_url( admin_url() . 'index.php?action=astra-rollback&version_no=VERSION&_wpnonce=' . wp_create_nonce( 'astra_rollback' ) ),
 			'addon_rollback_url'                   => esc_url( admin_url() . 'index.php?action=bsf_rollback&version_no=VERSION&product_id=astra-addon&_wpnonce=' . wp_create_nonce( 'bsf_rollback' ) ),
 			'license_status'                       => ASTRA_ADDON_BSF_PACKAGE ? BSF_License_Manager::bsf_is_active_license( $product_id ) : false,
+			'license_expires'                      => ASTRA_ADDON_BSF_PACKAGE && ! empty( $product_id ) && function_exists( 'bsf_get_license_expires' ) ? bsf_get_license_expires( $product_id ) : '',
 			'product'                              => 'astra-addon',
 			'bsf_graupi_nonce'                     => wp_create_nonce( 'bsf_license_activation_deactivation_nonce' ),
 			'update_nonce'                         => wp_create_nonce( 'astra_addon_update_admin_setting' ),
@@ -346,6 +356,7 @@ class Astra_Addon_Admin_Loader {
 			'st_plugin_description'                => $white_label_markup_instance::get_whitelabel_string( 'astra-sites', 'description', false ),
 			'rest_api'                             => get_rest_url( '', 'astra/v1/admin/settings' ),
 			'is_bsf_package'                       => ASTRA_ADDON_BSF_PACKAGE,
+			'site_builder_module_active'           => Astra_Ext_Extension::is_active( 'advanced-hooks' ),
 		);
 
 		wp_localize_script( $handle, 'astra_addon_admin', apply_filters( 'astra_addon_react_admin_localize', $localize ) );
@@ -390,7 +401,7 @@ class Astra_Addon_Admin_Loader {
 									<img src="<?php echo esc_url( apply_filters( 'astra_admin_menu_icon', ASTRA_THEME_URI . 'inc/assets/images/astra-logo.svg' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound ?>" class="lg:block h-[2.6rem] w-auto ast-theme-icon" alt="Workflow" >
 								</a>
 								<div class="flex items-center">
-								<h5 class="text-2xl [8px] my-0 mr-3 pl-6 border-l-[1px] border-slate-200 font-semibold tracking-[-0.006em] align-middle table-view-header">Site Builder</h5>
+								<h5 class="text-2xl [8px] my-0 mr-3 pl-6 border-l-[1px] border-slate-200 font-semibold tracking-[-0.006em] align-middle table-view-header"><?php echo esc_html( $title ); ?></h5>
 									<a href="<?php echo esc_url( admin_url( $button_url ) ); ?>" class="text-xs text-astra font-medium leading-4 px-3 py-2 rounded-[0.1875rem] border border-solid bg-[#F6F7F7] no-underline">Add New</a>
 								</div>
 							</div>

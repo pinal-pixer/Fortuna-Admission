@@ -1,14 +1,14 @@
 <?php
 /**
  * @package wpDataTables
- * @version 8.0.2
+ * @version 9.0
  */
 /*
 Plugin Name: wpDataTables
 Plugin URI: https://wpdatatables.com/
 Description: Add interactive tables easily from any input source
 //[<-- Full version -->]//
-Version: 8.0.2
+Version: 9.0
 //[<--/ Full version -->]//
 //[<-- Full version insertion #27 -->]//
 Author: Melograno Ventures

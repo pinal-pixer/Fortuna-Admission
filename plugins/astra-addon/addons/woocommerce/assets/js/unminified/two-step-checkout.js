@@ -5,7 +5,7 @@
  */
 
 (function ($) {
-	jQuery(window).load(function() {
+	jQuery(window).on('load', function() {
 		var $slides = jQuery('.ast-two-step-checkout > li');
 		var $tabs = jQuery('.ast-checkout-control-nav li a');
 		var currentSlide = 0;

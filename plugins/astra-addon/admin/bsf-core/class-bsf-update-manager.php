@@ -20,6 +20,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 	 * @class BSF_Update_Manager
 	 */
 	class BSF_Update_Manager {
+
 		/**
 		 * Constructor function that initializes required sections
 		 */
@@ -53,15 +54,43 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 		 */
 		public function brainstorm_update_plugins_transient( $_transient_data ) {
 
-			global $pagenow;
+			/**
+			 * Whether to skip adding BSF update data to the transient.
+			 *
+			 * Set during a version rollback, otherwise the rollback package
+			 * URL gets overwritten with the latest version's package.
+			 *
+			 * @since x.x.x
+			 * @param bool $skip Whether to skip adding update data. Default false.
+			 */
+			if ( apply_filters( 'bsf_skip_update_transient_data', false ) ) {
+				return $_transient_data;
+			}
 
 			if ( ! is_object( $_transient_data ) ) {
 				$_transient_data = new stdClass();
 			}
 
-			$update_data = $this->bsf_update_transient_data( 'plugins' );
+			// Refresh stored remote data first (if a check is due) so the product
+			// list read below reflects the latest versions. This is idempotent —
+			// bsf_update_transient_data() calls it again but the time guard makes
+			// the second call a no-op.
+			$this->maybe_force_check_bsf_product_updates();
 
-			foreach ( $update_data as $product ) {
+			// Fetch the product list once and reuse it across the three passes below
+			// (update check, stale-entry cleanup, no_update population), collapsing
+			// the repeated brainstorm_get_all_products() + prepare_plugins_for_update()
+			// scans (option read + realpath) from three to one.
+			//
+			// Note: bsf_get_current_version() still reads each product header once per
+			// pass — do NOT memoize it per request. upgrader_process_complete rewrites
+			// this transient in the same request that just changed the on-disk version,
+			// so a static cache would serve the pre-update version and reintroduce #103.
+			$all_products = $this->get_all_products_for_type( 'plugins' );
+
+			$update_data = $this->bsf_update_transient_data( 'plugins', $all_products );
+
+			foreach ( $update_data as $key => $product ) {
 
 				if ( isset( $product['template'] ) && '' !== $product['template'] ) {
 					$template = $product['template'];
@@ -91,6 +120,10 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				if ( $this->use_beta_version( $plugin->id ) ) {
 					$plugin->new_version     = isset( $product['version_beta'] ) ? $product['version_beta'] : '';
 					$plugin->upgrade_notice .= 'It is recommended to use the beta version on a staging enviornment only.';
+					// A beta must never be installed unattended (#13). The version stays
+					// available for a manual update and the toggle stays visible — core reads
+					// this flag only in WP_Automatic_Updater::should_update().
+					$plugin->disable_autoupdate = true;
 				} else {
 					$plugin->new_version = isset( $product['remote'] ) ? $product['remote'] : '';
 				}
@@ -101,7 +134,11 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 					$plugin->package = $this->bsf_get_package_uri( $product['id'] );
 				} else {
 					$plugin->package = '';
-					$bundled         = self::bsf_is_product_bundled( $plugin->id );
+					// No usable package without an active license — tell core not to
+					// attempt unattended updates (honoured by WP_Automatic_Updater::should_update()).
+					// The manual update flow and the "Enable auto-updates" toggle stay intact.
+					$plugin->disable_autoupdate = true;
+					$bundled                    = self::bsf_is_product_bundled( $plugin->id );
 					if ( ! empty( $bundled ) ) {
 						$parent_id              = $bundled[0];
 						$parent_name            = brainstrom_product_name( $parent_id );
@@ -117,14 +154,206 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				$plugin->icons = apply_filters(
 					"bsf_product_icons_{$product['id']}",
 					array(
-						'1x'      => isset( $product['product_image'] ) ? $product['product_image'] : '',
-						'2x'      => isset( $product['product_image'] ) ? $product['product_image'] : '',
-						'default' => isset( $product['product_image'] ) ? $product['product_image'] : '',
+						'1x'      => ( isset( $product['product_image'] ) ) ? $product['product_image'] : '',
+						'2x'      => ( isset( $product['product_image'] ) ) ? $product['product_image'] : '',
+						'default' => ( isset( $product['product_image'] ) ) ? $product['product_image'] : '',
 					)
 				);
 
 				$_transient_data->last_checked          = time();
 				$_transient_data->response[ $template ] = $plugin;
+			}
+
+			$_transient_data = $this->remove_stale_bsf_updates( $_transient_data, $all_products );
+
+			return $this->populate_no_update( $_transient_data, 'plugins', $all_products );
+		}
+
+		/**
+		 * Add up to date products to the `no_update` list of the update transient data.
+		 *
+		 * Since WordPress 5.5, a plugin or theme absent from both the `response`
+		 * and the `no_update` lists of its update transient is treated as not
+		 * supporting updates, and the "Enable auto-updates" link/toggle is hidden
+		 * on the Plugins/Themes screen. Populating `no_update` keeps it visible.
+		 *
+		 * Handles both product types so the plugin and theme paths cannot drift.
+		 *
+		 * @since 1.29.18
+		 *
+		 * @param object     $_transient_data Transient Data.
+		 * @param string     $product_type    Product type — 'plugins' or 'themes'.
+		 * @param array|null $all_products    Optional. Pre-fetched product list to reuse.
+		 *                                    Defaults to null (fetched internally).
+		 * @return object $_transient_data
+		 */
+		private function populate_no_update( $_transient_data, $product_type, $all_products = null ) {
+
+			if ( null === $all_products ) {
+				$all_products = $this->get_all_products_for_type( $product_type );
+			}
+
+			$is_theme = ( 'themes' === $product_type );
+
+			foreach ( $all_products as $key => $product ) {
+
+				$product_id = isset( $product['id'] ) ? $product['id'] : '';
+
+				if ( bsf_product_updates_disabled( $product_id ) ) {
+					continue;
+				}
+
+				if ( false === $this->enable_auto_updates( $product_id ) ) {
+					continue;
+				}
+
+				$template = $this->get_product_template( $product );
+
+				if ( '' === $template ) {
+					continue;
+				}
+
+				// For themes, use wp_get_theme() so the check honours themes registered
+				// in additional roots via register_theme_directory() and confirms a real
+				// theme (style.css present), not just an existing directory.
+				if ( $is_theme && ! wp_get_theme( $template )->exists() ) {
+					continue;
+				}
+
+				// Skip products which have an update queued or are managed by another updater.
+				if ( isset( $_transient_data->response[ $template ] ) || isset( $_transient_data->no_update[ $template ] ) ) {
+					continue;
+				}
+
+				$version = bsf_get_current_version( $template, $product_type );
+
+				if ( empty( $version ) ) {
+					$version = isset( $product['version'] ) ? $product['version'] : '';
+				}
+
+				if ( $is_theme ) {
+					$entry                 = array();
+					$entry['theme']        = $template;
+					$entry['new_version']  = $version;
+					$entry['url']          = isset( $product['purchase_url'] ) ? $product['purchase_url'] : '';
+					$entry['package']      = '';
+					$entry['requires_php'] = isset( $product['php_version'] ) ? $product['php_version'] : '';
+				} else {
+					$entry               = new stdClass();
+					$entry->id           = $product_id;
+					$entry->slug         = $this->bsf_get_plugin_slug( $template );
+					$entry->plugin       = $template;
+					$entry->new_version  = $version;
+					$entry->url          = isset( $product['purchase_url'] ) ? $product['purchase_url'] : '';
+					$entry->package      = '';
+					$entry->tested       = isset( $product['tested'] ) ? $product['tested'] : '';
+					$entry->requires_php = isset( $product['php_version'] ) ? $product['php_version'] : '';
+
+					$entry->icons = apply_filters(
+						"bsf_product_icons_{$product_id}",
+						array(
+							'1x'      => ( isset( $product['product_image'] ) ) ? $product['product_image'] : '',
+							'2x'      => ( isset( $product['product_image'] ) ) ? $product['product_image'] : '',
+							'default' => ( isset( $product['product_image'] ) ) ? $product['product_image'] : '',
+						)
+					);
+				}
+
+				if ( ! isset( $_transient_data->no_update ) || ! is_array( $_transient_data->no_update ) ) {
+					$_transient_data->no_update = array();
+				}
+
+				$_transient_data->no_update[ $template ] = $entry;
+			}
+
+			return $_transient_data;
+		}
+
+		/**
+		 * Get the template (plugin init path / theme directory) for a product.
+		 *
+		 * @since 1.29.15
+		 *
+		 * @param array $product Product data.
+		 * @return string Template of the product. Empty string if not found.
+		 */
+		private function get_product_template( $product ) {
+			if ( isset( $product['template'] ) && '' !== $product['template'] ) {
+				return $product['template'];
+			}
+
+			if ( isset( $product['init'] ) && '' !== $product['init'] ) {
+				return $product['init'];
+			}
+
+			return '';
+		}
+
+		/**
+		 * Get the list of registered BSF products for a given type.
+		 *
+		 * Scanning product files is relatively expensive (each product reads its
+		 * plugin/theme header from disk), so callers that need the list more than
+		 * once should fetch it here a single time and pass it down.
+		 *
+		 * @since 1.29.18
+		 *
+		 * @param string $product_type Product type — 'plugins' or 'themes'.
+		 * @return array Products of the requested type.
+		 */
+		private function get_all_products_for_type( $product_type ) {
+			if ( 'themes' === $product_type ) {
+				return brainstorm_get_all_products( true, false, true );
+			}
+
+			return self::prepare_plugins_for_update( brainstorm_get_all_products( false, true, false ) );
+		}
+
+		/**
+		 * Remove stale update entries of BSF products from the update_plugins transient data.
+		 *
+		 * An update entry becomes stale when the version installed on disk is already
+		 * up to date with the offered version — e.g. when the entry was injected from
+		 * a stale stored product version right after an update. Leaving it in place
+		 * makes WordPress offer/auto-install the same version again.
+		 *
+		 * @since 1.29.15
+		 *
+		 * @param object     $_transient_data Transient Data.
+		 * @param array|null $all_products    Optional. Pre-fetched product list to reuse,
+		 *                                    avoiding a repeat scan of every product file.
+		 *                                    Defaults to null (fetched internally).
+		 * @return object $_transient_data
+		 */
+		public function remove_stale_bsf_updates( $_transient_data, $all_products = null ) {
+			if ( empty( $_transient_data->response ) || ! is_array( $_transient_data->response ) ) {
+				return $_transient_data;
+			}
+
+			if ( null === $all_products ) {
+				$all_products = $this->get_all_products_for_type( 'plugins' );
+			}
+
+			foreach ( $all_products as $key => $product ) {
+				$product_id = isset( $product['id'] ) ? $product['id'] : '';
+				$template   = $this->get_product_template( $product );
+
+				if ( '' === $template || ! isset( $_transient_data->response[ $template ] ) ) {
+					continue;
+				}
+
+				$entry = $_transient_data->response[ $template ];
+
+				// Only touch entries injected by this updater — never wp.org ones.
+				if ( ! is_object( $entry ) || ! isset( $entry->id ) || $entry->id !== $product_id || ! isset( $entry->new_version ) ) {
+					continue;
+				}
+
+				$live_version = bsf_get_current_version( $template, 'plugins' );
+
+				if ( ! empty( $live_version ) && ! version_compare( $entry->new_version, $live_version, '>' ) ) {
+					unset( $_transient_data->response[ $template ] );
+				}
 			}
 
 			return $_transient_data;
@@ -145,12 +374,26 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 			}
 
 			if ( 'themes.php' !== $pagenow && 'update-core.php' !== $pagenow ) {
-				return $_transient_data;
+				// Still populate `no_update` so the "Enable auto-updates" toggle
+				// stays visible on all requests (cron, load-update.php, etc.),
+				// not only on themes.php/update-core.php. Needs no remote data, so
+				// this path deliberately skips the remote check below.
+				return $this->populate_no_update( $_transient_data, 'themes' );
 			}
 
-			$update_data = $this->bsf_update_transient_data( 'themes' );
+			// Refresh stored remote data first (if a check is due) so the product
+			// list read below reflects the latest versions. This is idempotent —
+			// bsf_update_transient_data() calls it again but the time guard makes
+			// the second call a no-op.
+			$this->maybe_force_check_bsf_product_updates();
 
-			foreach ( $update_data as $product ) {
+			// Fetch the product list once and reuse it for both the update check
+			// and the no_update population below.
+			$all_products = $this->get_all_products_for_type( 'themes' );
+
+			$update_data = $this->bsf_update_transient_data( 'themes', $all_products );
+
+			foreach ( $update_data as $key => $product ) {
 
 				if ( false === $this->enable_auto_updates( $product['id'] ) ) {
 					continue;
@@ -165,6 +408,10 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 
 				if ( $this->use_beta_version( $product['id'] ) ) {
 					$themes['new_version'] = isset( $product['version_beta'] ) ? $product['version_beta'] : '';
+					// A beta must never be installed unattended (#13). The version stays
+					// available for a manual update and the toggle stays visible — core reads
+					// this flag only in WP_Automatic_Updater::should_update().
+					$themes['disable_autoupdate'] = true;
 				} else {
 					$themes['new_version'] = isset( $product['remote'] ) ? $product['remote'] : '';
 				}
@@ -175,6 +422,10 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				} else {
 					$themes['package']        = '';
 					$themes['upgrade_notice'] = 'Please activate your license to receive automatic updates.';
+					// No usable package without an active license — tell core not to
+					// attempt unattended updates (honoured by WP_Automatic_Updater::should_update()).
+					// The manual update flow and the "Enable auto-updates" toggle stay intact.
+					$themes['disable_autoupdate'] = true;
 				}
 				$_transient_data->last_checked = time();
 
@@ -183,20 +434,21 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				}
 			}
 
-			return $_transient_data;
+			return $this->populate_no_update( $_transient_data, 'themes', $all_products );
 		}
 
 		/**
 		 * Allow autoupdates to be enabled/disabled per product basis.
 		 *
 		 * @param String $product_id - Product ID.
-		 * @return bool True - IF updates are to be enabled. False if updates are to be disabled.
+		 * @return boolean True - IF updates are to be enabled. False if updates are to be disabled.
 		 */
 		private function enable_auto_updates( $product_id ) {
 			return apply_filters( "bsf_enable_product_autoupdates_{$product_id}", true );
 		}
 
 		/**
+		 *
 		 * Updates information on the "View version x.x details" page with custom data.
 		 *
 		 * @uses api_request()
@@ -221,7 +473,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 			$themes       = isset( $brainstrom_products['themes'] ) ? $brainstrom_products['themes'] : array();
 			$all_products = $plugins + $themes;
 
-			foreach ( $all_products as $product ) {
+			foreach ( $all_products as $key => $product ) {
 
 				$product_slug = isset( $product['slug'] ) ? $product['slug'] : '';
 
@@ -277,7 +529,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 
 			foreach ( $brainstrom_bundled_products as $parent => $products ) {
 
-				foreach ( $products as $product ) {
+				foreach ( $products as $key => $product ) {
 
 					if ( 'init' === $search_by ) {
 
@@ -298,7 +550,9 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				}
 			}
 
-			return apply_filters( 'bsf_is_product_bundled', array_unique( $product_parent ), $bsf_product, $search_by );
+			$product_parent = apply_filters( 'bsf_is_product_bundled', array_unique( $product_parent ), $bsf_product, $search_by );
+
+			return $product_parent;
 		}
 		/**
 		 * Get package URL
@@ -322,7 +576,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 			if ( '' !== $version && false !== $status ) {
 				$bundled_product = self::bsf_is_product_bundled( $product_id );
 				$purchase_key    = $this->get_purchse_key( $product_id );
-				$is_bundled      = ! empty( $bundled_product ) ? '1' : '0';
+				$is_bundled      = ( ! empty( $bundled_product ) ) ? '1' : '0';
 
 				$download_params = array(
 					'version_no'   => $version,
@@ -344,38 +598,40 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 		/**
 		 *  Update transient Data.
 		 *
-		 *  @param string $product_type Product Type.
+		 *  @param string     $product_type Product Type.
+		 *  @param array|null $all_products Optional. Pre-fetched product list to reuse,
+		 *                                  avoiding a repeat scan of every product file.
+		 *                                  Defaults to null (fetched internally).
 		 *  @return $update_required.
 		 */
-		public function bsf_update_transient_data( $product_type ) {
+		public function bsf_update_transient_data( $product_type, $all_products = null ) {
 
 			$this->maybe_force_check_bsf_product_updates();
 
-			$all_products    = array();
 			$update_required = array();
 
-			if ( 'plugins' === $product_type ) {
-				$all_products = $this->prepare_plugins_for_update( brainstorm_get_all_products( false, true, false ) );
+			if ( null === $all_products ) {
+				$all_products = $this->get_all_products_for_type( $product_type );
 			}
 
-			if ( 'themes' === $product_type ) {
-				$all_products = brainstorm_get_all_products( true, false, true );
-			}
-
-			foreach ( $all_products as $product ) {
+			foreach ( $all_products as $key => $product ) {
 
 				$product_id = isset( $product['id'] ) ? $product['id'] : '';
 
-				$constant = strtoupper( str_replace( '-', '_', $product_id ) );
-				$constant = 'BSF_' . $constant . '_CHECK_UPDATES';
-
-				if ( defined( $constant ) && ( constant( $constant ) === 'false' || constant( $constant ) === false ) ) {
+				if ( bsf_product_updates_disabled( $product_id ) ) {
 					continue;
 				}
 
 				$remote       = isset( $product['remote'] ) ? $product['remote'] : '';
 				$local        = isset( $product['version'] ) ? $product['version'] : '';
 				$version_beta = isset( $product['version_beta'] ) ? $product['version_beta'] : $remote;
+
+				// The stored version is synced only on `admin_init`, so it can be stale
+				// in cron/ajax requests — the version on disk is authoritative.
+				$live_version = bsf_get_current_version( $this->get_product_template( $product ), $product_type );
+				if ( ! empty( $live_version ) ) {
+					$local = $live_version;
+				}
 
 				if ( $this->use_beta_version( $product_id ) ) {
 					$remote = $version_beta;
@@ -454,7 +710,9 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 		public function beta_version_normalized( $beta ) {
 			$beta_explode = explode( '-', $beta );
 
-			return $beta_explode[0] . '.' . str_replace( 'beta', '', $beta_explode[1] );
+			$version = $beta_explode[0] . '.' . str_replace( 'beta', '', $beta_explode[1] );
+
+			return $version;
 		}
 
 		/**
@@ -489,7 +747,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 		public function bsf_update_display_license_link() {
 			$brainstorm_all_products = $this->brainstorm_all_products();
 
-			foreach ( $brainstorm_all_products as $product ) {
+			foreach ( $brainstorm_all_products as $key => $product ) {
 
 				if ( isset( $product['id'] ) ) {
 					$id = $product['id'];
@@ -504,7 +762,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 
 						if ( is_plugin_active( $template ) ) {
 							add_action(
-								"in_plugin_update_message-{$template}",
+								"in_plugin_update_message-$template",
 								array(
 									$this,
 									'bsf_add_registration_message',
@@ -515,7 +773,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 						}
 					} else {
 						add_action(
-							"in_plugin_update_message-{$template}",
+							"in_plugin_update_message-$template",
 							array(
 								$this,
 								'add_beta_update_message',
@@ -538,15 +796,17 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 
 			$bundled = array();
 
-			foreach ( $brainstrom_bundled_products as $children ) {
+			foreach ( $brainstrom_bundled_products as $parent => $children ) {
 
-				foreach ( $children as $product ) {
+				foreach ( $children as $key => $product ) {
 					$bundled[ $product->id ] = (array) $product;
 				}
 			}
 
 			// array of all the products.
-			return $brainstrom_products_plugins + $brainstrom_products_themes + $bundled;
+			$all_products = $brainstrom_products_plugins + $brainstrom_products_themes + $bundled;
+
+			return $all_products;
 		}
 		/**
 		 *  Add Registration message.
@@ -574,14 +834,14 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				$registration_page = bsf_registration_page_url( '', $parent_id );
 				$parent_name       = bsf_get_white_lable_product_name( $parent_id, brainstrom_product_name( $parent_id ) );
 				/* translators: %1$s: $parent_name %2%s: $registration_page */
-				$message = sprintf( __( ' <br>This plugin is came bundled with the <i>%1$s</i>. For receiving updates, you need to register license of <i>%2$s</i> <a href="%3$s">here</a>.', 'bsf' ), $parent_name, $parent_name, $registration_page );
+				$message = sprintf( __( ' <br>This plugin is came bundled with the <i>%1$s</i>. For receiving updates, you need to register license of <i>%2$s</i> <a href="%3$s">here</a>.', 'astra-addon' ), $parent_name, $parent_name, $registration_page );
 			} else {
 				/* translators: %1$s: $registration_page %2%s: search term */
-				$message = sprintf( ' <i>%s</i>', sprintf( __( 'Please <a href="%1$s">activate your license</a> to update the plugin.', 'bsf' ), $registration_page ) );
+				$message = sprintf( ' <i>%s</i>', sprintf( __( 'Please <a href="%1$s">activate your license</a> to update the plugin.', 'astra-addon' ), $registration_page ) );
 			}
 
 			if ( true === self::bsf_allow_beta_updates( $product_id ) && $this->is_beta_version( $plugin_data['new_version'] ) ) {
-				$message .= ' <i>It is recommended to use the beta version on a staging enviornment only.</i>';
+				$message = $message . ' <i>It is recommended to use the beta version on a staging enviornment only.</i>';
 			}
 
 			echo wp_kses_post( $message );
@@ -633,7 +893,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				$plugin_info = $current->skin->plugin_info;
 
 				if ( ( isset( $plugin_info['author'] ) && 'Brainstorm Force' === $plugin_info['author'] ) || ( isset( $plugin_info['AuthorName'] ) && 'Brainstorm Force' === $plugin_info['AuthorName'] ) ) {
-					$strings['downloading_package'] = __( 'Downloading the update...', 'bsf-core' );
+					$strings['downloading_package'] = __( 'Downloading the update...', 'astra-addon' );
 				}
 			} elseif ( isset( $current->skin->theme_info ) ) {
 
@@ -641,11 +901,11 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				$theme_author = $theme_info->get( 'Author' );
 
 				if ( 'Brainstorm Force' === $theme_author ) {
-					$strings['downloading_package'] = __( 'Downloading the update...', 'bsf-core' );
+					$strings['downloading_package'] = __( 'Downloading the update...', 'astra-addon' );
 				}
 			} elseif ( isset( $_GET['action'] ) && 'bsf_rollback' === $_GET['action'] && check_admin_referer( 'bsf_rollback' ) ) {
 				// In case of rollback version.
-				$strings['downloading_package'] = __( 'Downloading the update...', 'bsf-core' );
+				$strings['downloading_package'] = __( 'Downloading the update...', 'astra-addon' );
 			}
 
 			// restore the strings back to WP_Upgrader.
@@ -669,8 +929,8 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 
 			$main_products = (array) get_option( 'brainstrom_bundled_products', array() );
 
-			foreach ( $main_products as $single_product ) {
-				foreach ( $single_product as $bundle_product ) {
+			foreach ( $main_products as $single_product_key => $single_product ) {
+				foreach ( $single_product as $bundle_product_key => $bundle_product ) {
 
 					if ( is_object( $bundle_product ) ) {
 						$type = $bundle_product->type;
@@ -708,7 +968,6 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 
 			return isset( $product['purchase_key'] ) ? $product['purchase_key'] : '';
 		}
-
 	} // class BSF_Update_Manager
 
 	new BSF_Update_Manager();

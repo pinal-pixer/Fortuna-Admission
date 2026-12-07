@@ -73,10 +73,15 @@ function astraUpdateShopToolbar() {
 	}
 }
 
-window.addEventListener('load', function () {
+if ( 'loading' === document.readyState ) {
+	document.addEventListener( 'DOMContentLoaded', function () {
+		astraUpdateShopToolbar();
+		astraUpdateShopView();
+	} );
+} else {
 	astraUpdateShopToolbar();
 	astraUpdateShopView();
-});
+}
 
 window.addEventListener('resize', function () {
 	astraUpdateShopToolbar();

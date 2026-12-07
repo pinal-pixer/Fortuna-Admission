@@ -353,6 +353,17 @@ class WPCode_Snippet {
 	}
 
 	/**
+	 * Whether a value was set on this object, rather than left to load from the saved snippet.
+	 *
+	 * @param string $property The property name.
+	 *
+	 * @return bool
+	 */
+	public function is_value_set( $property ) {
+		return property_exists( $this, $property ) && isset( $this->$property );
+	}
+
+	/**
 	 * Get the post data object.
 	 *
 	 * @return WP_Post
@@ -628,10 +639,13 @@ class WPCode_Snippet {
 		if ( isset( $this->load_as_file ) && in_array( $this->get_code_type(), array( 'css', 'js', 'scss' ), true ) ) {
 			update_post_meta( $this->id, '_wpcode_load_as_file', $this->load_as_file );
 		}
+		// Only a save that sets the option changes it, so partial saves (status, cloud id) keep it.
 		if ( isset( $this->compress_output ) ) {
-			update_post_meta( $this->id, '_wpcode_compress_output', true );
-		} else {
-			delete_post_meta( $this->id, '_wpcode_compress_output' );
+			if ( wp_validate_boolean( $this->compress_output ) ) {
+				update_post_meta( $this->id, '_wpcode_compress_output', true );
+			} else {
+				delete_post_meta( $this->id, '_wpcode_compress_output' );
+			}
 		}
 
 		if ( isset( $this->compiled_code ) ) {
@@ -809,13 +823,14 @@ class WPCode_Snippet {
 	 *
 	 * @param array $error The error details.
 	 *
-	 * @return void
+	 * @return bool Whether the error was stored.
 	 */
 	public function set_last_error( $error ) {
 		if ( ! isset( $error['message'] ) ) {
-			return;
+			return false;
 		}
-		update_post_meta( $this->get_id(), '_wpcode_last_error', $error );
+
+		return (bool) update_post_meta( $this->get_id(), '_wpcode_last_error', $error );
 	}
 
 	/**
@@ -1208,6 +1223,8 @@ class WPCode_Snippet {
 		$this->get_custom_shortcode();
 		$this->get_device_type();
 		$this->get_schedule();
+		$this->get_load_as_file();
+		$this->maybe_compress_output();
 		// Add a suffix to the title.
 		$this->title = $this->get_title() . ' - Copy';
 		// Make sure the snippet is not active.

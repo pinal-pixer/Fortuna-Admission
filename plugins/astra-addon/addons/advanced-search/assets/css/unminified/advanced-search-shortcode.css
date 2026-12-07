@@ -3,11 +3,9 @@
   display: inline-block;
   padding: 0 1em;
 }
-
 .astra-search-shortcode.inline {
   padding: 0;
 }
-
 .astra-search-shortcode.cover {
   position: static;
 }

@@ -173,25 +173,48 @@
 		},
 
 		action_description: function() {
-			$('#ast-advanced-hook-action').on('change', function(e) {
-				var desc_wrap    = $(this).next('.ast-advanced-hook-action-desc'),
-					desc_content = $(this).find('option:selected').attr('data-desc'),
-					action      = $( '#ast-advanced-hook-action' ).val();
+			const select = $( '.ast-hook-actions-select' );
 
-				if( 'custom_hook' === action ) {
-					$( '.ast-custom-action-wrap' ).show();
-				} else {
-					$( '.ast-custom-action-wrap' ).hide();
-				}
+			if ( ! select.length ) {
+				return;
+			}
 
-				if ( 'undefined' != typeof desc_content && '' != desc_content ) {
-					desc_wrap.removeClass('ast-no-desc');
-					desc_wrap.text(desc_content);
-				} else {
-					desc_wrap.addClass('ast-no-desc');
-					desc_wrap.text('');
+			if ( $.fn.astselect2 ) {
+				select.astselect2( {
+					width: '100%',
+					placeholder: select.attr( 'data-placeholder' ),
+					closeOnSelect: false,
+				} );
+			}
+
+			// Most descriptions read "hook_name - text"; show the name as code when present.
+			const renderDescription = ( desc ) => {
+				const [ name, ...rest ] = desc.split( ' - ' );
+				if ( ! rest.length || /\s/.test( name ) ) {
+					return $( '<p/>' ).text( desc );
 				}
-			});
+				return $( '<p/>' )
+					.append( $( '<code/>' ).text( name ) )
+					.append( document.createTextNode( ` ${ rest.join( ' - ' ) }` ) );
+			};
+
+			const sync = () => {
+				const selected = select.val() || [];
+				const descs    = select
+					.find( 'option:selected' )
+					.toArray()
+					.map( ( option ) => option.dataset.desc )
+					.filter( Boolean )
+					.map( renderDescription );
+
+				$( '.ast-hook-actions-custom-wrap' ).toggle( selected.includes( 'custom_hook' ) );
+				$( '.ast-hook-actions-wrap .ast-advanced-hook-action-desc' )
+					.empty()
+					.append( descs )
+					.toggleClass( 'ast-no-desc', 0 === descs.length );
+			};
+
+			select.on( 'change', sync );
 		},
 
 		/**
@@ -203,7 +226,6 @@
 		initLayoutSettings: function()
 		{
 			var layout      = $( '#ast-advanced-hook-layout' ).val(),
-				action      = $( '#ast-advanced-hook-action' ).val(),
 				sticky_header    = $( 'input[name="ast-advanced-hook-header[sticky]"]' ),
 				sticky_footer    = $( 'input[name="ast-advanced-hook-footer[sticky]"]' ),
 				content_location = $( '#ast-advanced-hook-content-location' ).val();
@@ -222,11 +244,6 @@
 				$( '.ast-layout-required' ).show();
 				$( '.ast-layout-footer-required' ).hide();
 				$( '.ast-404-layout-required' ).hide();
-				if( 'custom_hook' === action ) {
-					$( '.ast-custom-action-wrap' ).show();
-				} else {
-					$( '.ast-custom-action-wrap' ).hide();
-				}
 			} else if( 'footer' == layout ) {
 				$( '.ast-layout-header-required' ).hide();
 				$( '.ast-layout-hooks-required' ).hide();

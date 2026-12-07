@@ -121,106 +121,74 @@ class LicenseService
         {
             return array(
                 'version'  => get_option('wdtVersion'),
-                'release_date' => '09.09.2026.',
+                'release_date' => '25.11.2026.',
                 'features' => [
                     0 => [
-                        'text' => 'Added a public REST API for tables and data (Developer licence).',
+                        'text' => 'Added Tabella AI, an assistant in the redesigned admin that creates and edits tables and charts from a conversation. Every change is shown for review and saved only after you approve it.',
                         'link' => ''
                     ],
                     1 => [
-                        'text' => 'Added MCP support so AI assistants can work with wpDataTables using the user permission system.',
+                        'text' => 'Added a redesigned admin interface on all plugin pages, with light and dark mode. It is used by default and the classic design stays available through the Switch to classic link.',
                         'link' => ''
                     ],
                     2 => [
-                        'text' => 'Added role- and user-based permissions for tables and charts.',
-                        'link' => ''
-                    ],
-                    3 => [
-                        'text' => 'Added Angie AI (Elementor AI Agent) integration.',
-                        'link' => ''
-                    ],
-                    4 => [
-                        'text' => 'Added AI-powered SQL/query generation and chart suggestions.',
-                        'link' => ''
-                    ],
-                    5 => [
-                        'text' => 'Added webhooks for table data events.',
-                        'link' => ''
-                    ],
-                    6 => [
-                        'text' => 'Added server-side support for updating IvyForms entries from wpDataTables.',
-                        'link' => ''
-                    ],
-                    7 => [
-                        'text' => 'Added the ability to customize the "No matching records found" message per table via the Custom Strings tab in table settings.',
+                        'text' => 'Added the Prism, Aurora and Editorial table skins.',
                         'link' => ''
                     ],
                 ],
                 'improvements' => [
-                    // 0 => [
-                    //     'text' => '',
-                    //     'link' => ''
-                    // ],
-                ],
-                'bugfixes' => [
                     0 => [
-                        'text' => 'Fixed reflected XSS in Browse Tables pagination via an unsanitized search parameter.',
+                        'text' => 'Removed promotional banners from wpDataTables admin pages; only the license activation notice is shown.',
                         'link' => ''
                     ],
                     1 => [
-                        'text' => 'Fixed unauthenticated SQL injection via aggregate columns (sum/avg/min/max) in server-side AJAX.',
+                        'text' => 'The wdt_column_filter[N] URL parameter also works with a column position.',
                         'link' => ''
                     ],
                     2 => [
-                        'text' => 'Fixed SQL column aliases breaking filtering on server-side processing tables.',
+                        'text' => 'IvyForms entry creation date is shown and filtered in the site timezone.',
                         'link' => ''
                     ],
                     3 => [
-                        'text' => 'Fixed separate database connection fields not displaying after enabling "Use separate connection".',
+                        'text' => 'The chart wizard no longer lists Simple tables as a data source.',
+                        'link' => ''
+                    ],
+                ],
+                'bugfixes' => [
+                    0 => [
+                        'text' => 'Fixed a stored Cross-Site Scripting (XSS) vulnerability through IvyForms entry metadata and popovers, and updated the bundled Bootstrap JS to 3.4.1.',
+                        'link' => ''
+                    ],
+                    1 => [
+                        'text' => 'Fixed Excel and CSV files from a URL being saved in the working directory; they are loaded through a private temporary file.',
+                        'link' => ''
+                    ],
+                    2 => [
+                        'text' => 'Fixed missing nonce and permission checks in the WP Posts and WooCommerce table wizard handlers.',
+                        'link' => ''
+                    ],
+                    3 => [
+                        'text' => 'Fixed a table shortcode initialising a lookalike table from the post content.',
                         'link' => ''
                     ],
                     4 => [
-                        'text' => 'Fixed a JavaScript error and page freeze with Fixed Header when Excel or Excel+Manual tables are on the same page.',
+                        'text' => 'Fixed zero values written incorrectly in the minified front-end styles.',
                         'link' => ''
                     ],
                     5 => [
-                        'text' => 'Fixed same-domain URLs being corrupted in the Manual table HTML editor after save.',
+                        'text' => 'Fixed plugin uninstall not completing and leaving options and role capabilities behind, also on multisite networks.',
                         'link' => ''
                     ],
                     6 => [
-                        'text' => 'Fixed placeholder values containing the word "AND" being parsed as a SQL operator and breaking filters.',
+                        'text' => 'Fixed a JavaScript error on the Create a Chart page that opened a new chart in edit mode.',
                         'link' => ''
                     ],
                     7 => [
-                        'text' => 'Fixed an MCP server error (create_server failed / ErrorLogMcpErrorHandler interface mismatch).',
+                        'text' => 'Fixed the WP Posts wizard preview not showing the selected custom field columns.',
                         'link' => ''
                     ],
                     8 => [
-                        'text' => 'Fixed Forminator notice text contrast so the message remains readable.',
-                        'link' => ''
-                    ],
-                    9 => [
-                        'text' => 'Fixed a fatal PHP error on table shortcode render caused by incorrect WDTTools class name casing.',
-                        'link' => ''
-                    ],
-                    10 => [
-                        'text' => 'Fixed a fatal PHP error when fetching remote data caused by a missing Exception import in the HTTP client.',
-                        'link' => ''
-                    ],
-                    11 => [
-                        'text' => 'Fixed fatal PHP errors when loading public Google Sheets and other namespaced data-processing paths.',
-                        'link' => ''
-                    ],
-                    12 => [
-                        'text' => 'Fixed derived-table subqueries failing during server-side filtering and row counting.',
-                        'link' => ''
-                    ],
-                    13 => [
-                        'text' => 'Fixed own-row editing permissions failing because the database connection class was resolved incorrectly.',
-                        'link' => ''
-                    ],
-                    14 => [
-                        'text' => 'Fixed the User ID column selection not displaying after reload and not being possible to clear.',
+                        'text' => 'Fixed PHP 8.4 deprecation notices in the webhooks constructors.',
                         'link' => ''
                     ],
                 ],

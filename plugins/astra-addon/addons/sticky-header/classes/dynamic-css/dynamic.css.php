@@ -48,7 +48,7 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 
 	// Compatible with header full width.
 	$header_break_point = astra_header_break_point();
-	$astra_header_width = astra_get_option( 'header-main-layout-width' );
+	$astra_header_width = Astra_Builder_Helper::$is_header_footer_builder_active ? astra_get_option( 'hb-header-main-layout-width' ) : astra_get_option( 'header-main-layout-width' );
 
 	// Sticky Header Background colors.
 	$text_color = astra_get_option( 'text-color' );
@@ -212,18 +212,27 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 			'max-width' => astra_get_css_value( $sticky_header_logo_width['desktop'], 'px !important' ),
 			'width'     => astra_get_css_value( $sticky_header_logo_width['desktop'], 'px' ),
 		),
+		// Shrunk site logo; JS sets the automatic fallback width.
+		'body #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo' => array(
+			'--ast-sticky-shrink-logo-width' => astra_get_css_value( $sticky_header_logo_width['desktop'], 'px' ),
+			'max-width'                      => astra_get_css_value( $sticky_header_logo_width['desktop'], 'px' ),
+		),
 	);
-	$parse_css         .= astra_parse_css( $desktop_css_output );
+	$parse_css .= astra_parse_css( $desktop_css_output );
 
 	// Tablet Sticky Header Logo width.
 	$tablet_css_output = array(
 		'#masthead .site-logo-img .sticky-custom-logo .astra-logo-svg, .site-logo-img .sticky-custom-logo .astra-logo-svg, .ast-sticky-main-shrink .ast-sticky-shrunk .site-logo-img .astra-logo-svg' => array(
 			'max-width' => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px' ),
-			'width'     => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px' ),
+			'width'     => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px !important' ),
 		),
 		'.ast-hfb-header .site-logo-img .sticky-custom-logo img' => array(
 			'max-width' => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px !important' ),
 			'width'     => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px' ),
+		),
+		'body #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo' => array(
+			'--ast-sticky-shrink-logo-width' => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px' ),
+			'max-width'                      => astra_get_css_value( $sticky_header_logo_width['tablet'], 'px' ),
 		),
 	);
 	$parse_css        .= astra_parse_css( $tablet_css_output, '', astra_addon_get_tablet_breakpoint() );
@@ -237,6 +246,10 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 		'.ast-hfb-header .site-logo-img .sticky-custom-logo img' => array(
 			'max-width' => astra_get_css_value( $sticky_header_logo_width['mobile'], 'px !important' ),
 			'width'     => astra_get_css_value( $sticky_header_logo_width['mobile'], 'px' ),
+		),
+		'body #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo' => array(
+			'--ast-sticky-shrink-logo-width' => astra_get_css_value( $sticky_header_logo_width['mobile'], 'px' ),
+			'max-width'                      => astra_get_css_value( $sticky_header_logo_width['mobile'], 'px' ),
 		),
 	);
 	$parse_css        .= astra_parse_css( $mobile_css_output, '', astra_addon_get_mobile_breakpoint( '1' ) );
@@ -973,13 +986,13 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-link' => array(
 					'background-color' => esc_attr( $sticky_header_submenu_bg_color['desktop'] ),
 				),
-				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item > .menu-link:hover, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item:hover > .menu-link' => array(
-					'color'            => esc_attr( $desktop_sticky_primary_submenu_h_color ),
-					'background-color' => esc_attr( $sticky_header_submenu_h_bg_color['desktop'] ),
-				),
 				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item.current-menu-item > .menu-link, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item.current-menu-ancestor > .menu-link' => array(
 					'color'            => esc_attr( $desktop_sticky_primary_submenu_a_color ),
 					'background-color' => esc_attr( $sticky_header_submenu_a_bg_color['desktop'] ),
+				),
+				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item > .menu-link:hover, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item:hover > .menu-link' => array(
+					'color'            => esc_attr( $desktop_sticky_primary_submenu_h_color ),
+					'background-color' => esc_attr( $sticky_header_submenu_h_bg_color['desktop'] ),
 				),
 			);
 
@@ -1005,13 +1018,13 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-link' => array(
 					'background-color' => esc_attr( $sticky_header_submenu_bg_color['tablet'] ),
 				),
-				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item > .menu-link:hover, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item:hover > .menu-link' => array(
-					'color'            => esc_attr( $tablet_sticky_primary_submenu_h_color ),
-					'background-color' => esc_attr( $sticky_header_submenu_h_bg_color['tablet'] ),
-				),
 				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item.current-menu-item > .menu-link, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item.current-menu-ancestor > .menu-link' => array(
 					'color'            => esc_attr( $tablet_sticky_primary_submenu_a_color ),
 					'background-color' => esc_attr( $sticky_header_submenu_a_bg_color['tablet'] ),
+				),
+				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item > .menu-link:hover, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item:hover > .menu-link' => array(
+					'color'            => esc_attr( $tablet_sticky_primary_submenu_h_color ),
+					'background-color' => esc_attr( $sticky_header_submenu_h_bg_color['tablet'] ),
 				),
 				// Sticky Main Menu Scrolling (Tablet & Mobile).
 				'.ast-primary-sticky-header-active.ast-main-header-nav-open nav' => array(
@@ -1043,13 +1056,13 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-link' => array(
 					'background-color' => esc_attr( $sticky_header_submenu_bg_color['mobile'] ),
 				),
-				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item > .menu-link:hover, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item:hover > .menu-link' => array(
-					'color'            => esc_attr( $mobile_sticky_primary_submenu_h_color ),
-					'background-color' => esc_attr( $sticky_header_submenu_h_bg_color['mobile'] ),
-				),
 				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item.current-menu-item > .menu-link, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item.current-menu-ancestor > .menu-link' => array(
 					'color'            => esc_attr( $mobile_sticky_primary_submenu_a_color ),
 					'background-color' => esc_attr( $sticky_header_submenu_a_bg_color['mobile'] ),
+				),
+				'[CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item > .menu-link:hover, [CLASS*="-sticky-header-active"] .ast-builder-menu-' . $index . ' .main-header-menu .menu-item .sub-menu .menu-item:hover > .menu-link' => array(
+					'color'            => esc_attr( $mobile_sticky_primary_submenu_h_color ),
+					'background-color' => esc_attr( $sticky_header_submenu_h_bg_color['mobile'] ),
 				),
 			);
 

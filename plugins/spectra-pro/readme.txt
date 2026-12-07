@@ -4,8 +4,8 @@ Donate link: https://www.paypal.me/BrainstormForce
 Tags: gutenberg, blocks, gutenberg blocks, editor, block
 Requires at least: 5.6
 Requires PHP: 7.4
-Tested up to: 6.8
-Stable tag: 1.2.8
+Tested up to: 7.0
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,26 @@ We take plugin security extremely seriously. If you discover a security vulnerab
 You can report the issue through our [Bug Bounty Program](https://brainstormforce.com/bug-bounty-program/).
 
 == Changelog ==
+
+= 1.3.2 - Friday, 31st July 2026 =
+* New: White Label - Added a White Label settings tab to the Spectra dashboard, allowing agencies to rebrand the plugin with a custom name, description, author, and logo.
+
+= 1.3.1 - Wednesday, 22nd July 2026 =
+* Security: This update addresses a security fix. Please make sure you are using the latest version on your website. Props to Alpha Inferno Pvt Ltd for responsibly reporting this to our team.
+
+= 1.3.0 - Tuesday, 14th July 2026 =
+* Renamed to "Spectra Pro Legacy"; all blocks, settings, and content remain fully intact.
+
+= 1.2.11 - Wednesday, 20th May 2026 =
+* New: Added full compatibility with WordPress 7.0 — all Pro blocks migrated to apiVersion 3 for iframe editor support.
+
+= 1.2.10 - Thursday, 12th March 2026 =
+* This update addressed a security bug. Please make sure you are using the latest version on your website.
+* Fix: Container - Overlay opacity not working with dynamic background image.
+
+= 1.2.9 - Wednesday, 21st January 2026 =
+* This update addressed a security bug. Props to Wordfence for reporting it responsibly to our team.
+Please make sure you are using the latest version on your website.
 
 = 1.2.8 - Thursday, 13th November 2025 =
 * Improvement: Introduced a filter to allow user to receive the beta update notification for the Pro version.

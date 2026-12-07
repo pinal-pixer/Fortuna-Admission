@@ -1306,6 +1306,24 @@ if ( ! class_exists( 'Astra_Customizer_Blog_Pro_Single_Configs' ) ) {
 					'help'     => __( 'Note: Explore social icons additional design settings by navigating to the Design tab within the parent Single Post section.', 'astra-addon' ),
 					'context'  => astra_addon_builder_helper()->design_tab,
 				),
+
+				/**
+				 * Option: Inherit Blog Card Style for Related Posts
+				 */
+				array(
+					'name'        => ASTRA_THEME_SETTINGS . '[related-posts-inherit-card-style]',
+					'default'     => astra_get_option( 'related-posts-inherit-card-style' ),
+					'type'        => 'control',
+					'section'     => 'ast-sub-section-related-posts',
+					'title'       => __( 'Inherit Blog Card Style', 'astra-addon' ),
+					'control'     => 'ast-toggle-control',
+					'divider'     => array( 'ast_class' => 'ast-bottom-section-divider' ),
+					'priority'    => 13,
+					'context'     => array(
+						astra_addon_builder_helper()->design_tab_config,
+					),
+					'description' => __( 'When enabled, applies blog card content alignment (horizontal & vertical) options to related posts cards.', 'astra-addon' ),
+				),
 			);
 
 			if ( is_callable( 'Astra_Extended_Base_Configuration::prepare_section_spacing_border_options' ) ) {

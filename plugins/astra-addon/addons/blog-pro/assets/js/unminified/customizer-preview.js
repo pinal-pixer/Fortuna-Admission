@@ -18,9 +18,9 @@ function astra_refresh_customizer_iframe( control ) {
 
 ( function( $ ) {
 
-	const tablet_break_point    = AstraAddon.tablet_break_point || 768;
-    const mobile_break_point    = AstraAddon.mobile_break_point || 544;
-    const is_site_rtl = AstraAddon.rtl;
+	const tablet_break_point    = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.tabletBreakPoint : 768;
+	const mobile_break_point    = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.mobileBreakPoint : 544;
+	const is_site_rtl = AstraAddon.rtl;
 	const ltr_left    = is_site_rtl ? 'right' : 'left';
 	const ltr_right   = is_site_rtl ? 'left' : 'right';
 	const socPosition = AstraAddon.soc_position;
@@ -28,6 +28,25 @@ function astra_refresh_customizer_iframe( control ) {
 	const marginRvsLeft = is_social_fixed ? 'top' : ltr_left;
 	const marginRvsRight = is_social_fixed ? 'bottom' : ltr_right;
 
+	/**
+	 * Cover Layout: Card Height
+	 */
+	astra_css(
+		'astra-settings[post-card-height]',
+		'height',
+		'.ast-blog-layout-6-grid .ast-article-post',
+		'px'
+	);
+
+	/**
+	 * Cover Layout: Text Border Radius
+	 */
+	astraGenerateResponsiveSpacingStyle(
+		'blog-pro-content-text-border-radius',
+		'post-card-content-text-border-radius',
+		'div.ast-blog-layout-6-grid .blog-layout-6 .ast-blog-single-element *:not(img)',
+		'border-radius'
+	);
 
     // Space Between Posts.
     wp.customize( 'astra-settings[blog-space-bet-posts]', function( value ) {
@@ -862,12 +881,372 @@ function astra_refresh_customizer_iframe( control ) {
 				const desktopTitleVisibility  = ( visibility['desktop'] ) ? 'block' : 'none';
 				const tabletTitleVisibility  = ( visibility['tablet'] ) ? 'block' : 'none';
 				const mobileTitleVisibility  = ( visibility['mobile'] ) ? 'block' : 'none';
-				const tabletBreakPoint    = astraBuilderPreview.tablet_break_point || 921,
-					mobileBreakPoint    = astraBuilderPreview.mobile_break_point || 544;
-				const dynamicStyle = '.ast-post-filter { display: ' + desktopTitleVisibility + ';} @media( max-width: ' + tabletBreakPoint + 'px) { .ast-post-filter { display: ' + tabletTitleVisibility + ';} } @media( max-width: ' + mobileBreakPoint + 'px) { .ast-post-filter { display: ' + mobileTitleVisibility + ';} }';
+				const dynamicStyle = '.ast-post-filter { display: ' + desktopTitleVisibility + ';} @media( max-width: ' + tablet_break_point + 'px) { .ast-post-filter { display: ' + tabletTitleVisibility + ';} } @media( max-width: ' + mobile_break_point + 'px) { .ast-post-filter { display: ' + mobileTitleVisibility + ';} }';
 				astra_add_dynamic_css( 'responsive-blog-filter-visibility', dynamicStyle );
 			} );
 		} );
+
+	/**
+	 * Blog Card Content Alignment - Horizontal
+	 */
+	wp.customize( 'astra-settings[blog-card-content-alignment-h]', function( value ) {
+		value.bind( function( alignment ) {
+			const alignment_v = wp.customize( 'astra-settings[blog-card-content-alignment-v]' ).get();
+
+			if ( !alignment && !alignment_v ) {
+				// Reset to default styles when both are set to none.
+				let dynamicStyle = '';
+				dynamicStyle += '.post-content {';
+				dynamicStyle += 'display: initial;';
+				dynamicStyle += 'flex-direction: initial;';
+				dynamicStyle += 'align-items: initial;';
+				dynamicStyle += 'text-align: initial;';
+				dynamicStyle += 'height: initial;';
+				dynamicStyle += '} ';
+				dynamicStyle += '.post-content .ast-blog-featured-section { align-self: initial; width: initial; } ';
+				dynamicStyle += '.post-content > *:first-child { margin-top: initial; } ';
+				dynamicStyle += '.post-content > *:last-child { margin-bottom: initial; } ';
+				dynamicStyle += '.post-content > .ast-blog-featured-section:first-child { margin-top: initial; } ';
+				dynamicStyle += '.post-content > .ast-blog-featured-section:first-child + * { margin-top: initial; } ';
+
+				if ( wp.customize( 'astra-settings[related-posts-inherit-card-style]' ).get() ) {
+					dynamicStyle += '.ast-related-post-content {';
+					dynamicStyle += 'display: initial;';
+					dynamicStyle += 'flex-direction: initial;';
+					dynamicStyle += 'align-items: initial;';
+					dynamicStyle += 'text-align: initial;';
+					dynamicStyle += 'height: initial;';
+					dynamicStyle += '} ';
+					dynamicStyle += '.ast-related-post-content .ast-blog-featured-section { align-self: initial; width: initial; } ';
+					dynamicStyle += '.ast-related-post-content > *:first-child { margin-top: initial; } ';
+					dynamicStyle += '.ast-related-post-content > *:last-child { margin-bottom: initial; } ';
+					dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child { margin-top: initial; } ';
+					dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child + * { margin-top: initial; } ';
+				}
+
+				astra_add_dynamic_css( 'blog-card-content-alignment-h', dynamicStyle );
+			} else if ( alignment || alignment_v ) {
+				const align_items_map = {
+					'left': is_site_rtl ? 'flex-end' : 'flex-start',
+					'center': 'center',
+					'right': is_site_rtl ? 'flex-start' : 'flex-end'
+				};
+
+				const align_items = alignment ? (align_items_map[alignment] || 'center') : 'center';
+				const text_align = alignment || 'center';
+				const effective_v = alignment_v || 'middle';
+
+				let dynamicStyle = '';
+				dynamicStyle += '.post-content {';
+				dynamicStyle += 'display: flex;';
+				dynamicStyle += 'flex-direction: column;';
+				dynamicStyle += 'align-items: ' + align_items + ';';
+				dynamicStyle += 'text-align: ' + text_align + ';';
+				dynamicStyle += 'height: 100%;';
+				dynamicStyle += '} ';
+				dynamicStyle += '.post-content .ast-blog-featured-section { align-self: stretch; width: 100%; } ';
+
+				if ( 'top' !== effective_v ) {
+					dynamicStyle += '.post-content > *:first-child { margin-top: auto; } ';
+					if ( 'middle' === effective_v ) {
+						dynamicStyle += '.post-content > *:last-child { margin-bottom: auto; } ';
+					}
+					dynamicStyle += '.post-content > .ast-blog-featured-section:first-child { margin-top: 0; } ';
+					dynamicStyle += '.post-content > .ast-blog-featured-section:first-child + * { margin-top: auto; } ';
+				}
+
+				if ( wp.customize( 'astra-settings[related-posts-inherit-card-style]' ).get() ) {
+					dynamicStyle += '.ast-related-post-content {';
+					dynamicStyle += 'display: flex;';
+					dynamicStyle += 'flex-direction: column;';
+					dynamicStyle += 'align-items: ' + align_items + ';';
+					dynamicStyle += 'text-align: ' + text_align + ';';
+					dynamicStyle += 'height: 100%;';
+					dynamicStyle += '} ';
+					dynamicStyle += '.ast-related-post-content .ast-blog-featured-section { align-self: stretch; width: 100%; } ';
+
+					if ( 'top' !== effective_v ) {
+						dynamicStyle += '.ast-related-post-content > *:first-child { margin-top: auto; } ';
+						if ( 'middle' === effective_v ) {
+							dynamicStyle += '.ast-related-post-content > *:last-child { margin-bottom: auto; } ';
+						}
+						dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child { margin-top: 0; } ';
+						dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child + * { margin-top: auto; } ';
+					}
+				}
+
+				astra_add_dynamic_css( 'blog-card-content-alignment-h', dynamicStyle );
+			}
+		});
+	});
+
+	/**
+	 * Blog Card Content Alignment - Vertical
+	 */
+	wp.customize( 'astra-settings[blog-card-content-alignment-v]', function( value ) {
+		value.bind( function( alignment ) {
+			const alignment_h = wp.customize( 'astra-settings[blog-card-content-alignment-h]' ).get();
+
+			if ( !alignment && !alignment_h ) {
+				// Reset to default styles when both are set to none.
+				let dynamicStyle = '';
+				dynamicStyle += '.post-content {';
+				dynamicStyle += 'display: initial;';
+				dynamicStyle += 'flex-direction: initial;';
+				dynamicStyle += 'align-items: initial;';
+				dynamicStyle += 'text-align: initial;';
+				dynamicStyle += 'height: initial;';
+				dynamicStyle += '} ';
+				dynamicStyle += '.post-content .ast-blog-featured-section { align-self: initial; width: initial; } ';
+				dynamicStyle += '.post-content > *:first-child { margin-top: initial; } ';
+				dynamicStyle += '.post-content > *:last-child { margin-bottom: initial; } ';
+				dynamicStyle += '.post-content > .ast-blog-featured-section:first-child { margin-top: initial; } ';
+				dynamicStyle += '.post-content > .ast-blog-featured-section:first-child + * { margin-top: initial; } ';
+
+				if ( wp.customize( 'astra-settings[related-posts-inherit-card-style]' ).get() ) {
+					dynamicStyle += '.ast-related-post-content {';
+					dynamicStyle += 'display: initial;';
+					dynamicStyle += 'flex-direction: initial;';
+					dynamicStyle += 'align-items: initial;';
+					dynamicStyle += 'text-align: initial;';
+					dynamicStyle += 'height: initial;';
+					dynamicStyle += '} ';
+					dynamicStyle += '.ast-related-post-content .ast-blog-featured-section { align-self: initial; width: initial; } ';
+					dynamicStyle += '.ast-related-post-content > *:first-child { margin-top: initial; } ';
+					dynamicStyle += '.ast-related-post-content > *:last-child { margin-bottom: initial; } ';
+					dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child { margin-top: initial; } ';
+					dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child + * { margin-top: initial; } ';
+				}
+
+				astra_add_dynamic_css( 'blog-card-content-alignment-v', dynamicStyle );
+			} else if ( alignment || alignment_h ) {
+				const align_items_map = {
+					'left': is_site_rtl ? 'flex-end' : 'flex-start',
+					'center': 'center',
+					'right': is_site_rtl ? 'flex-start' : 'flex-end'
+				};
+
+				const align_items = alignment_h ? (align_items_map[alignment_h] || 'center') : 'center';
+				const text_align = alignment_h || 'center';
+				const effective_v = alignment || 'middle';
+
+				let dynamicStyle = '';
+				dynamicStyle += '.post-content {';
+				dynamicStyle += 'display: flex;';
+				dynamicStyle += 'flex-direction: column;';
+				dynamicStyle += 'align-items: ' + align_items + ';';
+				dynamicStyle += 'text-align: ' + text_align + ';';
+				dynamicStyle += 'height: 100%;';
+				dynamicStyle += '} ';
+				dynamicStyle += '.post-content .ast-blog-featured-section { align-self: stretch; width: 100%; } ';
+
+				if ( 'top' !== effective_v ) {
+					dynamicStyle += '.post-content > *:first-child { margin-top: auto; } ';
+					if ( 'middle' === effective_v ) {
+						dynamicStyle += '.post-content > *:last-child { margin-bottom: auto; } ';
+					}
+					dynamicStyle += '.post-content > .ast-blog-featured-section:first-child { margin-top: 0; } ';
+					dynamicStyle += '.post-content > .ast-blog-featured-section:first-child + * { margin-top: auto; } ';
+				}
+
+				// Apply to related posts cards if inherit option is enabled.
+				if ( wp.customize( 'astra-settings[related-posts-inherit-card-style]' ).get() ) {
+					dynamicStyle += '.ast-related-post-content {';
+					dynamicStyle += 'display: flex;';
+					dynamicStyle += 'flex-direction: column;';
+					dynamicStyle += 'align-items: ' + align_items + ';';
+					dynamicStyle += 'text-align: ' + text_align + ';';
+					dynamicStyle += 'height: 100%;';
+					dynamicStyle += '} ';
+					dynamicStyle += '.ast-related-post-content .ast-blog-featured-section { align-self: stretch; width: 100%; } ';
+
+					if ( 'top' !== effective_v ) {
+						dynamicStyle += '.ast-related-post-content > *:first-child { margin-top: auto; } ';
+						if ( 'middle' === effective_v ) {
+							dynamicStyle += '.ast-related-post-content > *:last-child { margin-bottom: auto; } ';
+						}
+						dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child { margin-top: 0; } ';
+						dynamicStyle += '.ast-related-post-content > .ast-blog-featured-section:first-child + * { margin-top: auto; } ';
+					}
+				}
+
+				astra_add_dynamic_css( 'blog-card-content-alignment-v', dynamicStyle );
+			}
+		});
+	});
+
+	wp.customize( 'astra-settings[blog-category-alignment-h]', function( value ) {
+		value.bind( function( alignment ) {
+			const current_blog_layout = wp.customize( 'astra-settings[blog-layout]' ).get();
+			const alignment_v = wp.customize( 'astra-settings[blog-category-alignment-v]' ).get();
+			const category_selector = '.ast-blog-single-element.ast-taxonomy-container.cat-links';
+			let dynamicStyle = '';
+
+			if ( 'blog-layout-4' === current_blog_layout || 'blog-layout-5' === current_blog_layout ) {
+				if ( alignment_v ) {
+					const layout_class = '.' + current_blog_layout;
+					const padding_offset = '20px';
+					const positions = {
+						h: { left: { [ltr_left]: padding_offset, [ltr_right]: 'auto' }, center: { [ltr_left]: '50%', [ltr_right]: 'auto', transform: 'translateX(-50%)' }, right: { [ltr_left]: 'auto', [ltr_right]: padding_offset } },
+						v: { top: { top: padding_offset, bottom: 'auto' }, middle: { top: '50%', bottom: 'auto', transform: 'translateY(-50%)' }, bottom: { top: 'auto', bottom: padding_offset } }
+					};
+
+					let styles = layout_class + ' .post-thumb-img-content { position: relative; }';
+					styles += layout_class + ' ' + category_selector + ' { position: absolute !important;';
+
+					const h_pos = alignment ? positions.h[alignment] : { left: padding_offset, right: 'auto' };
+					const v_pos = positions.v[alignment_v];
+
+					Object.assign( h_pos, v_pos );
+
+					for ( const [key, val] of Object.entries( h_pos ) ) {
+						if ( key !== 'transform' ) styles += ' ' + key + ': ' + val + ';';
+					}
+
+					if ( alignment === 'center' && alignment_v === 'middle' ) styles += ' transform: translate(-50%, -50%);';
+					else if ( alignment === 'center' ) styles += ' transform: translateX(-50%);';
+					else if ( alignment_v === 'middle' ) styles += ' transform: translateY(-50%);';
+
+					styles += ' }';
+					dynamicStyle = styles;
+				} else if ( alignment ) {
+					const layout_class = '.' + current_blog_layout;
+					dynamicStyle = layout_class + ' ' + category_selector + ' { text-align: ' + alignment + '; }';
+				}
+				astra_add_dynamic_css( 'blog-category-alignment-h', dynamicStyle );
+			} else if ( 'blog-layout-6' === current_blog_layout && ( alignment || alignment_v ) ) {
+				const padding_offset = '20px';
+				const positions = {
+					h: { left: { [ltr_left]: padding_offset, [ltr_right]: 'auto' }, center: { [ltr_left]: '50%', [ltr_right]: 'auto', transform: 'translateX(-50%)' }, right: { [ltr_left]: 'auto', [ltr_right]: padding_offset } },
+					v: { top: { top: padding_offset, bottom: 'auto' }, middle: { top: '50%', bottom: 'auto', transform: 'translateY(-50%)' }, bottom: { top: 'auto', bottom: padding_offset } }
+				};
+
+				let styles = alignment_v === 'top' ? '.blog-layout-6 .ast-article-inner { position: relative; margin-top: 25px; }' : '.blog-layout-6 .ast-article-inner { position: relative; }';
+				styles += '.blog-layout-6 ' + category_selector + ' { position: absolute !important;';
+
+				const h_pos = alignment ? positions.h[alignment] : { left: padding_offset, right: 'auto' };
+				const v_pos = alignment_v ? positions.v[alignment_v] : { top: padding_offset, bottom: 'auto' };
+
+				Object.assign( h_pos, v_pos );
+
+				for ( const [key, val] of Object.entries( h_pos ) ) {
+					if ( key !== 'transform' ) styles += ' ' + key + ': ' + val + ';';
+				}
+
+				if ( alignment === 'center' && alignment_v === 'middle' ) styles += ' transform: translate(-50%, -50%);';
+				else if ( alignment === 'center' ) styles += ' transform: translateX(-50%);';
+				else if ( alignment_v === 'middle' ) styles += ' transform: translateY(-50%);';
+
+				styles += ' }';
+				astra_add_dynamic_css( 'blog-category-alignment-h', styles );
+			} else {
+				astra_add_dynamic_css( 'blog-category-alignment-h', '' );
+			}
+		});
+	});
+
+	wp.customize( 'astra-settings[blog-category-alignment-v]', function( value ) {
+		value.bind( function( alignment ) {
+			const current_blog_layout = wp.customize( 'astra-settings[blog-layout]' ).get();
+			const alignment_h = wp.customize( 'astra-settings[blog-category-alignment-h]' ).get();
+			const category_selector = '.ast-blog-single-element.ast-taxonomy-container.cat-links';
+
+			if ( 'blog-layout-4' === current_blog_layout || 'blog-layout-5' === current_blog_layout ) {
+				if ( alignment ) {
+					const layout_class = '.' + current_blog_layout;
+					const padding_offset = '20px';
+					const positions = {
+						h: { left: { [ltr_left]: padding_offset, [ltr_right]: 'auto' }, center: { [ltr_left]: '50%', [ltr_right]: 'auto', transform: 'translateX(-50%)' }, right: { [ltr_left]: 'auto', [ltr_right]: padding_offset } },
+						v: { top: { top: padding_offset, bottom: 'auto' }, middle: { top: '50%', bottom: 'auto', transform: 'translateY(-50%)' }, bottom: { top: 'auto', bottom: padding_offset } }
+					};
+
+					let styles = layout_class + ' .post-thumb-img-content { position: relative; }';
+					styles += layout_class + ' ' + category_selector + ' { position: absolute !important;';
+
+					const v_pos = positions.v[alignment];
+					const h_pos = alignment_h ? positions.h[alignment_h] : { left: padding_offset, right: 'auto' };
+
+					Object.assign( v_pos, h_pos );
+
+					for ( const [key, val] of Object.entries( v_pos ) ) {
+						if ( key !== 'transform' ) styles += ' ' + key + ': ' + val + ';';
+					}
+
+					if ( alignment === 'middle' && alignment_h === 'center' ) styles += ' transform: translate(-50%, -50%);';
+					else if ( alignment === 'middle' ) styles += ' transform: translateY(-50%);';
+					else if ( alignment_h === 'center' ) styles += ' transform: translateX(-50%);';
+
+					styles += ' }';
+					astra_add_dynamic_css( 'blog-category-alignment-v', styles );
+				} else {
+					astra_add_dynamic_css( 'blog-category-alignment-v', '' );
+				}
+			} else if ( 'blog-layout-6' === current_blog_layout && ( alignment || alignment_h ) ) {
+				const padding_offset = '20px';
+				const positions = {
+					h: { left: { [ltr_left]: padding_offset, [ltr_right]: 'auto' }, center: { [ltr_left]: '50%', [ltr_right]: 'auto', transform: 'translateX(-50%)' }, right: { [ltr_left]: 'auto', [ltr_right]: padding_offset } },
+					v: { top: { top: padding_offset, bottom: 'auto' }, middle: { top: '50%', bottom: 'auto', transform: 'translateY(-50%)' }, bottom: { top: 'auto', bottom: padding_offset } }
+				};
+
+				let styles = alignment === 'top' ? '.blog-layout-6 .ast-article-inner { position: relative; margin-top: 25px; }' : '.blog-layout-6 .ast-article-inner { position: relative; }';
+				styles += '.blog-layout-6 ' + category_selector + ' { position: absolute !important;';
+
+				const v_pos = alignment ? positions.v[alignment] : { top: padding_offset, bottom: 'auto' };
+				const h_pos = alignment_h ? positions.h[alignment_h] : { left: padding_offset, right: 'auto' };
+
+				Object.assign( v_pos, h_pos );
+
+				for ( const [key, val] of Object.entries( v_pos ) ) {
+					if ( key !== 'transform' ) styles += ' ' + key + ': ' + val + ';';
+				}
+
+				if ( alignment === 'middle' && alignment_h === 'center' ) styles += ' transform: translate(-50%, -50%);';
+				else if ( alignment === 'middle' ) styles += ' transform: translateY(-50%);';
+				else if ( alignment_h === 'center' ) styles += ' transform: translateX(-50%);';
+
+				styles += ' }';
+				astra_add_dynamic_css( 'blog-category-alignment-v', styles );
+			} else {
+				astra_add_dynamic_css( 'blog-category-alignment-v', '' );
+			}
+		});
+	});
+
+	/**
+	 * Blog Layout Change - Update category alignment styles based on layout change
+	 */
+	wp.customize( 'astra-settings[blog-layout]', function( value ) {
+		value.bind( function( layout ) {
+			const alignment_h = wp.customize( 'astra-settings[blog-category-alignment-h]' ).get();
+			const alignment_v = wp.customize( 'astra-settings[blog-category-alignment-v]' ).get();
+
+			if ( alignment_h ) {
+				wp.customize( 'astra-settings[blog-category-alignment-h]' ).trigger( 'change' );
+			}
+
+			if ( alignment_v ) {
+				wp.customize( 'astra-settings[blog-category-alignment-v]' ).trigger( 'change' );
+			}
+		});
+	});
+
+	/**
+	 * Related Posts Inherit Card Style Toggle
+	 */
+	wp.customize( 'astra-settings[related-posts-inherit-card-style]', function( value ) {
+		value.bind( function( enabled ) {
+			// Re-trigger alignment updates when inherit option is toggled.
+			const alignmentH = wp.customize( 'astra-settings[blog-card-content-alignment-h]' ).get();
+			const alignmentV = wp.customize( 'astra-settings[blog-card-content-alignment-v]' ).get();
+
+			if ( alignmentH ) {
+				wp.customize( 'astra-settings[blog-card-content-alignment-h]' ).set( alignmentH );
+			}
+			if ( alignmentV ) {
+				wp.customize( 'astra-settings[blog-card-content-alignment-v]' ).set( alignmentV );
+			}
+		});
+	});
 
 } )( jQuery );
 

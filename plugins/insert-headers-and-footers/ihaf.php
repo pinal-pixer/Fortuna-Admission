@@ -2,10 +2,10 @@
 /**
  * Plugin Name: WPCode Lite
  * Plugin URI: https://www.wpcode.com/
- * Version: 2.4.2
+ * Version: 2.4.3
  * Requires at least: 5.0
  * Requires PHP: 7.0
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Author: WPCode
  * Author URI: https://www.wpcode.com/
  * Description: Easily add code snippets in WordPress. Insert scripts to the header and footer, add PHP code snippets with conditional logic, insert ads pixel, custom content, and more.

@@ -38,7 +38,7 @@ if ( ! empty( $product_tabs ) ) { ?>
 	foreach ( $product_tabs as $key => $product_tab ) {
 		?>
 			<?php $accordion_active = 1 === $count && 'accordion' === $product_tabs_type ? 'active' : ''; ?>
-			<div class="ast-single-tab">
+			<div class="ast-single-tab <?php echo esc_attr( $key ); ?>_tab">
 				<h3 class="ast-<?php echo esc_attr( $current_tab_class ); ?>-header ast-tab-header <?php echo esc_attr( $accordion_active ); ?>">
 					<?php echo wp_kses_post( apply_filters( 'woocommerce_product_' . $key . '_tab_title', $product_tab['title'], $key ) ); ?>
 					<?php

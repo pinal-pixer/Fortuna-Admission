@@ -64,31 +64,39 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 		}
 
 		/**
+		 * Whether the current request is the Site Builder page.
+		 *
+		 * @since 4.13.12
+		 * @return bool
+		 */
+		public static function is_theme_builder_page() {
+			return isset( $_GET['page'] ) && 'theme-builder' === $_GET['page']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Fetching a $_GET value, no nonce available to validate.
+		}
+
+		/**
 		 *  Enqueue scripts and styles.
 		 *
 		 * @since 4.5.0
 		 * @return void
 		 */
 		public function theme_builder_admin_enqueue_scripts() {
-			$file_prefix = '';
-			if ( is_rtl() ) {
-				$file_prefix .= '.rtl';
+			// The React app only mounts on the Site Builder page, so skip every other admin screen.
+			if ( ! self::is_theme_builder_page() ) {
+				return;
 			}
+
+			// Grunt cssmin emits build/index.min.css and build/index.min.rtl.css from the wp-scripts output.
+			$is_debug = defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG;
+			$min      = $is_debug ? '' : '.min';
+			$dir_name = $is_debug ? 'unminified' : 'minified';
+			$rtl      = is_rtl() ? '.rtl' : '';
 
 			wp_enqueue_style( 'wp-components' );
 
-			if ( isset( $_GET['page'] ) && $_GET['page'] === 'theme-builder' ) {
-				/**
-				 * Enqueue advanced-hook-admin-edit styles for the design consistency for Display Condition Modal.
-				 */
-				if ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) {
-					wp_enqueue_style( 'advanced-hook-admin-edit', ASTRA_ADDON_EXT_ADVANCED_HOOKS_URL . 'assets/css/unminified/astra-advanced-hooks-admin-edit.css', null, ASTRA_EXT_VER );
-				} else {
-					wp_enqueue_style( 'advanced-hook-admin-edit', ASTRA_ADDON_EXT_ADVANCED_HOOKS_URL . 'assets/css/minified/astra-advanced-hooks-admin-edit.min.css', null, ASTRA_EXT_VER );
-				}
-			}
+			// Enqueue advanced-hook-admin-edit styles for the design consistency for Display Condition Modal.
+			wp_enqueue_style( 'advanced-hook-admin-edit', ASTRA_ADDON_EXT_ADVANCED_HOOKS_URL . 'assets/css/' . $dir_name . '/astra-advanced-hooks-admin-edit' . $min . '.css', null, ASTRA_EXT_VER );
 
-			wp_enqueue_style( 'astra-theme-builder-style', ASTRA_ADDON_EXT_ADVANCED_HOOKS_URL . 'theme-builder/build/index' . $file_prefix . '.css', array(), ASTRA_EXT_VER );
+			wp_enqueue_style( 'astra-theme-builder-style', ASTRA_ADDON_EXT_ADVANCED_HOOKS_URL . 'theme-builder/build/index' . $min . $rtl . '.css', array(), ASTRA_EXT_VER );
 			wp_enqueue_script( 'astra-theme-builder-script', ASTRA_ADDON_EXT_ADVANCED_HOOKS_URL . 'theme-builder/build/index.js', array( 'react', 'react-dom', 'wp-api-fetch', 'wp-components', 'wp-element', 'wp-i18n' ), ASTRA_EXT_VER, true );
 			wp_enqueue_style( 'dashicons' );
 
@@ -120,22 +128,20 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 			wp_localize_script( 'astra-theme-builder-script', 'astra_theme_builder', $localized_data );
 			wp_set_script_translations( 'astra-theme-builder-script', 'astra-addon' );
 
-			if ( ! get_post_type() ) {
-				/**
-				 * Here, only localize needed "astCustomLayout" compatible values when on Layout List page.
-				 */
-				wp_localize_script(
-					'astra-theme-builder-script',
-					'astCustomLayout',
-					array(
-						'userRoles'           => Astra_Target_Rules_Fields::get_user_selections(),
-						'displayRules'        => Astra_Target_Rules_Fields::get_location_selections(),
-						'singleDisplayRules'  => Astra_Target_Rules_Fields::get_location_selections( 'single' ),
-						'archiveDisplayRules' => Astra_Target_Rules_Fields::get_location_selections( 'archive' ),
-						'ajax_nonce'          => wp_create_nonce( 'astra-addon-get-posts-by-query' ),
-					)
-				);
-			}
+			/**
+			 * Localize the "astCustomLayout" compatible values needed by the Site Builder page.
+			 */
+			wp_localize_script(
+				'astra-theme-builder-script',
+				'astCustomLayout',
+				array(
+					'userRoles'           => Astra_Target_Rules_Fields::get_user_selections(),
+					'displayRules'        => Astra_Target_Rules_Fields::get_location_selections(),
+					'singleDisplayRules'  => Astra_Target_Rules_Fields::get_location_selections( 'single' ),
+					'archiveDisplayRules' => Astra_Target_Rules_Fields::get_location_selections( 'archive' ),
+					'ajax_nonce'          => wp_create_nonce( 'astra-addon-get-posts-by-query' ),
+				)
+			);
 		}
 
 		/**
@@ -146,7 +152,7 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 		 * @return void
 		 */
 		public function admin_body_class( $classes = '' ) {
-			$theme_builder_class = isset( $_GET['page'] ) && 'theme-builder' === $_GET['page'] ? 'ast-theme-builder' : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Fetching a $_GET value, no nonce available to validate.
+			$theme_builder_class = self::is_theme_builder_page() ? 'ast-theme-builder' : '';
 			$classes            .= ' ' . $theme_builder_class . ' ';
 
 			return $classes;
@@ -230,6 +236,23 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 					),
 				)
 			);
+
+			register_rest_route(
+				'astra-addon/v1',
+				'custom-layouts/(?P<id>\d+)/duplicate',
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'duplicate_custom_layout' ),
+					'permission_callback' => array( $this, 'get_permissions_check' ),
+					'args'                => array(
+						'id' => array(
+							'validate_callback' => 'rest_validate_request_arg',
+							'required'          => true,
+							'type'              => 'integer',
+						),
+					),
+				)
+			);
 		}
 
 		/**
@@ -253,9 +276,10 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 
 			foreach ( $custom_layouts->posts as $post ) {
 
-				// Get the author information for each post
-				$author_id = $post->post_author;
-				$author    = get_userdata( $author_id );
+				// Get the author information for each post. get_userdata() returns false for a deleted author.
+				$author_id   = $post->post_author;
+				$author      = get_userdata( $author_id );
+				$author_name = $author instanceof WP_User ? $author->display_name : '';
 
 				// Get the author's avatar URL
 				$author_avatar_url = get_avatar_url( $author_id );
@@ -278,7 +302,7 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 					'ID'             => $post->ID,
 					'post_author'    => $post->post_author,
 					'post_title'     => $post->post_title,
-					'author_name'    => $author->display_name,
+					'author_name'    => $author_name,
 					'author_image'   => $author_avatar_url,
 					'post_modified'  => date( 'Y-m-d', strtotime( $post->post_modified ) ),
 					'post_name'      => $post->post_name,
@@ -319,6 +343,12 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 		 */
 		public function delete_custom_layout( $request ) {
 			$post_id = $request['id'];
+
+			// Reject ids that are not Custom Layouts, otherwise this would trash any post by id.
+			if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== get_post_type( $post_id ) ) {
+				return new WP_Error( 'post_not_found', 'Post not found', array( 'status' => 404 ) );
+			}
+
 			if ( get_post_status( $post_id ) ) {
 				if ( ! current_user_can( 'delete_post', $post_id ) ) {
 					wp_die( esc_html__( 'Sorry, you are not allowed to move this item to the Trash.', 'astra-addon' ) );
@@ -328,6 +358,105 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 			}
 
 			return new WP_Error( 'post_not_found', 'Post not found', array( 'status' => 404 ) );
+		}
+
+		/**
+		 * Create a duplicate of a layout post with all its metadata
+		 *
+		 * @since 4.11.13
+		 * @param int $post_id The original post ID to duplicate.
+		 * @return int|WP_Error The new post ID on success, WP_Error on failure.
+		 */
+		public function create_layout_duplicate( $post_id ) {
+			$original_post = get_post( $post_id );
+
+			if ( ! $original_post ) {
+				return new WP_Error( 'post_not_found', 'Post not found', array( 'status' => 404 ) );
+			}
+
+			if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== $original_post->post_type ) {
+				return new WP_Error( 'invalid_post_type', 'Not a custom layout', array( 'status' => 400 ) );
+			}
+
+			$new_post = array(
+				'post_type'    => $original_post->post_type,
+				'post_title'   => $original_post->post_title . ' - ' . __( 'Copy', 'astra-addon' ),
+				'post_content' => $original_post->post_content,
+				'post_status'  => 'draft',
+				'post_author'  => get_current_user_id(),
+			);
+
+			$new_post_id = wp_insert_post( $new_post );
+
+			if ( is_wp_error( $new_post_id ) ) {
+				return new WP_Error( 'post_creation_failed', 'Failed to create duplicate post', array( 'status' => 500 ) );
+			}
+
+			$post_meta    = get_post_meta( $post_id );
+			$exclude_keys = array(
+				'_wp_old_slug',
+				'_elementor_css', // Compiled CSS — must be regenerated, not copied.
+				'_edit_lock',
+				'_edit_last',
+			);
+
+			if ( ! empty( $post_meta ) && is_array( $post_meta ) ) {
+				foreach ( $post_meta as $key => $values ) {
+					if ( in_array( $key, $exclude_keys, true ) ) {
+						continue;
+					}
+					foreach ( $values as $value ) {
+						$value = maybe_unserialize( $value );
+						add_post_meta( $new_post_id, $key, wp_slash( $value ) );
+					}
+				}
+			}
+
+			return $new_post_id;
+		}
+
+		/**
+		 * Duplicate custom layout
+		 *
+		 * @since 4.11.13
+		 * @param  WP_REST_Request $request Full details about the request.
+		 * @return WP_Error|WP_REST_Response
+		 */
+		public function duplicate_custom_layout( $request ) {
+			$post_id = $request['id'];
+
+			// Reject ids that are not Custom Layouts (covers non-existent ids too) before revealing edit access.
+			if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== get_post_type( $post_id ) ) {
+				return new WP_Error( 'post_not_found', 'Post not found', array( 'status' => 404 ) );
+			}
+
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
+				return new WP_Error( 'rest_forbidden', __( 'You do not have permission to duplicate this item.', 'astra-addon' ), array( 'status' => 403 ) );
+			}
+
+			$new_post_id = $this->create_layout_duplicate( $post_id );
+
+			if ( is_wp_error( $new_post_id ) ) {
+				return $new_post_id;
+			}
+
+			$layout_data = array(
+				'ID'             => $new_post_id,
+				'post_author'    => get_current_user_id(),
+				'post_title'     => get_post_field( 'post_title', $new_post_id ),
+				'author_name'    => wp_get_current_user()->display_name,
+				'author_image'   => get_avatar_url( get_current_user_id() ),
+				'post_modified'  => date( 'Y-m-d' ),
+				'post_name'      => get_post_field( 'post_name', $new_post_id ),
+				'post_status'    => 'draft',
+				'post_link'      => get_preview_post_link( $new_post_id ),
+				'edit_post_link' => admin_url( 'post.php?post=' . $new_post_id . '&action=edit' ),
+				'layout_value'   => get_post_meta( $new_post_id, 'ast-advanced-hook-layout', true ),
+				'template_type'  => get_post_meta( $new_post_id, 'ast-advanced-hook-template-type', true ),
+				'enabled'        => get_post_meta( $new_post_id, 'ast-advanced-hook-enabled', true ),
+			);
+
+			return new WP_REST_Response( $layout_data, 201 );
 		}
 
 		/**
@@ -400,7 +529,7 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 		 */
 		public function astra_theme_builder_disable_notices() {
 
-			if ( isset( $_GET['page'] ) && 'theme-builder' === $_GET['page'] ) {
+			if ( self::is_theme_builder_page() ) {
 				remove_all_actions( 'admin_notices' );
 				remove_all_actions( 'all_admin_notices' );
 			}
@@ -435,8 +564,9 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 									if ( 'basic-global' === $pageValue || 'basic-singulars' === $pageValue ) {
 										$pageValue = 'post';
 									} elseif ( 'specifics' === $pageValue ) {
-										$specific_post = $display_conditions['specific'];
-										if ( isset( $specific_post ) && isset( $specific_post[0] ) ) {
+										// The 'specific' key is absent when the rule was saved without a target, so it cannot be read unguarded.
+										$specific_post = isset( $display_conditions['specific'] ) ? $display_conditions['specific'] : array();
+										if ( is_array( $specific_post ) && isset( $specific_post[0] ) ) {
 											$specific_post = explode( '-', $specific_post[0] );
 											if ( isset( $specific_post[1] ) ) {
 												$specific_post_id = (int) $specific_post[1];
@@ -500,7 +630,7 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 							// URL for the Author Archive
 							$author_id = 1;
 							$author    = get_userdata( $author_id );
-							if ( isset( $author ) ) {
+							if ( $author instanceof WP_User ) {
 								$author_slug       = $author->user_nicename;
 								$post_preview_link = home_url( '/author/' . $author_slug );
 							} else {
@@ -512,19 +642,25 @@ if ( ! class_exists( 'Astra_Addon_Theme_Builder' ) ) {
 							$post_preview_link = get_post_type_archive_link( 'post' );
 						} elseif ( 'post|all|taxarchive|category' === $display_rule ) {
 
-							// URL for All Categories Archive
-							$categories = get_categories( array( 'number' => 1 ) );
-							if ( ! empty( $categories ) ) {
-								$category_slug     = $categories[0]->slug;
-								$post_preview_link = get_term_link( $category_slug, 'category' );
+							// URL for All Categories Archive. The array is not guaranteed to be zero-indexed, so read the first term with reset() instead of assuming a [0] key.
+							$categories    = get_categories( array( 'number' => 1 ) );
+							$category_term = is_array( $categories ) ? reset( $categories ) : false;
+							if ( $category_term instanceof WP_Term ) {
+								$category_link = get_term_link( $category_term, 'category' );
+								if ( ! is_wp_error( $category_link ) ) {
+									$post_preview_link = $category_link;
+								}
 							}
 						} elseif ( 'post|all|taxarchive|post_tag' === $display_rule ) {
 
-							// URL for All Tags Archive
-							$tags = get_tags( array( 'number' => 1 ) );
-							if ( ! empty( $tags ) ) {
-								$tag_slug          = $tags[0]->slug;
-								$post_preview_link = get_term_link( $tag_slug, 'post_tag' );
+							// URL for All Tags Archive. Same non-sequential key caveat as categories above.
+							$tags     = get_tags( array( 'number' => 1 ) );
+							$tag_term = is_array( $tags ) ? reset( $tags ) : false;
+							if ( $tag_term instanceof WP_Term ) {
+								$tag_link = get_term_link( $tag_term, 'post_tag' );
+								if ( ! is_wp_error( $tag_link ) ) {
+									$post_preview_link = $tag_link;
+								}
 							}
 						}
 					}

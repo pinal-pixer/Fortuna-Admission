@@ -67,7 +67,10 @@ do_action( 'woocommerce_before_account_orders', $has_orders ); ?>
 								<strong class="ast-woo-order-date"> <time datetime="<?php echo esc_attr( $an_order->get_date_created()->date( 'c' ) ); ?>"><?php echo esc_html( wc_format_datetime( $an_order->get_date_created() ) ); ?></time> </strong>
 
 							<?php } elseif ( 'order-status' === $column_id ) { ?>
-								<?php echo esc_html( __( 'Status - ', 'astra-addon' ) . wc_get_order_status_name( $an_order->get_status() ) ); ?>
+								<?php
+									/* translators: %s: order status name, e.g. Processing */
+									echo esc_html( sprintf( __( 'Status - %s', 'astra-addon' ), wc_get_order_status_name( $an_order->get_status() ) ) );
+								?>
 
 							<?php } elseif ( 'order-total' === $column_id ) { ?>
 								<?php

@@ -236,6 +236,36 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Loader' ) ) {
 				'mobile'  => 1,
 			);
 
+			// Blog Card Content Alignment.
+			$defaults['blog-card-content-alignment-h'] = '';
+			$defaults['blog-card-content-alignment-v'] = '';
+
+			// More Blog Pro Options
+			$defaults['post-card-height']                     = '';
+			$defaults['post-card-content-text-border-radius'] = array(
+				'desktop'      => array(
+					'top'    => '',
+					'right'  => '',
+					'bottom' => '',
+					'left'   => '',
+				),
+				'tablet'       => array(
+					'top'    => '',
+					'right'  => '',
+					'bottom' => '',
+					'left'   => '',
+				),
+				'mobile'       => array(
+					'top'    => '',
+					'right'  => '',
+					'bottom' => '',
+					'left'   => '',
+				),
+				'desktop-unit' => 'px',
+				'tablet-unit'  => 'px',
+				'mobile-unit'  => 'px',
+			);
+
 			// Single.
 			$defaults['ast-author-info']               = false;
 			$defaults['author-box-placement']          = 'outside';
@@ -550,13 +580,23 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Loader' ) ) {
 		 * Customizer Preview
 		 */
 		public function preview_scripts() {
-			wp_enqueue_script( 'astra-blog-customizer-preview-js', ASTRA_ADDON_EXT_BLOG_PRO_URI . 'assets/js/unminified/customizer-preview.js', array( 'customize-preview', 'astra-customizer-preview-js' ), ASTRA_EXT_VER, true );
+			if ( SCRIPT_DEBUG ) {
+				$js_path = 'assets/js/unminified/customizer-preview.js';
+			} else {
+				$js_path = 'assets/js/minified/customizer-preview.min.js';
+			}
+
+			wp_enqueue_script(
+				'astra-blog-customizer-preview-js',
+				ASTRA_ADDON_EXT_BLOG_PRO_URI . $js_path,
+				array( 'customize-preview', 'astra-customizer-preview-js', 'astra-addon-customizer-preview-helper' ),
+				ASTRA_EXT_VER,
+				true
+			);
 
 			$localize_array = array(
-				'tablet_break_point' => astra_addon_get_tablet_breakpoint(),
-				'mobile_break_point' => astra_addon_get_mobile_breakpoint(),
-				'rtl'                => is_rtl(),
-				'soc_position'       => astra_get_option( 'single-post-social-sharing-icon-position' ),
+				'rtl'          => is_rtl(),
+				'soc_position' => astra_get_option( 'single-post-social-sharing-icon-position' ),
 			);
 
 			wp_localize_script( 'astra-blog-customizer-preview-js', 'AstraAddon', $localize_array );

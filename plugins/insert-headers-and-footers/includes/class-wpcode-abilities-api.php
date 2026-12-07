@@ -72,11 +72,29 @@ class WPCode_Abilities_API {
 	}
 
 	/**
+	 * Whether to register the WPCode abilities and categories in this request.
+	 *
+	 * @return bool
+	 */
+	public static function should_register() {
+		/**
+		 * Filters whether the WPCode abilities and their categories are registered, and so listed, in this request.
+		 *
+		 * @param bool $register Whether to register them.
+		 */
+		return (bool) apply_filters( 'wpcode_register_abilities', true );
+	}
+
+	/**
 	 * Register WPCode categories for the Abilities API.
 	 *
 	 * @return void
 	 */
 	public function register_categories() {
+		if ( ! self::should_register() ) {
+			return;
+		}
+
 		// WPCode Diagnostics category.
 		wp_register_ability_category(
 			'wpcode-diagnostics',
@@ -122,6 +140,10 @@ class WPCode_Abilities_API {
 	 * @return void
 	 */
 	public function register_abilities() {
+		if ( ! self::should_register() ) {
+			return;
+		}
+
 		// 1. List snippets.
 		$this->register_list_snippets_ability();
 
@@ -394,7 +416,12 @@ class WPCode_Abilities_API {
 	 * @return bool
 	 */
 	public function check_admin_permission() {
-		return current_user_can( 'manage_options' );
+		/**
+		 * Filters whether the current user may run the WPCode admin abilities.
+		 *
+		 * @param bool $allowed Whether the user can manage options.
+		 */
+		return (bool) apply_filters( 'wpcode_abilities_admin_permission', current_user_can( 'manage_options' ) );
 	}
 
 	// ========================================

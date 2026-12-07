@@ -48,6 +48,8 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 
 			add_filter( 'astra_blog_post_featured_image_after', array( $this, 'date_box' ), 10, 1 );
 			add_filter( 'astra_related_post_featured_image_after', array( $this, 'date_box' ), 10, 1 );
+			add_filter( 'astra_blog_post_thumb_img_content_after', array( $this, 'category_inside_image' ) );
+			add_filter( 'astra_skip_blog_archive_category', array( $this, 'should_skip_category_output' ) );
 			add_action( 'astra_entry_after', array( $this, 'author_info_markup' ), 9 );
 			add_action( 'astra_entry_bottom', array( $this, 'author_box_within_container' ) );
 			add_action( 'astra_entry_after', array( $this, 'single_post_navigation_markup' ), 9 );
@@ -72,6 +74,8 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 
 			// Blog Post filter.
 			add_action( 'wp', array( $this, 'blog_post_filter' ) );
+
+			add_filter( 'posts_orderby', array( $this, 'stabilize_blog_pagination_orderby' ), 10, 2 );
 		}
 
 		/**
@@ -94,7 +98,6 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 			$blog_layout                        = astra_addon_get_blog_layout();
 			$grid_layout                        = 'blog-layout-1' === $blog_layout || 'blog-layout-4' === $blog_layout || 'blog-layout-6' === $blog_layout ? $blog_grid : $blog_grid_layout;
 			$localize['revealEffectEnable']     = astra_addon_check_reveal_effect_condition( 'blog' ) || ( astra_addon_check_reveal_effect_condition( 'cpt' ) && ( is_archive() || is_tax() ) );
-			$localize['edit_post_url']          = admin_url( 'post.php?post={{id}}&action=edit' );
 			$localize['ajax_url']               = admin_url( 'admin-ajax.php' );
 			$localize['infinite_count']         = 2;
 			$localize['infinite_total']         = $wp_query->max_num_pages;
@@ -107,6 +110,11 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 			$localize['blogArchiveTitleOn']     = astra_get_option( 'ast-dynamic-archive-post-banner-on-blog' );
 			$localize['show_comments']          = __( 'Show Comments', 'astra-addon' );
 			$localize['enableHistoryPushState'] = apply_filters( 'astra_blog_pro_filter_url_change', true );
+
+			// Add edit post url for logged in users.
+			if ( is_user_logged_in() ) {
+				$localize['edit_post_url'] = admin_url( 'post.php?post={{id}}&action=edit' );
+			}
 
 			// If woocommerce page template.
 			if ( function_exists( 'is_woocommerce' ) && is_woocommerce() ) {
@@ -346,12 +354,68 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 		}
 
 		/**
+		 * Get post types whose archives render their own markup and are excluded from Astra's blog layouts.
+		 *
+		 * @since 4.13.10
+		 * @return array<string> Post type slugs.
+		 */
+		public function get_blog_layout_excluded_post_types() {
+			$post_types = array();
+
+			if ( class_exists( 'Tribe__Events__Main' ) ) {
+				$post_types[] = Tribe__Events__Main::POSTTYPE;
+			}
+
+			/**
+			 * Filters the post types whose archives are excluded from Astra's blog layouts.
+			 *
+			 * @param array<string> $post_types Post type slugs to exclude.
+			 * @since 4.13.10
+			 */
+			return apply_filters( 'astra_addon_blog_layout_excluded_post_types', $post_types );
+		}
+
+		/**
+		 * Check if the current query is a post type archive, or a related taxonomy archive, of an excluded post type.
+		 *
+		 * @since 4.13.10
+		 * @return bool
+		 */
+		public function is_excluded_cpt_archive() {
+			$post_types = $this->get_blog_layout_excluded_post_types();
+
+			if ( empty( $post_types ) ) {
+				return false;
+			}
+
+			if ( is_post_type_archive( $post_types ) ) {
+				return true;
+			}
+
+			if ( is_tax() ) {
+				$term = get_queried_object();
+				if ( $term instanceof WP_Term ) {
+					$taxonomy = get_taxonomy( $term->taxonomy );
+					if ( $taxonomy && array_intersect( (array) $taxonomy->object_type, $post_types ) ) {
+						return true;
+					}
+				}
+			}
+
+			return false;
+		}
+
+		/**
 		 * Add Blog Grid Class
 		 *
 		 * @param array $classes Body Class Array.
 		 * @return array
 		 */
 		public function astra_primary_class_blog_grid( $classes ) {
+
+			if ( $this->is_excluded_cpt_archive() ) {
+				return $classes;
+			}
 
 			// Apply grid class to archive page.
 			if ( is_home() || is_archive() || is_search() ) {
@@ -379,6 +443,14 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 		 * @return array
 		 */
 		public function astra_post_class_blog_grid( $classes ) {
+
+			// Per-CPT reveal effect still applies on excluded archives.
+			if ( $this->is_excluded_cpt_archive() ) {
+				if ( astra_addon_check_reveal_effect_condition( 'cpt' ) ) {
+					$classes[] = 'ast-fade-up';
+				}
+				return $classes;
+			}
 
 			$wp_doing_ajax = wp_doing_ajax();
 
@@ -464,6 +536,10 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 		 * @return array
 		 */
 		public function astra_ext_blog_pro_body_classes( $classes ) {
+
+			if ( $this->is_excluded_cpt_archive() ) {
+				return $classes;
+			}
 
 			if ( is_archive() || is_home() || is_search() ) {
 
@@ -651,7 +727,7 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 
 			$js_gen_path = ASTRA_ADDON_EXT_BLOG_PRO_URI . 'assets/js/' . $dir_name . '/';
 
-			if ( astra_get_option( 'ast-auto-prev-post' ) && is_singular() ) {
+			if ( astra_get_option( 'ast-auto-prev-post' ) && is_single() ) {
 
 				if ( SCRIPT_DEBUG ) {
 					wp_enqueue_script( 'astra-scrollspy', $js_gen_path . 'scrollspy' . $file_prefix . '.js', array( 'jquery' ), ASTRA_EXT_VER, true );
@@ -982,7 +1058,7 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 														'text'     => rawurlencode( html_entity_decode( wp_strip_all_tags( $post_title ), ENT_COMPAT, 'UTF-8' ) ),
 														'hashtags' => $post_categories,
 													),
-													'http://twitter.com/share'
+													'https://x.com/share'
 												);
 												break;
 											case 'email':
@@ -1058,6 +1134,51 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 				<?php
 				echo do_shortcode( ob_get_clean() );
 			}
+		}
+
+		/**
+		 * Stabilize ORDER BY for blog pagination queries.
+		 *
+		 * Adds ID DESC as a tiebreaker when posts share the same post_date,
+		 * preventing duplicate posts across infinite scroll pages.
+		 *
+		 * @since 4.13.2
+		 *
+		 * @param string   $orderby The ORDER BY clause of the query.
+		 * @param WP_Query $query   The WP_Query instance.
+		 * @return string Modified ORDER BY clause.
+		 */
+		public function stabilize_blog_pagination_orderby( $orderby, $query ) {
+			// Skip secondary/widget queries; only stabilize the main loop.
+			if ( ! $query->is_main_query() ) {
+				return $orderby;
+			}
+
+			// Only relevant on blog index, archive, and search result pages.
+			if ( ! $query->is_home() && ! $query->is_archive() && ! $query->is_search() ) {
+				return $orderby;
+			}
+
+			// Only applies when infinite scroll pagination is active.
+			if ( 'infinite' !== astra_get_option( 'blog-pagination' ) ) {
+				return $orderby;
+			}
+
+			// Only applies to standard posts, not CPT or WooCommerce archives.
+			$queried_post_type = $query->get( 'post_type' );
+			if ( ! empty( $queried_post_type ) && 'post' !== $queried_post_type ) {
+				return $orderby;
+			}
+
+			global $wpdb;
+			$post_date_col = $wpdb->posts . '.post_date DESC';
+			$post_id_col   = $wpdb->posts . '.ID';
+
+			if ( false !== strpos( $orderby, $post_date_col ) && false === strpos( $orderby, $post_id_col ) ) {
+				$orderby .= ', ' . $post_id_col . ' DESC';
+			}
+
+			return $orderby;
 		}
 
 		/**
@@ -1156,7 +1277,12 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 
 				ob_start();
 				?>
-				<div class="ast-post-filter" role="region" aria-label="<?php esc_attr_e( 'Post Filters', 'astra-addon' ); ?>">
+			<div class="ast-post-filter <?php echo is_customize_preview() ? 'customizer-item-block-preview customizer-navigate-on-focus' : ''; ?>" role="region" aria-label="<?php esc_attr_e( 'Post Filters', 'astra-addon' ); ?>" <?php echo is_customize_preview() ? 'style="position: relative; overflow: visible;"' : ''; ?> data-section="ast-sub-section-post-filter" data-type="section">
+				<?php
+				if ( is_customize_preview() && class_exists( 'Astra_Builder_UI_Controller' ) ) {
+					Astra_Builder_UI_Controller::render_customizer_edit_button();
+				}
+				?>
 					<h2 class="screen-reader-text"><?php esc_html_e( 'Filter posts by category', 'astra-addon' ); ?></h2>
 					<ul role="list">
 						<?php
@@ -1167,8 +1293,9 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 						?>
 						<li>
 							<a href="<?php echo esc_attr( get_post_type_archive_link( 'post' ) ); ?>"
-								class="ast-post-filter-single<?php echo esc_attr( $classes ); ?>" 
+								class="ast-post-filter-single<?php echo esc_attr( $classes ); ?>"
 								data-filter="<?php echo esc_attr( get_post_type_archive_link( 'post' ) ); ?>"
+								data-value="all"
 								aria-current="<?php echo $category_tag_page_classes ? 'page' : 'false'; ?>">
 								<?php echo esc_html( __( 'All', 'astra-addon' ) ); ?>
 							</a>
@@ -1203,8 +1330,49 @@ if ( ! class_exists( 'Astra_Ext_Blog_Pro_Markup' ) ) {
 				</div>
 				<div class="ast-filter-status" aria-live="polite" aria-atomic="true" style="position:absolute;overflow:hidden;clip:rect(1px,1px,1px,1px);width:1px;height:1px;white-space:nowrap;"></div>
 				<?php
-				echo wp_kses_post( ob_get_clean() );
+				echo do_shortcode( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
+		}
+
+		/**
+		 * Display categories inside the featured image container for specific blog layouts.
+		 *
+		 * @since 4.12.0
+		 * @return string HTML markup for categories or empty string if conditions are not met.
+		 */
+		public function category_inside_image() {
+			$blog_layout               = astra_addon_get_blog_layout();
+			$blog_category_alignment_h = astra_get_option( 'blog-category-alignment-h' );
+			$blog_category_alignment_v = astra_get_option( 'blog-category-alignment-v' );
+
+			if ( in_array( $blog_layout, array( 'blog-layout-4', 'blog-layout-5' ) ) && ( $blog_category_alignment_h || $blog_category_alignment_v ) && ! is_singular() ) {
+				return astra_post_categories( 'astra_blog_archive_category', 'blog-category-style', true );
+			}
+
+			return '';
+		}
+
+		/**
+		 * Skip category output when categories are positioned inside image container.
+		 *
+		 * @since 4.12.0
+		 * @param bool $skip Whether to skip category output.
+		 * @return bool Whether to skip category output.
+		 */
+		public function should_skip_category_output( $skip ) {
+			if ( is_singular() ) {
+				return $skip;
+			}
+
+			$blog_layout               = astra_addon_get_blog_layout();
+			$blog_category_alignment_h = astra_get_option( 'blog-category-alignment-h' );
+			$blog_category_alignment_v = astra_get_option( 'blog-category-alignment-v' );
+
+			if ( in_array( $blog_layout, array( 'blog-layout-4', 'blog-layout-5' ) ) && ( $blog_category_alignment_h || $blog_category_alignment_v ) ) {
+				return true;
+			}
+
+			return $skip;
 		}
 
 		/**

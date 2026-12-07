@@ -1,0 +1,7 @@
+[
+  { "name": "John Smith", "department": "Sales", "salary": 52000 },
+  { "name": "Maria Garcia", "department": "Engineering", "salary": 78000 },
+  { "name": "Liu Wei", "department": "Marketing", "salary": 61000 },
+  { "name": "Amara Okafor", "department": "Engineering", "salary": 81000 },
+  { "name": "Tomas Novak", "department": "Sales", "salary": 49000 }
+]

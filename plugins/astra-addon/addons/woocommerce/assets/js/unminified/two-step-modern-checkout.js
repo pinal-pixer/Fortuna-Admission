@@ -67,11 +67,23 @@ function validateInputs( inputs ) {
                 }
     
                 //Check if value is a valid email or if value is empty
-                if ( ( 'email' === type && false === /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test( fieldValue ) ) || ( '' === fieldValue ) ) {
+                const emailMsg = fieldRow.querySelector( '.ast-email-validation-block.ast-two-step-email-error' );
+                if ( emailMsg ) {
+                    emailMsg.remove();
+                }
+
+                if ( ( 'email' === type && false === /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test( fieldValue ) ) || ( '' === fieldValue ) ) {
                     if ( '' === fieldFocus ) {
                         fieldRow.classList.add( 'woocommerce-invalid' );
                         access = false;
                         fieldFocus = single;
+                    }
+
+                    if ( 'email' === type && astraAddon.user_validation_msgs && astraAddon.user_validation_msgs.invalid_email_msg ) {
+                        const errorMsg = document.createElement( 'span' );
+                        errorMsg.className = 'ast-email-validation-block error ast-two-step-email-error';
+                        errorMsg.textContent = astraAddon.user_validation_msgs.invalid_email_msg;
+                        single.insertAdjacentElement( 'afterend', errorMsg );
                     }
                 } else {
                     fieldRow.classList.remove( 'woocommerce-invalid' ); 

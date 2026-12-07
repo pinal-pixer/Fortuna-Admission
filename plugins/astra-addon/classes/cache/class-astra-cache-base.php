@@ -185,7 +185,12 @@ class Astra_Cache_Base {
 			}
 		} elseif ( is_post_type_archive() ) {
 			// Allowing paths for custom post type archives.
-			$title = get_query_var( 'post_type' ) . '-archives';
+			// get_query_var( 'post_type' ) returns an array when multiple CPTs share an archive rewrite slug.
+			$post_type = get_query_var( 'post_type' );
+			if ( is_array( $post_type ) ) {
+				$post_type = ! empty( $post_type ) ? reset( $post_type ) : '';
+			}
+			$title = $post_type . '-archives';
 		} elseif ( is_tax() ) {
 			$queried_object = get_queried_object();
 			if ( $queried_object && is_a( $queried_object, 'WP_Term' ) ) {
@@ -252,34 +257,83 @@ class Astra_Cache_Base {
 	 * @return void
 	 */
 	public function ajax_refresh_assets( $cache_dir ) {
+		check_ajax_referer( 'astra_addon_update_admin_setting', 'security' );
+
 		if ( ! current_user_can( 'edit_theme_options' ) ) {
-			wp_die();
+			wp_send_json_error(
+				array(
+					'code'    => 'permission_denied',
+					'message' => __( 'You do not have permission to regenerate Astra Pro assets.', 'astra-addon' ),
+				)
+			);
 		}
 
-		check_ajax_referer( 'astra_addon_update_admin_setting', 'security' );
+		// Guard filesystem before init_cache(): init_cache() calls
+		// maybe_create_uploads_dir() → get_filesystem() internally, so a broken
+		// FTP object would fatal before the check below if we ran init_cache() first.
+		if ( ! astra_addon_filesystem()->get_filesystem() ) {
+			astra_addon_filesystem()->update_filesystem_access_status( false );
+			wp_send_json_error(
+				array(
+					'code'    => 'filesystem_unavailable',
+					'message' => __( 'Could not regenerate Astra Pro assets because WordPress cannot write to the filesystem on this site. This usually happens when the host requires FTP credentials. Please contact your hosting provider to enable direct filesystem access.', 'astra-addon' ),
+				)
+			);
+		}
 
 		$this->init_cache();
 		astra_addon_filesystem()->reset_filesystem_access_status();
 
 		$this->delete_cache_files( $cache_dir );
+
+		wp_send_json_success();
 	}
 
 	/**
-	 * Refresh Assets
+	 * Refresh Assets with smart cache clearing logic.
+	 *
+	 * This method handles selective cache clearing:
+	 * - For post updates: Only clears cache for that specific post
+	 * - For customizer/manual refresh: Clears all cache
 	 *
 	 * @since 2.1.0
-	 * @param String $cache_dir dirname of the cache.
+	 * @param String    $cache_dir dirname of the cache.
+	 * @param int|mixed $post_id Optional. Post ID for selective clearing, or other object types (e.g., WP_Customize_Manager).
 	 * @return void
 	 */
-	public function refresh_assets( $cache_dir ) {
+	public function refresh_assets( $cache_dir, $post_id = null ) {
 		if ( ! current_user_can( 'edit_theme_options' ) ) {
+			return;
+		}
+
+		// Don't clear cache for autosaves or revisions.
+		if ( $this->is_post_autosave_or_revision( $post_id ) ) {
 			return;
 		}
 
 		$this->init_cache();
 		astra_addon_filesystem()->reset_filesystem_access_status();
 
-		$this->delete_cache_files( $cache_dir );
+		$this->delete_cache_files( $cache_dir, $post_id );
+	}
+
+	/**
+	 * Check if the given post ID is an autosave or revision.
+	 *
+	 * @since 4.12.2
+	 * @param int|mixed $post_id Post ID to check.
+	 * @return bool True if autosave or revision, false otherwise.
+	 */
+	public function is_post_autosave_or_revision( $post_id ) {
+		// If not a valid integer post ID, do full cache clear.
+		if ( null !== $post_id && is_int( $post_id ) && $post_id !== 0 ) {
+			// Don't clear cache for autosaves or revisions.
+			if ( wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -287,11 +341,16 @@ class Astra_Cache_Base {
 	 *
 	 * @since 2.1.0
 	 * @param String $cache_dir dirname of the cache.
+	 * @param int    $post_id Optional. If provided, only delete cache for this specific post.
 	 * @return void
 	 */
-	private function delete_cache_files( $cache_dir ) {
-		$cache_dir   = astra_addon_filesystem()->get_uploads_dir( $cache_dir );
-		$cache_files = astra_addon_filesystem()->get_filesystem()->dirlist( $cache_dir['path'], false, true );
+	private function delete_cache_files( $cache_dir, $post_id = null ) {
+		$cache_dir  = astra_addon_filesystem()->get_uploads_dir( $cache_dir );
+		$filesystem = astra_addon_filesystem()->get_filesystem();
+		if ( ! $filesystem ) {
+			return;
+		}
+		$cache_files = $filesystem->dirlist( $cache_dir['path'], false, true );
 
 		if ( is_array( $cache_files ) ) {
 
@@ -304,6 +363,14 @@ class Astra_Cache_Base {
 				// Delete only dynamic CSS files.
 				if ( false === strpos( $file['name'], 'dynamic-css' ) ) {
 					continue;
+				}
+
+				// If post_id is specified, only delete files for that specific post.
+				if ( null !== $post_id && is_int( $post_id ) && $post_id > 0 ) {
+					// Check if filename contains the post ID (e.g., astra-theme-dynamic-css-post-123.css).
+					if ( false === strpos( $file['name'], '-post-' . $post_id . '.css' ) ) {
+						continue;
+					}
 				}
 
 				astra_addon_filesystem()->delete( trailingslashit( $cache_dir['path'] ) . $file['name'], true, 'f' );

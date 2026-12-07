@@ -310,7 +310,7 @@ if ( ! class_exists( 'Astra_Ext_White_Label_Markup' ) ) {
 				if ( false !== self::get_whitelabel_string( 'astra-agency', 'author', false ) ) {
 					$author_url                           = '' === self::get_whitelabel_string( 'astra-agency', 'author_url', '' ) ? '#' : self::get_whitelabel_string( 'astra-agency', 'author_url', '' );
 					$themes[ $astra_key ]['author']       = self::get_whitelabel_string( 'astra-agency', 'author', false );
-					$themes[ $astra_key ]['authorAndUri'] = '<a href="' . esc_url( $author_url ) . '">' . self::get_whitelabel_string( 'astra-agency', 'author', false ) . '</a>';
+					$themes[ $astra_key ]['authorAndUri'] = '<a href="' . esc_url( $author_url ) . '">' . esc_html( self::get_whitelabel_string( 'astra-agency', 'author', false ) ) . '</a>';
 				}
 
 				if ( false !== self::get_whitelabel_string( 'astra', 'screenshot', false ) ) {
@@ -374,8 +374,8 @@ if ( ! class_exists( 'Astra_Ext_White_Label_Markup' ) ) {
 				if ( false !== self::get_whitelabel_string( 'astra-agency', 'author', false ) ) {
 					$author_url                      = '' === self::get_whitelabel_string( 'astra-agency', 'author_url', '' ) ? '#' : self::get_whitelabel_string( 'astra-agency', 'author_url', '' );
 					$network_theme_data['Author']    = self::get_whitelabel_string( 'astra-agency', 'author', false );
-					$network_theme_data['AuthorURI'] = $author_url;
-					$network_theme_data['ThemeURI']  = $author_url;
+					$network_theme_data['AuthorURI'] = esc_url( $author_url );
+					$network_theme_data['ThemeURI']  = esc_url( $author_url );
 				}
 
 				if ( count( $network_theme_data ) > 0 ) {
@@ -407,7 +407,7 @@ if ( ! class_exists( 'Astra_Ext_White_Label_Markup' ) ) {
 		 */
 		public function admin_dashboard_page( $content ) {
 			if ( is_admin() && 'Astra' === wp_get_theme() && false !== self::get_whitelabel_string( 'astra', 'name', false ) ) {
-				return sprintf( $content, get_bloginfo( 'version', 'display' ), '<a href="themes.php">' . self::get_whitelabel_string( 'astra', 'name', false ) . '</a>' );
+				return sprintf( $content, get_bloginfo( 'version', 'display' ), '<a href="themes.php">' . esc_html( self::get_whitelabel_string( 'astra', 'name', false ) ) . '</a>' );
 			}
 
 			return $content;
@@ -726,7 +726,7 @@ if ( ! class_exists( 'Astra_Ext_White_Label_Markup' ) ) {
 					wp_add_inline_script(
 						'updates',
 						"
-						var _ast_default_ss = '{$default_screenshot}', _ast_branded_ss = '{$branded_screenshot}';
+						var _ast_default_ss = '" . esc_js( $default_screenshot ) . "', _ast_branded_ss = '" . esc_js( $branded_screenshot ) . "';
 
 						document.querySelectorAll( '#update-themes-table .plugin-title .updates-table-screenshot' ).forEach(function(theme) {
 							if( _ast_default_ss === theme.src ) {

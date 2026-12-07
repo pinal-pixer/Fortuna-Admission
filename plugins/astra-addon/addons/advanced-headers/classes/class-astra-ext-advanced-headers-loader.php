@@ -129,6 +129,54 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Loader' ) ) {
 		}
 
 		/**
+		 * Return an Advanced Headers design option that is written into the generated CSS.
+		 *
+		 * The value is validated by astra_addon_sanitize_css_value() against the type its option
+		 * expects, so a stored value can never close the current CSS rule or add declarations to it. Use this for every design
+		 * value that lands in CSS; astra_advanced_headers_design_option() also feeds HTML output
+		 * (custom-menu-item-text-html) and must stay untouched.
+		 *
+		 * @since 4.13.11
+		 * @param  string $option  Option key.
+		 * @param  mixed  $default Option default value.
+		 * @return string          Validated option value, else the validated default, else an empty string.
+		 */
+		public static function astra_advanced_headers_design_css_option( $option, $default = '' ) {
+
+			$type = self::get_design_css_type( $option );
+			$type = '' !== $type ? $type : 'color';
+
+			$value = astra_addon_sanitize_css_value( self::astra_advanced_headers_design_option( $option ), $type );
+
+			// An invalid stored value falls back to the default, as an empty one does.
+			return '' !== $value ? $value : astra_addon_sanitize_css_value( $default, $type );
+		}
+
+		/**
+		 * Return the CSS value type of a design option.
+		 *
+		 * @since 4.13.11
+		 * @param  string $option Option key.
+		 * @return string         One of 'color', 'length', 'number', 'url', or an empty string when the option is not written into CSS.
+		 */
+		public static function get_design_css_type( $option ) {
+
+			$types = array(
+				'bg-image'                      => 'url',
+				'header-logo-width'             => 'number',
+				'header-main-sep'               => 'number',
+				'bg-custom-size-top-padding'    => 'length',
+				'bg-custom-size-bottom-padding' => 'length',
+			);
+
+			if ( isset( $types[ $option ] ) ) {
+				return $types[ $option ];
+			}
+
+			return '-color' === substr( $option, -6 ) ? 'color' : '';
+		}
+
+		/**
 		 * Render Advanced Headers Setting page
 		 */
 		public static function get_advanced_headers_layout() {
@@ -184,6 +232,20 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Loader' ) ) {
 				'show_in_admin_bar'   => true,
 				'exclude_from_search' => true,
 				'supports'            => apply_filters( 'astra_advanced_headers_supports', array( 'title' ) ),
+				// Page Headers can apply site-wide, so only administrators may manage them (same as Custom Layouts).
+				'capability_type'     => 'post',
+				'map_meta_cap'        => true,
+				'capabilities'        => array(
+					'create_posts'           => 'manage_options',
+					'edit_posts'             => 'manage_options',
+					'edit_others_posts'      => 'manage_options',
+					'publish_posts'          => 'manage_options',
+					'edit_published_posts'   => 'manage_options',
+					'delete_posts'           => 'manage_options',
+					'delete_others_posts'    => 'manage_options',
+					'delete_published_posts' => 'manage_options',
+					'read_private_posts'     => 'manage_options',
+				),
 			);
 
 			register_post_type( 'astra_adv_header', apply_filters( 'astra_advanced_headers_post_type_args', $args ) );

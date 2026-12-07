@@ -1,6 +1,7 @@
 <?php
 
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use WPDataTables\Infrastructure\Excel\SpreadsheetReaderAdapter;
 use WPDataTables\Plugin\Plugin;
 use WPDataTables\Services\Cache\CacheManager;
 
@@ -271,21 +272,16 @@ class WPDataTableCache
                     if (isset($tableData) && $tableData->file_location == 'wp_media_lib' && !file_exists($source)) {
                         self::_logErrors('Error message:', 'Provided file ' . stripcslashes($source) . ' does not exist!', 1, $table_id);
                     }
-                    $format = substr(strrchr($source, "."), 1);
-                    $objReader = WPDataTable::createObjectReader($source);
-                    $tempFileName = 'tempfile.txt';
+                    $readerAdapter = Plugin::container()->get(SpreadsheetReaderAdapter::class);
+                    $format = $readerAdapter->detectFormat($source);
                     if (isset($tableData) && $tableData->file_location == 'wp_any_url') {
                         $data = WDTTools::curlGetData($source);
                         if ($data == null)
                             throw new WDTException(esc_html__("File from provided URL is empty."));
-                        $tempFileName = 'tempfile' . $tableData->id . '.' . $format;
-                        $fillFileWithData = file_put_contents($tempFileName, $data);
-                        if ($fillFileWithData === false)
-                            throw new WDTException(esc_html__("File from provided URL is empty."));
-                        $source = $tempFileName;
+                        $objPHPExcel = $readerAdapter->loadFromData($data, $format);
+                    } else {
+                        $objPHPExcel = $readerAdapter->createReader($source)->load($source);
                     }
-                    $objPHPExcel = $objReader->load($source);
-                    if (isset($tableData) && $tableData->file_location == 'wp_any_url') unlink($tempFileName);
                     $objWorksheet = $objPHPExcel->getActiveSheet();
                     $highestRow = $objWorksheet->getHighestRow();
                     $highestColumn = $objWorksheet->getHighestDataColumn();

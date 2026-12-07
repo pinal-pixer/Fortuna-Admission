@@ -70,6 +70,9 @@
 				case 'scroll':
 							const astLoadMore		= document.querySelector('.ast-load-more');
 							var mainSelector = document.getElementById('main');
+							if ( ! mainSelector ) {
+								break;
+							}
 							var rect = mainSelector.getBoundingClientRect();
 							var offset = {
 								top: rect.top + window.scrollY,

@@ -10,12 +10,10 @@ if( accordionContainer ) {
 		//get content related to heading
 		singleAccordionContent = heading.nextElementSibling;
 
-		//get original height of each content when in opened state
-		let accordionContentHeight = singleAccordionContent.clientHeight;
-
-		// Close all content except first by default
+		// Close all content except first by default.
+		// Use 'auto' for the active tab so dynamic content (e.g. DataTables) renders at full height.
 		if ( headingIndex == 0 ) {
-			singleAccordionContent.style.height = accordionContentHeight + "px";
+			singleAccordionContent.style.height = 'auto';
 		} else {
 			singleAccordionContent.style.height = 0;
 		}
@@ -42,7 +40,7 @@ if( accordionContainer ) {
 			const currentAccordionContent = event.target.nextElementSibling;
 
 			// Sets new height when accordion opened.
-			accordionContentHeight = currentAccordionContent.querySelector( '.ast-accordion-wrap' ).clientHeight;
+			let accordionContentHeight = currentAccordionContent.querySelector( '.ast-accordion-wrap' ).clientHeight;
 
 			if (currentAccordionContent.classList.contains( activeClass ) ) {
 				currentAccordionContent.classList.remove( activeClass );
@@ -77,5 +75,43 @@ function handleCommentLinkClick() {
 	}
 }
 
+/**
+ * Handle review link click to open accordion accordion when accordion layout is enabled
+ */
+function handleReviewLinkClick() {
+	const reviewLinks = document.querySelectorAll( 'a.woocommerce-review-link' );
+
+	reviewLinks.forEach( function( link ) {
+		link.addEventListener( 'click', function( event ) {
+			if ( accordionContainer && accordionContainer.classList.contains( 'ast-woocommerce-accordion' ) ) {
+				event.preventDefault();
+
+				const reviewsTabHeaders = accordionContainer.querySelectorAll( '.ast-single-tab .ast-accordion-header' );
+				let reviewsHeader = null;
+
+				reviewsTabHeaders.forEach( function( header ) {
+					const content = header.nextElementSibling;
+					if ( content && content.id === 'tab-reviews' ) {
+						reviewsHeader = header;
+					}
+				} );
+
+				if ( reviewsHeader ) {
+					reviewsHeader.click();
+
+					setTimeout( function() {
+						const reviewsSection = accordionContainer.querySelector( '#tab-reviews' );
+						if ( reviewsSection ) {
+							reviewsSection.scrollIntoView( { behavior: 'smooth', block: 'center' } );
+						}
+					}, 300 );
+				}
+			}
+		} );
+	} );
+}
+
 document.addEventListener( 'DOMContentLoaded', handleCommentLinkClick );
 window.addEventListener( 'hashchange', handleCommentLinkClick );
+
+document.addEventListener( 'DOMContentLoaded', handleReviewLinkClick );

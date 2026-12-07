@@ -2,9 +2,9 @@
 Contributors: WPbeginner, smub, gripgrip, wpcodeteam
 Tags: code, css, php, header, code snippets
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 2.4.2
+Stable tag: 2.4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -231,6 +231,11 @@ WPCode comes with a ready-made code snippets library that allows you to replace 
 ... and basically any plugin that adds a functionality which can be added via custom code snippets.
 
 == Changelog ==
+
+= 2.4.3 =
+* Fix: Toggling a snippet from an outdated snippets list could create a blank snippet or restore a trashed one.
+* Fix: Saving CSS from the snippet preview removed backslashes, like in content: "\f101".
+* Fix: Library installs and imports lost backslashes in titles, notes, rules and CSS selectors.
 
 = 2.4.2 =
 * Tweak: Removed the restricted code check, so snippets using functions like eval() are no longer blocked, and active snippets it skipped run again.

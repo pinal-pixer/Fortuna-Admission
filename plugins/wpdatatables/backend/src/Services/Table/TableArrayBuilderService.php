@@ -168,7 +168,7 @@ class TableArrayBuilderService
     {
                 $colObjs = array();
                 foreach ($wdtParameters['data_types'] as $dataColumn_key => $dataColumn_type) {
-                    $tableColumnClass = 'WDTColumn';
+                    $tableColumnClass = $table instanceof WPExcelDataTable ? 'WDTExcelColumn' : 'WDTColumn';
                     $colObjOptions = array(
                         'title' => $wdtParameters['columnTitles'][$dataColumn_key],
                         'decimalPlaces' => $wdtParameters['decimalPlaces'][$dataColumn_key],

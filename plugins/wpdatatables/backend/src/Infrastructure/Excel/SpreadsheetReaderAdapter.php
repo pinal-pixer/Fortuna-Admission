@@ -12,6 +12,7 @@ use WPDT\PhpOffice\PhpSpreadsheet\Reader\IReader;
 use WPDT\PhpOffice\PhpSpreadsheet\Reader\Ods;
 use WPDT\PhpOffice\PhpSpreadsheet\Reader\Xls;
 use WPDT\PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use WPDT\PhpOffice\PhpSpreadsheet\Spreadsheet;
 use WDTException;
 use WPDataTables\Services\Tools\ToolsService;
 
@@ -28,6 +29,35 @@ use WPDataTables\Services\Tools\ToolsService;
  */
 class SpreadsheetReaderAdapter
 {
+    /** Supported formats, in the order the file name is matched against them. */
+    private const FORMATS = ['xlsx', 'xls', 'ods', 'csv'];
+
+    /** Leading bytes of the binary formats: ZIP for xlsx/ods, OLE compound file for xls. */
+    private const SIGNATURES = [
+        'xlsx' => "PK\x03\x04",
+        'ods' => "PK\x03\x04",
+        'xls' => "\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1",
+    ];
+
+    /**
+     * Spreadsheet format of a file path or URL, matched the same way as the reader.
+     *
+     * @param string $file
+     *
+     * @return string xlsx, xls, ods or csv
+     * @throws WDTException
+     */
+    public function detectFormat($file)
+    {
+        foreach (self::FORMATS as $format) {
+            if (strpos(strtolower($file), '.' . $format)) {
+                return $format;
+            }
+        }
+
+        throw new WDTException('File format not supported!');
+    }
+
     /**
      * Create a reader depending on the file extension.
      *
@@ -38,20 +68,80 @@ class SpreadsheetReaderAdapter
      */
     public function createReader($file)
     {
-        if (strpos(strtolower($file), '.xlsx')) {
-            $objReader = new Xlsx();
-        } elseif (strpos(strtolower($file), '.xls')) {
-            $objReader = new Xls();
-        } elseif (strpos(strtolower($file), '.ods')) {
-            $objReader = new Ods();
-        } elseif (strpos(strtolower($file), '.csv')) {
-            $objReader = new Csv();
-            $csvDelimiter = stripcslashes(get_option('wdtCSVDelimiter')) ? stripcslashes(get_option('wdtCSVDelimiter')) : ToolsService::detectCSVDelimiter($file);
-            $objReader->setDelimiter($csvDelimiter);
-        } else {
+        return $this->createReaderForFormat($this->detectFormat($file), $file);
+    }
+
+    /**
+     * Load a spreadsheet from a file body downloaded from a URL.
+     *
+     * The body is written to a file with the extension of $format, never one
+     * taken from the URL, inside a randomly named owner-only directory in the
+     * WordPress temp directory. Both are deleted whether or not the reader can
+     * load the file.
+     *
+     * @param string $data   Downloaded file body.
+     * @param string $format xlsx, xls, ods or csv, see detectFormat().
+     *
+     * @return Spreadsheet
+     * @throws WDTException
+     * @throws \WPDT\PhpOffice\PhpSpreadsheet\Reader\Exception
+     */
+    public function loadFromData($data, $format)
+    {
+        if (!in_array($format, self::FORMATS, true)) {
             throw new WDTException('File format not supported!');
         }
+        if (isset(self::SIGNATURES[$format]) && strncmp($data, self::SIGNATURES[$format], strlen(self::SIGNATURES[$format])) !== 0) {
+            /* translators: %s: spreadsheet format, e.g. XLSX */
+            throw new WDTException(sprintf(esc_html__('File from provided URL is not a valid %s file.', 'wpdatatables'), strtoupper($format)));
+        }
 
-        return $objReader;
+        // get_temp_dir() can be a shared /tmp where a new file is readable by other local users
+        // (umask 0022), so the file goes into a directory that is owner-only from the start.
+        $tempDir = trailingslashit(get_temp_dir()) . 'wdt-' . wp_generate_password(24, false);
+        if (!@mkdir($tempDir, 0700)) {
+            throw new WDTException(esc_html__('Could not create a temporary file for the file from provided URL.', 'wpdatatables'));
+        }
+        $tempFileName = $tempDir . '/spreadsheet.' . $format;
+        try {
+            if (file_put_contents($tempFileName, $data) === false) {
+                throw new WDTException(esc_html__("File from provided URL is empty."));
+            }
+
+            return $this->createReaderForFormat($format, $tempFileName)->load($tempFileName);
+        } finally {
+            // Also removes a partial file left by a failed write
+            if (file_exists($tempFileName)) {
+                unlink($tempFileName);
+            }
+            @rmdir($tempDir);
+        }
+    }
+
+    /**
+     * @param string $format xlsx, xls, ods or csv
+     * @param string $file   Used to detect the CSV delimiter when none is set.
+     *
+     * @return Csv|Ods|Xls|Xlsx
+     * @throws WDTException
+     */
+    private function createReaderForFormat($format, $file)
+    {
+        switch ($format) {
+            case 'xlsx':
+                return new Xlsx();
+            case 'xls':
+                return new Xls();
+            case 'ods':
+                return new Ods();
+            case 'csv':
+                $objReader = new Csv();
+                $csvDelimiter = stripcslashes(get_option('wdtCSVDelimiter')) ? stripcslashes(get_option('wdtCSVDelimiter')) : ToolsService::detectCSVDelimiter($file);
+                $objReader->setDelimiter($csvDelimiter);
+
+                return $objReader;
+            default:
+                throw new WDTException('File format not supported!');
+        }
     }
 }

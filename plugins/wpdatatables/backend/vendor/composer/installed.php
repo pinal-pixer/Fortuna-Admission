@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'melograno/wpdatatables-backend',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => 'fb19a6c1b3b801fbf9ed457b6482a321894b3cc2',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '9c98406f89b8e7497482ee0fbbf057986af74707',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'melograno/wpdatatables-backend' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => 'fb19a6c1b3b801fbf9ed457b6482a321894b3cc2',
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '9c98406f89b8e7497482ee0fbbf057986af74707',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

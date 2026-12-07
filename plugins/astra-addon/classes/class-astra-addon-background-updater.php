@@ -25,41 +25,44 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 		 * @var array
 		 */
 		private static $db_updates = array(
-			'4.0.0'  => array(
+			'4.0.0'   => array(
 				'astra_addon_background_updater_4_0_0',
 			),
-			'4.1.0'  => array(
+			'4.1.0'   => array(
 				'astra_addon_background_updater_4_1_0',
 			),
-			'4.1.6'  => array(
+			'4.1.6'   => array(
 				'astra_addon_background_updater_4_1_6',
 			),
-			'4.4.0'  => array(
+			'4.4.0'   => array(
 				'astra_addon_background_updater_4_4_0',
 			),
-			'4.6.0'  => array(
+			'4.6.0'   => array(
 				'astra_addon_background_updater_4_6_0',
 			),
-			'4.6.1'  => array(
+			'4.6.1'   => array(
 				'astra_addon_background_updater_4_6_1',
 			),
-			'4.6.8'  => array(
+			'4.6.8'   => array(
 				'astra_addon_background_updater_4_6_8',
 			),
-			'4.7.0'  => array(
+			'4.7.0'   => array(
 				'astra_addon_background_updater_4_7_0',
 			),
-			'4.8.4'  => array(
+			'4.8.4'   => array(
 				'astra_addon_background_updater_4_8_4',
 			),
-			'4.9.2'  => array(
+			'4.9.2'   => array(
 				'astra_addon_background_updater_4_9_2',
 			),
-			'4.10.0' => array(
+			'4.10.0'  => array(
 				'astra_addon_background_updater_4_10_0',
 			),
-			'4.11.3' => array(
+			'4.11.3'  => array(
 				'astra_addon_background_updater_4_11_3',
+			),
+			'4.13.11' => array(
+				'astra_addon_background_updater_4_13_11',
 			),
 		);
 
@@ -88,7 +91,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 		 *
 		 * @since 2.3.2
 		 *
-		 * @return true If the database migration should not be run through CRON.
+		 * @return bool True if the database migration should not be run through CRON.
 		 */
 		public function check_if_data_migrated() {
 
@@ -109,7 +112,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 				$db_migrate_count = count( $db_migrated );
 				if ( $db_migrate_count >= 5 ) {
 
-					$customizer_options = get_option( 'astra-settings' );
+					$customizer_options = astra_get_raw_options();
 
 					// Get all customizer options.
 					$version_array = array(
@@ -132,7 +135,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 		 *
 		 * @since 2.3.2
 		 *
-		 * @return true if astra addon version is updated.
+		 * @return bool True if astra addon version is updated.
 		 */
 		public function is_db_version_updated() {
 			// Get auto saved version number.
@@ -148,7 +151,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 		 *
 		 * @since 2.3.0
 		 *
-		 * @return true if there is a problem spawning a call to Wp-Cron system.
+		 * @return bool True if there is a problem spawning a call to Wp-Cron system, else false.
 		 */
 		public function test_cron() {
 
@@ -185,7 +188,9 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 
 			$result = wp_remote_post( $cron_request['url'], $cron_request['args'] );
 
-			if ( wp_remote_retrieve_response_code( $result ) >= 300 ) {
+			// A failed loopback (timeout, refused connection, etc.) returns a WP_Error with an empty response code.
+			// Treat it as "cron unavailable" so the caller uses the synchronous fallback; only a healthy loopback is cached below.
+			if ( is_wp_error( $result ) || wp_remote_retrieve_response_code( $result ) >= 300 ) {
 				return true;
 			}
 
@@ -203,6 +208,11 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 		 */
 		public function install_actions() {
 
+			// astra_get_raw_options() and other theme helpers are undefined until the Astra theme loads; bail if a plugin swapped it out.
+			if ( ! defined( 'ASTRA_THEME_VERSION' ) ) {
+				return;
+			}
+
 			if ( true === $this->is_new_install() ) {
 				self::update_db_version();
 				return;
@@ -210,13 +220,13 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 
 			$customizer_options = get_option( 'astra-settings' );
 
-			$fallback         = $this->test_cron();
 			$db_migrated      = $this->check_if_data_migrated();
 			$is_queue_running = isset( $customizer_options['is_astra_addon_queue_running'] ) && '' !== $customizer_options['is_astra_addon_queue_running'] ? $customizer_options['is_astra_addon_queue_running'] : false;
 
-			$fallback = $db_migrated ? $db_migrated : $fallback;
-
 			if ( $this->needs_db_update() && ! $is_queue_running ) {
+				// Only run the blocking wp-cron loopback test when a migration is actually pending.
+				// It just decides background vs synchronous fallback, so running it on every admin or frontend load is wasted work.
+				$fallback = $db_migrated ? $db_migrated : $this->test_cron();
 				$this->update( $fallback );
 			} else {
 				if ( ! $is_queue_running ) {
@@ -278,6 +288,9 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 		 */
 		private function update( $fallback ) {
 
+			// Detach astra-settings option filters (e.g. WPML admin texts) so fallback migrations read raw values and never persist translated strings back.
+			$detached_option_filters = astra_detach_option_filters();
+
 			$current_db_version = Astra_Addon_Update::astra_addon_stored_version();
 
 			// Check if the error_log function exists before calling it.
@@ -327,6 +340,8 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 				self::$background_updater->push_to_queue( 'update_db_version' );
 			}
 			self::$background_updater->save()->dispatch();
+
+			astra_restore_option_filters( $detached_option_filters );
 		}
 
 		/**
@@ -345,7 +360,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 			if ( false === $saved_version ) {
 
 				// Get all customizer options.
-				$customizer_options = get_option( 'astra-settings' );
+				$customizer_options = astra_get_raw_options();
 
 				// Get all customizer options.
 				/* Add Current version constant "ASTRA_EXT_VER" here after 1.0.0-rc.9 update */
@@ -366,7 +381,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 			if ( version_compare( $saved_version, ASTRA_EXT_VER, '=' ) ) {
 
 				// Get all customizer options.
-				$customizer_options = get_option( 'astra-settings' );
+				$customizer_options = astra_get_raw_options();
 
 				// Get all customizer options.
 				$options_array = array(
@@ -385,7 +400,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 			$astra_addon_version = ASTRA_EXT_VER;
 
 			// Get all customizer options.
-			$customizer_options = get_option( 'astra-settings' );
+			$customizer_options = astra_get_raw_options();
 
 			// Get all customizer options.
 			$options_array = array(
@@ -409,7 +424,7 @@ if ( ! class_exists( 'Astra_Addon_Background_Updater' ) ) {
 
 			delete_transient( 'astra-addon-db-migrated' );
 
-			do_action( 'astra_addon_update_after' );
+			do_action( 'astra_addon_update_after', $saved_version );
 		}
 	}
 }

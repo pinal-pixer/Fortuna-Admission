@@ -4,7 +4,7 @@ Contributors: eskapism, wpsimplehistory
 Donate link: https://simple-history.com/sponsor/?utm_source=wordpress_org&utm_medium=plugin_directory&utm_campaign=sponsorship&utm_content=readme_donate_link
 Tags: history, audit log, event log, user tracking, activity
 Tested up to: 7.1
-Stable tag: 5.36.0
+Stable tag: 5.37.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -268,6 +268,40 @@ For more information, see our support page [GDPR and Privacy: How Your Data is S
 -   [Get the premium add-on for more features.](https://simple-history.com/add-ons/premium?utm_source=wordpress_org&utm_medium=plugin_directory&utm_campaign=documentation&utm_content=readme_doc_premium)
 
 > Experimental entries are gated behind the "Experimental features" checkbox under Simple History → Settings. Tick it to try them, then share feedback so we know what to ship for everyone.
+
+### 5.37.1 (December 2026)
+
+Logins with Kadence Security two-factor authentication are logged again, and failed plugin updates show why they failed. Also fixed: WP-CLI core updates logged as automatic, and missing images on Bedrock sites.
+
+**Fixed**
+
+-   Logins with Kadence Security two-factor authentication were not logged since 5.35.0.
+-   Images in the user card and IP address popover didn't load on sites with a moved wp-content folder, such as Bedrock installs.
+-   WordPress updates run from WP-CLI were logged as automatic updates.
+-   Failed plugin updates now have a "Show error message" link with the reason the update failed.
+-   Unsticking an event that wasn't sticky returned an error in the REST API.
+-   "Clear filters" left some exclusion filters from shared links and saved views in place, so events stayed hidden.
+
+**Changed**
+
+-   Password reset requests and resets show the IP address, like logins do.
+-   Post edits no longer list the SEO scores that Yoast SEO and Rank Math recalculate on every save.
+-   For developers: the REST endpoint that sends a test email report accepts only POST requests.
+-   For developers: filtered event links built by the plugin now keep search, log level, initiator and exclusion filters.
+
+### 5.37.0 (November 2026)
+
+You can now filter the log by user role, for example to see only what administrators and editors did.
+[Read more in the release post](https://simple-history.com/2026/simple-history-5-37-0-released/)
+
+**Added**
+
+-   **Role filter** for the event log. It uses the role the user had when the event happened.
+-   For developers: `user_roles` and `exclude_user_roles` in the REST API, `Log_Query` and WP-CLI. Extra roles are stored as `_user_role_2`, `_user_role_3` and so on.
+
+**Fixed**
+
+-   Login, logout, password reset and User Switching events didn't store the user's role.
 
 ### 5.36.0 (October 2026)
 

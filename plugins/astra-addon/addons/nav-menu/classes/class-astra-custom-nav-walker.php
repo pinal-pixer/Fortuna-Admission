@@ -269,6 +269,9 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 
 				$this->megamenu_bg_image = $this->get_post_meta( $post_meta, '_menu_item_megamenu_background_image' );
 
+				$this->megamenu_trigger = $this->get_post_meta( $post_meta, '_menu_item_megamenu_trigger' );
+				$this->megamenu_trigger = ! empty( $this->megamenu_trigger ) ? $this->megamenu_trigger : 'hover';
+
 				$this->megamenu_text_color_group = Astra_Ext_Nav_Menu_Loader::get_megamenu_default( 'text_color', $item->ID );
 
 				$this->megamenu_bg_type = Astra_Ext_Nav_Menu_Loader::get_megamenu_default( 'bg_type', $item->ID );
@@ -397,7 +400,13 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 
 			$id = $id ? ' id="' . esc_attr( $id ) . '"' : '';
 
-			$output .= $indent . '<li' . $id . $class_names . '>';
+			// Add data-megamenu-trigger attribute for mega menu items.
+			$data_attrs = '';
+			if ( 0 === $depth && $this->has_children && '' != $this->megamenu && 'ast-hf-mobile-menu' !== $args->menu_id && 'ast-desktop-toggle-menu' !== $args->menu_id ) {
+				$data_attrs = ' data-megamenu-trigger="' . esc_attr( $this->megamenu_trigger ) . '"';
+			}
+
+			$output .= $indent . '<li' . $id . $class_names . $data_attrs . '>';
 
 			$atts           = array();
 			$atts['title']  = ! empty( $item->attr_title ) ? $item->attr_title : '';
@@ -480,7 +489,7 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 
 			$mega_menu_tag = isset( $item->megamenu_disable_link ) && 'disable-link' === $item->megamenu_disable_link ? 'span' : 'a';
 
-			$item_output .= '<' . $mega_menu_tag . $attributes . ' class="' . $atts['class'] . '">';
+			$item_output .= '<' . $mega_menu_tag . $attributes . ' class="' . esc_attr( isset( $atts['class'] ) ? $atts['class'] : '' ) . '">';
 
 			if ( isset( $item->megamenu_highlight_label ) && '' != $item->megamenu_highlight_label ) {
 
@@ -665,17 +674,28 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 				}
 			}
 
-			$item_output .= Astra_Icons::get_icons( 'arrow' );
+			$item_output .= wp_kses(
+				/**
+				 * Filter to modify the submenu arrow icon SVG markup.
+				 *
+				 * @param string $icon SVG icon markup.
+				 * @since 4.12.1
+				 */
+				apply_filters( 'astra_mobile_nav_submenu_items_arrow_icon', Astra_Icons::get_icons( 'arrow' ) ),
+				Astra_Addon_Kses::astra_addon_svg_kses_protocols()
+			);
 
 			$item_output     .= $args->link_before . $title . $args->link_after;
 			$astra_arrow_icon = Astra_Icons::get_icons( 'arrow' );
 
-			$role = 'application';
+			$role = 'button';
 
 			$custom_tabindex = true === astra_addon_builder_helper()->is_header_footer_builder_active ? 'tabindex="0"' : '';
 
 			if ( $args->walker->has_children && ( true === astra_addon_builder_helper()->is_header_footer_builder_active || Astra_Icons::is_svg_icons() ) ) {
-				$item_output .= $astra_arrow_icon ? '<span role="' . esc_attr( $role ) . '" class="dropdown-menu-toggle ast-header-navigation-arrow" ' . $custom_tabindex . ' aria-expanded="false" aria-label="' . esc_attr__( 'Menu Toggle', 'astra-addon' ) . '"  >' . $astra_arrow_icon . '</span>' : '';
+				// Name the toggle after its menu item; themes older than the helper keep the generic label.
+				$toggle_label = function_exists( 'astra_get_submenu_toggle_label' ) ? astra_get_submenu_toggle_label( isset( $item->title ) ? $item->title : '' ) : __( 'Menu Toggle', 'astra-addon' );
+				$item_output .= $astra_arrow_icon ? '<span role="' . esc_attr( $role ) . '" class="dropdown-menu-toggle ast-header-navigation-arrow" ' . $custom_tabindex . ' aria-expanded="false" aria-label="' . esc_attr( $toggle_label ) . '"  >' . $astra_arrow_icon . '</span>' : '';
 			}
 
 			if ( 0 == $depth && 'ast-hf-mobile-menu' !== $args->menu_id && 'ast-desktop-toggle-menu' !== $args->menu_id && false === astra_addon_builder_helper()->is_header_footer_builder_active ) {
@@ -704,7 +724,7 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 							$page_builder_base_instance = Astra_Addon_Page_Builder_Compatibility::get_instance();
 							$page_builder_instance      = $page_builder_base_instance->get_active_page_builder( $template_id );
 
-							$page_builder_instance->render_content( $template_id );
+							$page_builder_instance->render_layout_content( $template_id );
 
 							$content .= ob_get_contents();
 
@@ -714,8 +734,10 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 						break;
 
 					case 'custom_text':
-						$content  = '<div class="ast-mm-custom-content ast-mm-custom-text-content">';
-						$content .= do_shortcode( $item->megamenu_custom_text );
+						$content = '<div class="ast-mm-custom-content ast-mm-custom-text-content">';
+						// Defence in depth: set_mega_menu_option() already saves this meta through wp_kses_post().
+						// Same filter as the save side deliberately, so the two cannot drift apart.
+						$content .= do_shortcode( wp_kses_post( $item->megamenu_custom_text ) );
 						$content .= '</div>';
 
 						break;
@@ -791,6 +813,19 @@ if ( ! class_exists( 'Astra_Custom_Nav_Walker' ) ) {
 
 			$indent  = str_repeat( "\t", $depth );
 			$output .= "{$indent}</ul>\n";
+
+			$menu_id = is_object( $args ) ? $args->menu_id : ( isset( $args['menu_id'] ) ? $args['menu_id'] : '' );
+
+			// Mirrors the guard in start_lvl() that opens the .astra-full-megamenu-wrapper div, so the closing </div> is output if and only if the wrapper was opened.
+			if (
+				0 === $depth
+				&& '' != $this->megamenu
+				&& 'ast-hf-mobile-menu' !== $menu_id
+				&& 'ast-desktop-toggle-menu' !== $menu_id
+				&& ( 'full' === $this->megamenu_width || 'full-stretched' === $this->megamenu_width )
+			) {
+				$output .= "{$indent}</div>\n";
+			}
 		}
 	}
 }

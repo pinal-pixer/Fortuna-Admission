@@ -107,9 +107,8 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 			do_action( 'astra_addon_before_custom_single_content', $post_id );
 
-			ob_start();
+			// Already rendered by get_action_content(); no do_shortcode() over output (reflected ?s= would execute).
 			self::get_instance()->get_action_content( $post_id );
-			echo do_shortcode( ob_get_clean() );
 
 			do_action( 'astra_addon_after_custom_single_content', $post_id );
 
@@ -206,17 +205,31 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 				'astra_custom_layout'
 			);
 
-			if ( empty( $atts['id'] ) ) {
-				return;
+			$id = absint( $atts['id'] );
+			if ( ! $id ) {
+				return '';
 			}
 
-			$post_content = get_post( $atts['id'] );
-			if ( empty( $post_content ) ) {
-				return;
+			$post = get_post( $id );
+			if ( empty( $post ) || ASTRA_ADVANCED_HOOKS_POST_TYPE !== $post->post_type ) {
+				return '';
+			}
+
+			// Unpublished or password-protected layouts render only for users allowed to edit them.
+			if ( ( 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $post->ID ) ) || post_password_required( $post ) ) {
+				return '';
+			}
+
+			// Enforce the layout's user-role rule. Location targeting is intentionally not enforced: the shortcode is explicit placement that overrides the layout's display location.
+			if ( class_exists( 'Astra_Target_Rules_Fields' ) ) {
+				$user_rules = get_post_meta( $post->ID, 'ast-advanced-hook-users', true );
+				if ( ! Astra_Target_Rules_Fields::get_instance()->parse_user_role_condition( $post->ID, $user_rules ) ) {
+					return '';
+				}
 			}
 
 			ob_start();
-			self::get_instance()->get_action_content( $atts['id'] );
+			self::get_instance()->get_action_content( $post->ID );
 			return ob_get_clean();
 		}
 
@@ -316,7 +329,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 			global $post;
 
 			$post_id = get_the_id();
-			$action  = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
+			$actions = self::get_hook_actions( $post_id );
 			$layout  = get_post_meta( $post_id, 'ast-advanced-hook-layout', true );
 
 			// Dispaly single post content as normal post content only for woocommerce actions.
@@ -326,8 +339,13 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 			if ( ASTRA_ADVANCED_HOOKS_POST_TYPE === $post->post_type ) {
 				if ( 'hooks' === $layout ) {
 					foreach ( Astra_Ext_Advanced_Hooks_Meta::$hooks as $key => $value ) {
-						if ( in_array( $key, $woocommerce_hooks ) && isset( Astra_Ext_Advanced_Hooks_Meta::$hooks[ $key ]['hooks'][ $action ] ) ) {
-							$woocommerce_activated = true;
+						if ( ! in_array( $key, $woocommerce_hooks ) || ! isset( $value['hooks'] ) ) {
+							continue;
+						}
+						foreach ( $actions as $action ) {
+							if ( isset( $value['hooks'][ $action ] ) ) {
+								$woocommerce_activated = true;
+							}
 						}
 					}
 				}
@@ -369,6 +387,46 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 		}
 
 		/**
+		 * Resolve the action hooks a layout is attached to.
+		 *
+		 * Reads the multi-hook meta and falls back to the legacy single
+		 * `ast-advanced-hook-action` / `ast-custom-hook` pair, so layouts saved
+		 * before multi-hook support keep working without migration.
+		 *
+		 * @since 4.13.11
+		 * @param int $post_id Layout post ID.
+		 * @return array List of resolved hook names, deduped, empty entries removed.
+		 */
+		public static function get_hook_actions( $post_id ) {
+			$hooks   = array();
+			$entries = get_post_meta( $post_id, 'ast-advanced-hook-actions', true );
+
+			if ( ! is_array( $entries ) || empty( $entries ) ) {
+				$entries = array(
+					array(
+						'action' => get_post_meta( $post_id, 'ast-advanced-hook-action', true ),
+						'custom' => get_post_meta( $post_id, 'ast-custom-hook', true ),
+					),
+				);
+			}
+
+			foreach ( $entries as $entry ) {
+				if ( ! is_array( $entry ) ) {
+					continue;
+				}
+				$action = isset( $entry['action'] ) ? (string) $entry['action'] : '';
+				if ( 'custom_hook' === $action ) {
+					$action = isset( $entry['custom'] ) ? (string) $entry['custom'] : '';
+				}
+				if ( '' !== $action && '0' !== $action ) {
+					$hooks[] = $action;
+				}
+			}
+
+			return array_values( array_unique( $hooks ) );
+		}
+
+		/**
 		 * Load Advanced hook markup.
 		 *
 		 * @return void
@@ -377,7 +435,8 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 			if ( is_singular( ASTRA_ADVANCED_HOOKS_POST_TYPE ) ) {
 				$post_id  = get_the_id();
-				$action   = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
+				$hooks    = self::get_hook_actions( $post_id );
+				$action   = isset( $hooks[0] ) ? $hooks[0] : ''; // Preview renders on the first hook only.
 				$layout   = get_post_meta( $post_id, 'ast-advanced-hook-layout', true );
 				$priority = get_post_meta( $post_id, 'ast-advanced-hook-priority', true );
 
@@ -444,10 +503,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 						},
 						$priority
 					);
-				} else {
-					if ( 'custom_hook' === $action ) {
-						$action = get_post_meta( $post_id, 'ast-custom-hook', true );
-					}
+				} elseif ( '' !== $action ) {
 					add_action(
 						$action,
 						static function() {
@@ -493,7 +549,8 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 				$display_device_classes = $this->get_display_device( $post_id );
 
-				$action = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
+				$hooks  = self::get_hook_actions( $post_id );
+				$action = isset( $hooks[0] ) ? $hooks[0] : '';
 				// Exclude default parent div wrapper from the content if selected hook is from exclude hooks list.
 				$exclude_wrapper_hooks = $this->get_exclude_wrapper_hooks();
 				$with_wrapper          = ! in_array( $action, $exclude_wrapper_hooks );
@@ -516,9 +573,9 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 				$padding        = get_post_meta( $post_id, 'ast-advanced-hook-padding', true );
 				$padding_top    = isset( $padding['top'] ) ? $padding['top'] : '';
-				$padding_top    = is_numeric( $padding_top ) ? $padding_top . 'px' : $padding_top;
+				$padding_top    = astra_addon_sanitize_css_value( $padding_top, 'spacing' );
 				$padding_bottom = isset( $padding['bottom'] ) ? $padding['bottom'] : '';
-				$padding_bottom = is_numeric( $padding_bottom ) ? $padding_bottom . 'px' : $padding_bottom;
+				$padding_bottom = astra_addon_sanitize_css_value( $padding_bottom, 'spacing' );
 
 				if ( ! ( empty( $padding_top ) && empty( $padding_bottom ) ) ) {
 					$styles .= ' .astra-advanced-hook-' . $post_id . ' { ';
@@ -546,6 +603,8 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 		/**
 		 * Add Styles
+		 *
+		 * @return void
 		 */
 		public function add_styles() {
 
@@ -636,7 +695,6 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 				$post_type = get_post_type();
 
 				if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== $post_type ) {
-					$action   = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
 					$layout   = get_post_meta( $post_id, 'ast-advanced-hook-layout', false );
 					$priority = get_post_meta( $post_id, 'ast-advanced-hook-priority', true );
 					add_action(
@@ -646,14 +704,14 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 							$styles = '';
 
 							// Add VC style if it is activated.
-							$wpb_custom_css = get_post_meta( $post_id, '_wpb_shortcodes_custom_css', true );
+							$wpb_custom_css = wp_strip_all_tags( get_post_meta( $post_id, '_wpb_shortcodes_custom_css', true ) );
 							$styles        .= $wpb_custom_css;
 
 							$padding        = get_post_meta( $post_id, 'ast-advanced-hook-padding', true );
 							$padding_top    = isset( $padding['top'] ) ? $padding['top'] : '';
-							$padding_top    = is_numeric( $padding_top ) ? $padding_top . 'px' : $padding_top;
+							$padding_top    = astra_addon_sanitize_css_value( $padding_top, 'spacing' );
 							$padding_bottom = isset( $padding['bottom'] ) ? $padding['bottom'] : '';
-							$padding_bottom = is_numeric( $padding_bottom ) ? $padding_bottom . 'px' : $padding_bottom;
+							$padding_bottom = astra_addon_sanitize_css_value( $padding_bottom, 'spacing' );
 
 							if ( ! ( empty( $padding_top ) && empty( $padding_bottom ) ) ) {
 								$styles .= ' .astra-advanced-hook-' . $post_id . ' { ';
@@ -763,18 +821,17 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 					}
 					if ( isset( $layout[0] ) && 'hooks' === $layout[0] ) {
-						if ( 'custom_hook' === $action ) {
-							$action = get_post_meta( $post_id, 'ast-custom-hook', true );
-						}
-						// Add Action for advanced-hooks.
-						add_action(
-							$action,
-							static function() use ( $post_id ) {
+						// Attach the layout once per selected hook.
+						foreach ( self::get_hook_actions( $post_id ) as $hook ) {
+							add_action(
+								$hook,
+								static function() use ( $post_id, $hook ) {
 
-								Astra_Ext_Advanced_Hooks_Markup::get_instance()->get_action_content( $post_id );
-							},
-							$priority
-						);
+									Astra_Ext_Advanced_Hooks_Markup::get_instance()->get_action_content( $post_id, $hook );
+								},
+								$priority
+							);
+						}
 					}
 				}
 			}
@@ -880,14 +937,64 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 		}
 
 		/**
+		 * Whether the layout's hook is excluded from rendering while its parent action is firing.
+		 *
+		 * The default stops WooCommerce Add To Cart form hooks from duplicating into the Sticky Add To Cart bar.
+		 *
+		 * @since 4.13.13
+		 * @param string $hook Hook the layout is rendering on.
+		 * @return bool True when the hook is excluded while its parent action is firing.
+		 */
+		private static function is_hook_render_excluded( $hook ) {
+			if ( '' === $hook ) {
+				return false;
+			}
+
+			$defaults = array();
+
+			// Build the default only when the Sticky Add To Cart bar can print; it re-fires these Add To Cart form hooks in wp_footer.
+			if ( class_exists( 'WooCommerce' ) && is_product() && astra_get_option( 'single-product-sticky-add-to-cart' ) ) {
+				$defaults['wp_footer'] = array(
+					'woocommerce_before_add_to_cart_form',
+					'woocommerce_after_add_to_cart_form',
+					'woocommerce_before_add_to_cart_button',
+					'woocommerce_after_add_to_cart_button',
+					'woocommerce_before_add_to_cart_quantity',
+					'woocommerce_after_add_to_cart_quantity',
+					'woocommerce_simple_add_to_cart',
+					'woocommerce_external_add_to_cart',
+					'woocommerce_subscription_add_to_cart',
+				);
+			}
+
+			/**
+			 * Hooks excluded from rendering layouts while a parent action is firing; each key is a parent action, its value the hooks to skip while it runs.
+			 *
+			 * @since 4.13.13
+			 * @param array $exclusions Map of parent action => list of hook names to skip.
+			 */
+			$exclusions = apply_filters( 'astra_advanced_hook_render_exclusions', $defaults );
+			$exclusions = is_array( $exclusions ) ? $exclusions : array();
+
+			foreach ( $exclusions as $parent_action => $excluded_hooks ) {
+				if ( is_array( $excluded_hooks ) && doing_action( $parent_action ) && in_array( $hook, $excluded_hooks, true ) ) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/**
 		 * Advanced Hooks get content
 		 *
 		 * Loads content
 		 *
 		 * @since 1.0.0
-		 * @param int $post_id post id.
+		 * @param int    $post_id post id.
+		 * @param string $hook    Hook the content is rendering on; defaults to the layout's first hook.
 		 */
-		public function get_action_content( $post_id ) {
+		public function get_action_content( $post_id, $hook = '' ) {
 
 			$enabled = get_post_meta( $post_id, 'ast-advanced-hook-enabled', true );
 			if ( false === apply_filters( 'astra_addon_render_custom_layout_content', true, $post_id ) || 'no' === $enabled ) {
@@ -897,7 +1004,17 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 				return;
 			}
 
-			$action                 = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
+			// Skip hooks excluded while their parent action is firing (e.g. Add To Cart form hooks re-fired inside the Sticky Add To Cart bar). Only an explicitly fired hook is checked, so shortcode and block renders are unaffected.
+			if ( self::is_hook_render_excluded( $hook ) ) {
+				return;
+			}
+
+			if ( '' === $hook ) {
+				$hooks = self::get_hook_actions( $post_id );
+				$hook  = isset( $hooks[0] ) ? $hooks[0] : '';
+			}
+
+			$action                 = $hook;
 			$display_device_classes = $this->get_display_device( $post_id );
 
 			// Exclude default parent div wrapper from the content if selected hook is from exclude hooks list.
@@ -918,7 +1035,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 
 					$page_builder_instance = $page_builder_base_instance->get_active_page_builder( $post_id );
 
-					$page_builder_instance->render_content( $post_id );
+					$page_builder_instance->render_layout_content( $post_id );
 
 				}
 			}

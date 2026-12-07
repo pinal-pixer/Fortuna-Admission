@@ -27,7 +27,6 @@ class Astra_Ext_Footer_Button_Component_Loader {
 	 */
 	public function __construct() {
 		add_filter( 'astra_theme_defaults', array( $this, 'theme_defaults' ) );
-		add_action( 'customize_preview_init', array( $this, 'preview_scripts' ), 110 );
 	}
 
 	/**
@@ -59,30 +58,6 @@ class Astra_Ext_Footer_Button_Component_Loader {
 		}
 
 		return $defaults;
-	}
-
-	/**
-	 * Customizer Preview
-	 *
-	 * @since 3.3.0
-	 */
-	public function preview_scripts() {
-		/**
-		 * Load unminified if SCRIPT_DEBUG is true.
-		 */
-		/* Directory and Extension */
-		$dir_name    = SCRIPT_DEBUG ? 'unminified' : 'minified';
-		$file_prefix = SCRIPT_DEBUG ? '' : '.min';
-		wp_enqueue_script( 'astra-ext-footer-button-customizer-preview-js', ASTRA_ADDON_EXT_FOOTER_BUTTON_URI . '/assets/js/' . $dir_name . '/customizer-preview' . $file_prefix . '.js', array( 'customize-preview', 'ahfb-addon-base-customizer-preview' ), ASTRA_EXT_VER, true );
-
-		// Localize variables for button JS.
-		wp_localize_script(
-			'astra-ext-footer-button-customizer-preview-js',
-			'AstraAddonFooterButtonData',
-			array(
-				'component_limit' => astra_addon_builder_helper()->component_limit,
-			)
-		);
 	}
 
 }

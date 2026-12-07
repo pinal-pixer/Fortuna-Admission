@@ -42,20 +42,33 @@ if ( ! class_exists( 'Astra_Customizer_Blog_Spacing_Configs' ) ) {
 		 */
 		public function register_configuration( $configurations, $wp_customize ) {
 
+			// `.ast-pagination` comes from the theme, so pagination spacing works without Blog Pro.
+			$blog_pagination_spacing_context = array( astra_addon_builder_helper()->design_tab_config );
+
+			// Blog Pro registers `blog-pagination` and hides `.ast-pagination` for Infinite Scroll, so limit the control to the Number type only when that module is active.
+			if ( Astra_Ext_Extension::is_active( 'blog-pro' ) ) {
+				$blog_pagination_spacing_context[] = array(
+					'setting'  => ASTRA_THEME_SETTINGS . '[blog-pagination]',
+					'operator' => '==',
+					'value'    => 'number',
+				);
+			}
+
 			$_configs = array(
 
 				/**
 				 * Option: Divider
 				 */
 				array(
-					'name'     => ASTRA_THEME_SETTINGS . '[blog-post-layout-divider]',
-					'section'  => 'section-blog',
-					'title'    => __( 'Post Spacing', 'astra-addon' ),
-					'type'     => 'control',
-					'control'  => 'ast-heading',
-					'priority' => 164,
-					'divider'  => array( 'ast_class' => 'ast-top-section-divider' ),
-					'context'  => astra_addon_builder_helper()->design_tab,
+					'name'        => ASTRA_THEME_SETTINGS . '[blog-post-layout-divider]',
+					'section'     => 'section-blog',
+					'title'       => __( 'Post Spacing', 'astra-addon' ),
+					'description' => __( 'Inside and Outside spacing take effect on the Narrow container layout, or on the Normal layout with the Boxed container style.', 'astra-addon' ),
+					'type'        => 'control',
+					'control'     => 'ast-heading',
+					'priority'    => 164,
+					'divider'     => array( 'ast_class' => 'ast-top-section-divider' ),
+					'context'     => astra_addon_builder_helper()->design_tab,
 				),
 
 				/**
@@ -120,14 +133,7 @@ if ( ! class_exists( 'Astra_Customizer_Blog_Spacing_Configs' ) ) {
 					'section'           => 'section-blog',
 					'priority'          => 175,
 					'title'             => __( 'Pagination', 'astra-addon' ),
-					'context'           => array(
-						astra_addon_builder_helper()->design_tab_config,
-						array(
-							'setting'  => ASTRA_THEME_SETTINGS . '[blog-pagination]',
-							'operator' => '==',
-							'value'    => 'number',
-						),
-					),
+					'context'           => $blog_pagination_spacing_context,
 					'linked_choices'    => true,
 					'unit_choices'      => array( 'px', 'em', '%' ),
 					'choices'           => array(

@@ -6,7 +6,34 @@
  * @package astra-addon
  */
 
- astraToggleSetupPro = function( mobileHeaderType, body, menu_click_listeners ) {
+/**
+ * Canonical mobile menu state setter.
+ *
+ * Applies open/closed state to every mobile header on the page
+ * (original #masthead + sticky clone #ast-fixed-header), keeping the
+ * burger, nav container, and body class in lockstep.
+ *
+ * @since x.x.x
+ * @param {boolean} isOpen Desired open state.
+ */
+astraSyncMobileMenuState = function( isOpen ) {
+    var containers = document.querySelectorAll( '#masthead #ast-mobile-header, #ast-fixed-header #ast-mobile-header' );
+    for ( var i = 0; i < containers.length; i++ ) {
+        var nav = containers[i].querySelector( '.main-header-bar-navigation' );
+        var btn = containers[i].querySelector( '.main-header-menu-toggle' );
+        if ( nav ) {
+            nav.classList.toggle( 'toggle-on', isOpen );
+            nav.style.display = isOpen ? 'block' : '';
+        }
+        if ( btn ) {
+            btn.classList.toggle( 'toggled', isOpen );
+            btn.setAttribute( 'aria-expanded', isOpen ? 'true' : 'false' );
+        }
+    }
+    document.body.classList.toggle( 'ast-main-header-nav-open', isOpen );
+};
+
+astraToggleSetupPro = function( mobileHeaderType, body, menu_click_listeners ) {
 
 	var flag = false;
 	var menuToggleAllLength;
@@ -116,47 +143,24 @@ astraNavMenuTogglePro = function ( event, body, mobileHeaderType, thisObj ) {
         return;
     }
 
-    var __main_header_all = document.querySelectorAll('#masthead > #ast-mobile-header .main-header-bar-navigation');
-    menu_toggle_all 	 = document.querySelectorAll( '#masthead > #ast-mobile-header .main-header-menu-toggle' )
-    var event_index = '0';
-    var sticky_header = false;
-    if ( null !== thisObj.closest( '#ast-fixed-header' ) ) {
-
-        __main_header_all = document.querySelectorAll('#ast-fixed-header > #ast-mobile-header .main-header-bar-navigation');
-        menu_toggle_all 	 = document.querySelectorAll( '#ast-fixed-header .main-header-menu-toggle' )
-
-        event_index = '0';
-        sticky_header = true;
-
-    }
-
-    if ('undefined' === typeof __main_header_all[event_index]) {
-        return false;
-    }
-    var menuHasChildren = __main_header_all[event_index].querySelectorAll('.menu-item-has-children');
-    for (var i = 0; i < menuHasChildren.length; i++) {
-        menuHasChildren[i].classList.remove('ast-submenu-expanded');
-        var menuHasChildrenSubMenu = menuHasChildren[i].querySelectorAll('.sub-menu');
-        for (var j = 0; j < menuHasChildrenSubMenu.length; j++) {
-            menuHasChildrenSubMenu[j].style.display = 'none';
+    // Collapse expanded submenus on the clicked header before toggling open/closed.
+    var clickedHeader = thisObj.closest( '#ast-fixed-header' ) || document.getElementById( 'masthead' );
+    if ( clickedHeader ) {
+        var menuHasChildren = clickedHeader.querySelectorAll( '#ast-mobile-header .main-header-bar-navigation .menu-item-has-children' );
+        for ( var i = 0; i < menuHasChildren.length; i++ ) {
+            menuHasChildren[i].classList.remove( 'ast-submenu-expanded' );
+            var subMenus = menuHasChildren[i].querySelectorAll( '.sub-menu' );
+            for ( var j = 0; j < subMenus.length; j++ ) {
+                subMenus[j].style.display = 'none';
+            }
         }
     }
 
-    var menu_class = thisObj.getAttribute('class') || '';
-
-    if ( menu_class.indexOf('main-header-menu-toggle') !== -1 ) {
-        astraToggleClass(__main_header_all[event_index], 'toggle-on');
-        astraToggleClass(menu_toggle_all[event_index], 'toggled');
-        if ( sticky_header && 1 < menu_toggle_all.length ) {
-            astraToggleClass(menu_toggle_all['1'], 'toggled');
-        }
-        if (__main_header_all[event_index].classList.contains('toggle-on')) {
-            __main_header_all[event_index].style.display = 'block';
-            body.classList.add("ast-main-header-nav-open");
-        } else {
-            __main_header_all[event_index].style.display = '';
-            body.classList.remove("ast-main-header-nav-open");
-        }
+    var menu_class = thisObj.getAttribute( 'class' ) || '';
+    if ( menu_class.indexOf( 'main-header-menu-toggle' ) !== -1 ) {
+        // Flip state based on clicked button's current state, then sync across all mobile headers.
+        var nextOpen = ! thisObj.classList.contains( 'toggled' );
+        astraSyncMobileMenuState( nextOpen );
     }
 }
 
@@ -172,7 +176,7 @@ const accountMenuToggle = function () {
 
             const accountMenu = element.querySelector('.ast-account-nav-menu');
 
-            document.addEventListener('pointerup', function(e) {
+            const handlePointerUp = function( e ) {
                 const condition = ( accountMenuClickCondition ) || ( checkAccountActionTypeCondition && document.querySelector('body').classList.contains('ast-header-break-point'));
                 if( condition ) {
                     // if the target of the click isn't the container nor a descendant of the container
@@ -181,11 +185,17 @@ const accountMenuToggle = function () {
                         accountMenu.style.left = '';
                     }
                 }
-            });
+            };
+
+            // Attach pointerup event listener only once.
+            if ( ! element._accountPointerUpHandler ) {
+                element._accountPointerUpHandler = handlePointerUp;
+                document.addEventListener('pointerup', handlePointerUp);
+            }
 
             const headerAccountTrigger =  element.querySelector( '.ast-header-account-link' );
             if( headerAccountTrigger ) {
-                headerAccountTrigger.addEventListener( 'click', function(e) {
+                const handleAccountClick = function( e ) {
                     const condition = ( accountMenuClickCondition ) || ( checkAccountActionTypeCondition && document.querySelector('body').classList.contains('ast-header-break-point'));
                     if( condition ) {
 
@@ -201,7 +211,13 @@ const accountMenuToggle = function () {
                             }
                         }
                     }
-                });
+                };
+
+                // Attach click event listener only once.
+                if ( ! headerAccountTrigger._accountClickHandler ) {
+                    headerAccountTrigger._accountClickHandler = handleAccountClick;
+                    headerAccountTrigger.addEventListener( 'click', handleAccountClick);
+                }
             }
         });
     }
@@ -303,6 +319,9 @@ const astraColorSwitcher = {
 		// Apply the colors to CSS variables.
 		currentPalette?.forEach( ( color, index ) => {
 			document.documentElement.style.setProperty( `--ast-global-color-${ index }`, color );
+			if ( astraAddon?.is_elementor_active ) {
+				document.documentElement.style.setProperty( `--e-global-color-astglobalcolor${ index }`, color );
+			}
 		} );
 	},
 
@@ -510,4 +529,22 @@ window.addEventListener( 'load', function() {
 document.addEventListener( 'astLayoutWidthChanged', function() {
     accountMenuToggle();
     accountPopupTrigger();
+} );
+
+// Close mobile menu across both headers when anchor links inside a mobile header are clicked.
+document.addEventListener( 'click', function( e ) {
+    var target = e.target.closest( 'a' );
+    if ( ! target ) {
+        return;
+    }
+    var href = target.getAttribute( 'href' );
+    if ( ! href || href.indexOf( '#' ) === -1 ) {
+        return;
+    }
+    if ( ! target.closest( '#masthead #ast-mobile-header, #ast-fixed-header #ast-mobile-header' ) ) {
+        return;
+    }
+    setTimeout( function() {
+        astraSyncMobileMenuState( false );
+    }, 20 );
 } );

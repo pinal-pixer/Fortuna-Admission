@@ -73,7 +73,9 @@
 			$(document).on( 'click', '.ast-fullscreen-menu-overlay .main-header-bar .close',      AstraMenu._close_fullscreen );
 			$(document).on( 'click', '.ast-fullscreen-menu-overlay .main-header-bar .close', { class: "toggled" }, AstraMenu._toggle_menu );
 
-			$(document).on( 'ready', AstraMenu._wp_admin_bar_visible );
+			// DOM is already ready here (_bind runs inside $(function(){})), so call directly instead of the removed jQuery 3 'ready' event.
+			AstraMenu._wp_admin_bar_visible();
+
 			$(window).on( 'scroll', AstraMenu._wp_admin_bar_visible );
 
 		},

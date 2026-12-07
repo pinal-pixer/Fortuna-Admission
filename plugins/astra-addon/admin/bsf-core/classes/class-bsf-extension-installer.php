@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * BSF_Extension_Installer Extension installer.
  */
 class BSF_Extension_Installer {
+
 	/**
 	 *  Constructor
 	 */
@@ -30,7 +31,7 @@ class BSF_Extension_Installer {
 	public function load_scripts( $hook ) {
 		$bsf_ext_inst = apply_filters( 'bsf_extension_installer_screens', array( 'bsf-extensions' ), $hook );
 
-		foreach ( $bsf_ext_inst as $value ) {
+		foreach ( $bsf_ext_inst as $key => $value ) {
 			if ( false !== strpos( $hook, $value ) ) {
 				wp_register_script( 'bsf-extension-installer', bsf_core_url( '/assets/js/extension-installer.js' ), array( 'jquery', 'wp-util', 'updates' ), BSF_UPDATER_VERSION, true );
 				wp_enqueue_script( 'bsf-extension-installer' );
@@ -50,7 +51,7 @@ class BSF_Extension_Installer {
 			wp_send_json_error(
 				array(
 					'success' => false,
-					'message' => __( 'You are not authorized to perform this action.', 'bsf' ),
+					'message' => __( 'You are not authorized to perform this action.', 'astra-addon' ),
 				)
 			);
 		}
@@ -59,12 +60,12 @@ class BSF_Extension_Installer {
 			wp_send_json_error(
 				array(
 					'success' => false,
-					'message' => __( 'No plugin specified', 'bsf' ),
+					'message' => __( 'No plugin specified', 'astra-addon' ),
 				)
 			);
 		}
 
-		$plugin_init = isset( $_POST['init'] ) ? esc_attr( $_POST['init'] ) : '';
+		$plugin_init = ( isset( $_POST['init'] ) ) ? esc_attr( $_POST['init'] ) : '';
 		$activate    = activate_plugin( $plugin_init, '', false, true );
 
 		if ( is_wp_error( $activate ) ) {
@@ -79,7 +80,7 @@ class BSF_Extension_Installer {
 		wp_send_json_success(
 			array(
 				'success' => true,
-				'message' => __( 'Plugin Activated', 'bsf' ),
+				'message' => __( 'Plugin Activated', 'astra-addon' ),
 			)
 		);
 	}

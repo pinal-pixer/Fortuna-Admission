@@ -43,6 +43,16 @@ function wpcode_update_snippet_status() {
 
 	$snippet = wpcode_get_snippet( $snippet_id );
 
+	// An id that is not a snippet loads without one, and saving it would create a blank snippet.
+	// A trashed snippet would leave the trash, so it gets the same error.
+	if ( ! $snippet->get_id() || 'trash' === get_post_status( $snippet->get_id() ) ) {
+		wp_send_json_error(
+			array(
+				'message' => __( 'The snippet could not be found. Please reload the page and try again.', 'insert-headers-and-footers' ),
+			)
+		);
+	}
+
 	if ( ! current_user_can( 'wpcode_activate_snippets', $snippet ) ) { //phpcs:ignore
 		wpcode()->error->add_error(
 			array(
@@ -273,7 +283,7 @@ function wpcode_save_generated_snippet() {
 
 	$new_snippet = new WPCode_Snippet( $snippet_data );
 
-	$new_snippet_id = $new_snippet->save();
+	$new_snippet_id = wpcode_save_slashed_snippet( $new_snippet );
 	if ( ! $new_snippet_id ) {
 		$message = wpcode()->error->get_last_error_message();
 		wp_send_json_error(
@@ -571,15 +581,16 @@ function wpcode_save_preview_css() {
 		$source_code = wp_kses_post( $source_code );
 	}
 
+	// save() unslashes the code, so slash it to keep backslashes such as content:"\f101".
+	$css         = wp_slash( $css );
+	$source_code = wp_slash( $source_code );
+
 	// Get the snippet.
 	$snippet = wpcode_get_snippet( $snippet_id );
 
 	if ( ! $snippet || ! $snippet->get_id() ) {
 		wp_send_json_error( array( 'message' => __( 'Snippet not found.', 'insert-headers-and-footers' ) ) );
 	}
-
-	// Preserve existing "Compress Output" option explicitly without mutating the property to a false value.
-	$compress_enabled = get_post_meta( $snippet_id, '_wpcode_compress_output', true );
 
 	// For SCSS snippets, save the source code and compiled CSS.
 	if ( 'scss' === $code_type || 'scss' === $snippet->get_code_type() ) {
@@ -592,11 +603,8 @@ function wpcode_save_preview_css() {
 		$snippet->code = $css;
 	}
 
-	// Re-apply compress_output flag only if it was previously enabled.
-	if ( $compress_enabled ) {
-		$snippet->compress_output = true;
-	}
-	$result = $snippet->save();
+	// Testing Mode stages slashed values through this helper, so they are not slashed twice.
+	$result = wpcode_save_slashed_snippet( $snippet );
 
 	if ( ! $result ) {
 		wp_send_json_error( array( 'message' => __( 'Failed to save snippet.', 'insert-headers-and-footers' ) ) );

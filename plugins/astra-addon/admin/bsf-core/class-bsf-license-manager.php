@@ -15,11 +15,12 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 	 * Class BSF_License_Manager
 	 */
 	class BSF_License_Manager {
+
 		/**
 		 * Class instance.
 		 *
 		 * @access private
-		 * @var Class $instance instance.
+		 * @var $instance Class instance.
 		 */
 		private static $instance = null;
 
@@ -27,7 +28,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 		 * Inline form products.
 		 *
 		 * @access private
-		 * @var Inline $inline_form_products form products.
+		 * @var $inline_form_products Inline form products.
 		 */
 		private static $inline_form_products = array();
 
@@ -127,6 +128,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 		/**
 		 * Process license deactivation.
 		 *
+		 * @since 1.29.14 Clears stored `expires` on successful deactivation.
 		 * @param int $product_id  Product ID.
 		 *
 		 * @return array
@@ -167,13 +169,18 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 					$_POST['bsf_license_deactivation']['success'] = $result['success'];
 					$_POST['bsf_license_deactivation']['message'] = $result['message'];
 
+					// Deactivation response never includes expires — set it explicitly so the merge clears the stored value.
+					$result['expires'] = '';
 					$this->bsf_update_product_info( $product_id, $result );
 
 					do_action( 'bsf_deactivate_license_' . $product_id . '_after_success', $result, $response, $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
+				} elseif ( is_array( $result ) ) {
+					$_POST['bsf_license_deactivation']['success'] = isset( $result['success'] ) ? $result['success'] : false;
+					$_POST['bsf_license_deactivation']['message'] = isset( $result['message'] ) ? $result['message'] : __( 'An unexpected error occurred.', 'astra-addon' );
 				} else {
-					$_POST['bsf_license_deactivation']['success'] = $result['success'];
-					$_POST['bsf_license_deactivation']['message'] = $result['message'];
+					$_POST['bsf_license_deactivation']['success'] = false;
+					$_POST['bsf_license_deactivation']['message'] = __( 'Could not communicate with the license server. Please try again later.', 'astra-addon' );
 				}
 			} else {
 				// If there is an error, the status will not be changed. hence it's true.
@@ -228,8 +235,8 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			$product_id               = esc_attr( $post_data['product_id'] );
 			$user_name                = isset( $post_data['user_name'] ) ? esc_attr( $post_data['user_name'] ) : '';
 			$user_email               = isset( $post_data['user_email'] ) ? esc_attr( $post_data['user_email'] ) : '';
-			$privacy_consent          = isset( $post_data['privacy_consent'] ) && 'true' === $post_data['privacy_consent'] ? true : false;
-			$terms_conditions_consent = isset( $post_data['terms_conditions_consent'] ) && 'true' === $post_data['terms_conditions_consent'] ? true : false;
+			$privacy_consent          = ( isset( $post_data['privacy_consent'] ) && 'true' === $post_data['privacy_consent'] ) ? true : false;
+			$terms_conditions_consent = ( isset( $post_data['terms_conditions_consent'] ) && 'true' === $post_data['terms_conditions_consent'] ) ? true : false;
 
 			// Check if the key is from EDD.
 			$is_edd = $this->is_edd( $license_key );
@@ -278,9 +285,12 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 
 					do_action( 'bsf_activate_license_' . $product_id . '_after_success', $result, $response, $post_data );
 
+				} elseif ( is_array( $result ) ) {
+					$res['success'] = isset( $result['success'] ) ? $result['success'] : false;
+					$res['message'] = isset( $result['message'] ) ? $result['message'] : __( 'An unexpected error occurred.', 'astra-addon' );
 				} else {
-					$res['success'] = $result['success'];
-					$res['message'] = $result['message'];
+					$res['success'] = false;
+					$res['message'] = __( 'Could not communicate with the license server. Please try again later.', 'astra-addon' );
 				}
 			} else {
 				$res['success'] = false;
@@ -322,7 +332,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 
 				foreach ( $products as $id => $product ) {
 
-					if ( $id == $product_id ) { // phpcs:ignore WordPress.PHP.StrictComparisons.LooseComparison
+					if ( $id == $product_id ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual
 						foreach ( $args as $key => $value ) {
 							if ( 'success' === $key || 'message' === $key ) {
 								continue;
@@ -387,7 +397,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 					return true;
 				}
 
-				foreach ( $is_bundled as $value ) {
+				foreach ( $is_bundled as $key => $value ) {
 
 					$product_id = $value;
 
@@ -415,6 +425,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 		/**
 		 *  Get remote license status.
 		 *
+		 * @since 1.29.14 Stores `expires` field from API response into product info.
 		 * @param string $purchase_key Purchase Key.
 		 * @param int    $product_id Product ID.
 		 */
@@ -423,17 +434,14 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			$transient_key = $product_id . '_license_status';
 
 			// Check if license status is cached.
-			if ( false !== get_transient( $transient_key ) ) {
-				return (bool) get_transient( $transient_key );
+			$cached_status = get_transient( $transient_key );
+			if ( false !== $cached_status ) {
+				return (bool) $cached_status;
 			}
 
 			// Set default license to license status stored in the database.
-			$license_status = $this->bsf_get_product_info( $product_id, 'status' );
-			if ( 'registered' === $license_status ) {
-				$license_status = '1';
-			} else {
-				$license_status = '0';
-			}
+			$license_status = 'registered' === $this->bsf_get_product_info( $product_id, 'status' ) ? '1' : '0';
+			$reply_readable = false;
 
 			$path = bsf_get_api_url() . '?referer=license-status-' . $product_id;
 
@@ -468,16 +476,31 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			if ( ! is_wp_error( $response ) && wp_remote_retrieve_response_code( $response ) === 200 ) {
 				$response_body = json_decode( wp_remote_retrieve_body( $response ), true );
 
-				// Check if status received from API is true.
-				if ( isset( $response_body['status'] ) && true === $response_body['status'] ) {
-					$license_status = '1';
-				} else {
-					$license_status = '0';
+				// Only a body that is actually our payload is read - a WAF challenge, an error page or a truncated body keeps the status set above.
+				if ( is_array( $response_body ) && isset( $response_body['status'] ) ) {
+
+					$reply_readable = true;
+					$status         = $response_body['status'];
+
+					// Check if status received from API is true.
+					if ( true === $status || 'true' === $status || 1 === $status || '1' === $status ) {
+						$license_status = '1';
+					} elseif ( false === $status || 'false' === $status || 0 === $status || '0' === $status ) {
+						$license_status = '0';
+					}
+
+					// Store expiry date if returned by the API (empty string clears stale values for inactive licenses).
+					if ( isset( $response_body['expires'] ) ) {
+						$this->bsf_update_product_info(
+							$product_id,
+							array( 'expires' => sanitize_text_field( $response_body['expires'] ) )
+						);
+					}
 				}
 			}
 
-			// Save license status in transient which will expire in 6 hours.
-			set_transient( $transient_key, $license_status, 6 * HOUR_IN_SECONDS );
+			// Save license status in transient - 6 hours for a real answer, 1 hour for an unreadable reply.
+			set_transient( $transient_key, $license_status, $reply_readable ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
 
 			return (bool) $license_status;
 		}
@@ -488,7 +511,9 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 		 */
 		public static function is_product_free( $product_id ) {
 			$license_manager = self::instance();
-			return $license_manager->bsf_get_product_info( $product_id, 'is_product_free' );
+			$is_free         = $license_manager->bsf_get_product_info( $product_id, 'is_product_free' );
+
+			return $is_free;
 		}
 		/**
 		 *  Get product info.
@@ -517,31 +542,34 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 		public function license_activation_form( $args ) {
 			$html = '';
 
-			$product_id = isset( $args['product_id'] ) && ! is_null( $args['product_id'] ) ? $args['product_id'] : '';
+			$product_id = ( isset( $args['product_id'] ) && ! is_null( $args['product_id'] ) ) ? $args['product_id'] : '';
 
 			// bail out if product id is missing.
 			if ( empty( $product_id ) ) {
-				esc_html_e( 'Product id is missing.', 'bsf' );
+				esc_html_e( 'Product id is missing.', 'astra-addon' );
 
 				return;
 			}
 
-			$popup_license_form           = isset( $args['popup_license_form'] ) ? $args['popup_license_form'] : false;
-			$form_action                  = isset( $args['form_action'] ) && ! is_null( $args['form_action'] ) ? $args['form_action'] : '';
-			$form_class                   = isset( $args['form_class'] ) && ! is_null( $args['form_class'] ) ? $args['form_class'] : "bsf-license-form-{$product_id}";
-			$submit_button_class          = isset( $args['submit_button_class'] ) && ! is_null( $args['submit_button_class'] ) ? $args['submit_button_class'] : '';
-			$license_form_heading_class   = isset( $args['bsf_license_form_heading_class'] ) && ! is_null( $args['bsf_license_form_heading_class'] ) ? $args['bsf_license_form_heading_class'] : '';
-			$license_active_class         = isset( $args['bsf_license_active_class'] ) && ! is_null( $args['bsf_license_active_class'] ) ? $args['bsf_license_active_class'] : '';
-			$license_not_activate_message = isset( $args['bsf_license_not_activate_message'] ) && ! is_null( $args['bsf_license_not_activate_message'] ) ? $args['bsf_license_not_activate_message'] : '';
+			$popup_license_form           = ( isset( $args['popup_license_form'] ) ) ? $args['popup_license_form'] : false;
+			$form_action                  = ( isset( $args['form_action'] ) && ! is_null( $args['form_action'] ) ) ? $args['form_action'] : '';
+			$form_class                   = ( isset( $args['form_class'] ) && ! is_null( $args['form_class'] ) ) ? $args['form_class'] : "bsf-license-form-{$product_id}";
+			$submit_button_class          = ( isset( $args['submit_button_class'] ) && ! is_null( $args['submit_button_class'] ) ) ? $args['submit_button_class'] : '';
+			$license_form_heading_class   = ( isset( $args['bsf_license_form_heading_class'] ) && ! is_null( $args['bsf_license_form_heading_class'] ) ) ? $args['bsf_license_form_heading_class'] : '';
+			$license_active_class         = ( isset( $args['bsf_license_active_class'] ) && ! is_null( $args['bsf_license_active_class'] ) ) ? $args['bsf_license_active_class'] : '';
+			$license_not_activate_message = ( isset( $args['bsf_license_not_activate_message'] ) && ! is_null( $args['bsf_license_not_activate_message'] ) ) ? $args['bsf_license_not_activate_message'] : '';
 
-			$size                    = isset( $args['size'] ) && ! is_null( $args['size'] ) ? $args['size'] : 'regular';
-			$button_text_activate    = isset( $args['button_text_activate'] ) && ! is_null( $args['button_text_activate'] ) ? $args['button_text_activate'] : __( 'Activate License', 'bsf' );
-			$button_text_deactivate  = isset( $args['button_text_deactivate'] ) && ! is_null( $args['button_text_deactivate'] ) ? $args['button_text_deactivate'] : __( 'Deactivate License', 'bsf' );
-			$placeholder             = isset( $args['placeholder'] ) && ! is_null( $args['placeholder'] ) ? $args['placeholder'] : 'Enter your license key..';
-			$bsf_license_allow_email = isset( $args['bsf_license_allow_email'] ) && ! is_null( $args['bsf_license_allow_email'] ) ? $args['bsf_license_allow_email'] : true;
-			$license_form_title      = isset( $args['license_form_title'] ) && ! is_null( $args['license_form_title'] ) ? $args['license_form_title'] : 'Updates & Support Registration - ';
+			$size                    = ( isset( $args['size'] ) && ! is_null( $args['size'] ) ) ? $args['size'] : 'regular';
+			$button_text_activate    = ( isset( $args['button_text_activate'] ) && ! is_null( $args['button_text_activate'] ) ) ? $args['button_text_activate'] : __( 'Activate License', 'astra-addon' );
+			$button_text_deactivate  = ( isset( $args['button_text_deactivate'] ) && ! is_null( $args['button_text_deactivate'] ) ) ? $args['button_text_deactivate'] : __( 'Deactivate License', 'astra-addon' );
+			$placeholder             = ( isset( $args['placeholder'] ) && ! is_null( $args['placeholder'] ) ) ? $args['placeholder'] : 'Enter your license key..';
+			$placeholder_name        = ( isset( $args['placeholder_name'] ) && ! is_null( $args['placeholder_name'] ) ) ? $args['placeholder_name'] : 'Your Name..';
+			$placeholder_email       = ( isset( $args['placeholder_email'] ) && ! is_null( $args['placeholder_email'] ) ) ? $args['placeholder_email'] : 'Your Email..';
+			$bsf_license_allow_email = ( isset( $args['bsf_license_allow_email'] ) && ! is_null( $args['bsf_license_allow_email'] ) ) ? $args['bsf_license_allow_email'] : true;
+			$license_form_title      = ( isset( $args['license_form_title'] ) && ! is_null( $args['license_form_title'] ) ) ? $args['license_form_title'] : 'Updates & Support Registration - ';
 
 			$is_active   = self::bsf_is_active_license( $product_id );
+			$license_key = $this->bsf_get_product_info( $product_id, 'purchase_key' );
 
 			if ( true === $bsf_license_allow_email || 'true' === $bsf_license_allow_email ) {
 				$form_class .= ' license-form-allow-email ';
@@ -589,6 +617,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			$html .= '<div class="bsf-license-key-registration">';
 
 			// License not active message.
+			$form_heading_status = '';
 			if ( false === $is_active || 'false' === $is_active ) {
 				$license_status       = 'Not Active!';
 				$license_status_class = 'bsf-license-not-active-' . $product_id;
@@ -596,9 +625,9 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 				$html                .= apply_filters( "bsf_license_not_activate_message_{$product_id}", $not_activate, $license_status_class, $license_not_activate_message );
 
 				if ( true === $bsf_license_allow_email || 'true' === $bsf_license_allow_email ) {
-					$popup_license_subtitle = apply_filters( "bsf_license_key_form_inactive_subtitle_{$product_id}", sprintf( '<p>%s</p>', __( 'Click on the button below to activate your license and subscribe to our newsletter.', 'bsf' ) ) );
+					$popup_license_subtitle = apply_filters( "bsf_license_key_form_inactive_subtitle_{$product_id}", sprintf( '<p>%s</p>', __( 'Click on the button below to activate your license and subscribe to our newsletter.', 'astra-addon' ) ) );
 				} else {
-					$popup_license_subtitle = apply_filters( "bsf_license_key_form_inactive_subtitle_{$product_id}", sprintf( '<p>%s</p>', __( 'Enter your purchase key and activate automatic updates.', 'bsf' ) ) );
+					$popup_license_subtitle = apply_filters( "bsf_license_key_form_inactive_subtitle_{$product_id}", sprintf( '<p>%s</p>', __( 'Enter your purchase key and activate automatic updates.', 'astra-addon' ) ) );
 				}
 			} else {
 				$form_class            .= " form-submited-{$product_id}";
@@ -627,7 +656,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 
 			if ( true === $is_active || 'true' === $is_active ) {
 
-				$licnse_active_message = __( 'Your license is active.', 'bsf' );
+				$licnse_active_message = __( 'Your license is active.', 'astra-addon' );
 				$licnse_active_message = apply_filters( 'bsf_license_active_message', $licnse_active_message );
 
 				$html .= '<span class="license-form-field">';
@@ -677,9 +706,9 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 				$html .= '<input type="submit" class="button ' . $submit_button_class . '" name="bsf_activate_license" value="' . esc_attr( $button_text_activate ) . '"/>';
 
 				if ( true === $bsf_license_allow_email || 'true' === $bsf_license_allow_email ) {
-					$get_license_message = "<p class='purchase-license'><a target='_blank' href='{$purchase_url}'>Purchase License »</a></p>";
+					$get_license_message = "<p class='purchase-license'><a target='_blank' href='$purchase_url'>Purchase License »</a></p>";
 				} else {
-					$get_license_message = "<p>If you don't have a license, you can <a target='_blank' href='{$purchase_url}'>get it here »</a></p>";
+					$get_license_message = "<p>If you don't have a license, you can <a target='_blank' href='$purchase_url'>get it here »</a></p>";
 				}
 
 				$html .= apply_filters( "bsf_get_license_message_{$product_id}", $get_license_message, $purchase_url );
@@ -701,6 +730,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			// Output the license activation/deactivation form.
 			return apply_filters( "bsf_core_license_activation_form_{$product_id}", $html, $args );
 		}
+
 
 		/**
 		 * Load Scripts
@@ -738,10 +768,10 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			}
 
 			$status         = 'inactive';
-			$license_string = __( 'Activate License', 'bsf-core' );
+			$license_string = __( 'Activate License', 'astra-addon' );
 			if ( self::bsf_is_active_license( $product_id ) ) {
 				$status         = 'active';
-				$license_string = __( 'License', 'bsf-core' );
+				$license_string = __( 'License', 'astra-addon' );
 			}
 
 			$product_id = $args['product_id'];
@@ -753,11 +783,11 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 
 			$form_args = array(
 				'product_id'                       => $product_id,
-				'button_text_activate'             => esc_html__( 'Activate License', 'bsf-core' ),
-				'button_text_deactivate'           => esc_html__( 'Deactivate License', 'bsf-core' ),
+				'button_text_activate'             => esc_html__( 'Activate License', 'astra-addon' ),
+				'button_text_deactivate'           => esc_html__( 'Deactivate License', 'astra-addon' ),
 				'license_form_title'               => '',
-				'license_deactivate_status'        => esc_html__( 'Your license is not active!', 'bsf-core' ),
-				'license_activate_status'          => esc_html__( 'Your license is activated!', 'bsf-core' ),
+				'license_deactivate_status'        => esc_html__( 'Your license is not active!', 'astra-addon' ),
+				'license_activate_status'          => esc_html__( 'Your license is activated!', 'astra-addon' ),
 				'submit_button_class'              => 'bsf-product-license button-default',
 				'form_class'                       => 'form-wrap bsf-license-register-' . esc_attr( $product_id ),
 				'bsf_license_form_heading_class'   => 'bsf-license-heading',
@@ -765,7 +795,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 				'bsf_license_not_activate_message' => 'license-error',
 				'size'                             => 'regular',
 				'bsf_license_allow_email'          => false,
-				'popup_license_form'               => isset( $args['popup_license_form'] ) ? $args['popup_license_form'] : false,
+				'popup_license_form'               => ( isset( $args['popup_license_form'] ) ) ? $args['popup_license_form'] : false,
 				'license_from_type'                => $license_from_type,
 			);
 
@@ -803,7 +833,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 					<div class="bsf-core-license-form-overlay"></div>
 					<div class="bsf-core-license-form-inner">
 						<button type="button" class="bsf-core-license-form-close-btn">
-							<span class="screen-reader-text"><?php esc_html_e( 'Close', 'bsf-core' ); ?></span>
+							<span class="screen-reader-text"><?php esc_html_e( 'Close', 'astra-addon' ); ?></span>
 							<span class="dashicons dashicons-no-alt"></span>
 						</button>
 
@@ -872,7 +902,6 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 				<?php
 			}
 		}
-
 	} // Class BSF_License_Manager
 
 	new BSF_License_Manager();

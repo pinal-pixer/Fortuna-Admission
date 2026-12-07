@@ -54,7 +54,7 @@ function handleFilterClick(e) {
     statusRegion.textContent = `Posts filtered by: ${filterText}`;
     
     const dataFilter = currentTarget.getAttribute('data-filter') || '';
-    const dataValue = currentTarget.getAttribute('value') || '';
+    const dataValue = currentTarget.getAttribute('data-value') || '';
     
     ArticleMarkup(dataFilter, dataValue);
 }
@@ -88,6 +88,14 @@ function ArticleMarkup(url, value) {
             const string = request.response;
 
             const data = new DOMParser().parseFromString(string, 'text/html');
+
+            // Custom templates (e.g. Site Builder layouts) replace the default blog
+            // markup entirely, so there is nothing to swap in — load the page fully.
+            if ( ! data.querySelector( '#main > .ast-row' ) ) {
+                window.location.href = url;
+                return;
+            }
+
             const boxes = data.querySelectorAll( 'article.ast-article-post' );
 
             // Pagination for archive blog.

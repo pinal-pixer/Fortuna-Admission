@@ -9,7 +9,7 @@
  * Prevent direct access.
  */
 if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+	exit();
 }
 
 if ( ! function_exists( 'check_bsf_product_status' ) ) {
@@ -20,7 +20,8 @@ if ( ! function_exists( 'check_bsf_product_status' ) ) {
 	 * @return bool
 	 */
 	function check_bsf_product_status( $id ) {
-		$brainstrom_products = get_option( 'brainstrom_products' ) ? get_option( 'brainstrom_products' ) : array();
+		$brainstrom_products = ( get_option( 'brainstrom_products' ) ) ? get_option( 'brainstrom_products' ) : array();
+		$bsf_product_themes  = ( isset( $brainstrom_products['themes'] ) ) ? $brainstrom_products['themes'] : array();
 
 		if ( empty( $brainstrom_products ) ) {
 			return false;
@@ -28,9 +29,9 @@ if ( ! function_exists( 'check_bsf_product_status' ) ) {
 
 		$status = false;
 		foreach ( $brainstrom_products as $products ) {
-			foreach ( $products as $product ) {
+			foreach ( $products as $key => $product ) {
 				if ( $product['id'] === $id ) {
-					$status = isset( $product['status'] ) ? $product['status'] : '';
+					$status = ( isset( $product['status'] ) ) ? $product['status'] : '';
 					break;
 				}
 			}
@@ -41,6 +42,7 @@ if ( ! function_exists( 'check_bsf_product_status' ) ) {
 }
 
 if ( ! function_exists( 'get_bundled_plugins' ) ) {
+
 
 	/**
 	 * Retrieves bundled plugin data.
@@ -123,7 +125,7 @@ if ( ! function_exists( 'get_bundled_plugins' ) ) {
 
 			foreach ( $brainstrom_products as $type => $products ) {
 
-				foreach ( $products as $product ) {
+				foreach ( $products as $key => $product ) {
 					$old_id = isset( $product['id'] ) ? $product['id'] : '';
 
 					$simple[ $type ][ $old_id ]['template']     = isset( $brainstrom_products[ $type ][ $old_id ]['template'] ) ? $brainstrom_products[ $type ][ $old_id ]['template'] : '';
@@ -171,10 +173,10 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 		}
 		$plugin_abs_path = WP_PLUGIN_DIR . '/' . $product->init;
 		if ( is_file( $plugin_abs_path ) ) {
-			$global_plugin_installed++;
+			++$global_plugin_installed;
 
 			if ( is_plugin_active( $product->init ) ) {
-				$global_plugin_activated++;
+				++$global_plugin_activated;
 			}
 		}
 	}
@@ -184,7 +186,7 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 		?>
 		<div class="bsf-extensions-no-active">
 			<div class="bsf-extensions-title-icon"><span class="dashicons dashicons-smiley"></span></div>
-			<p class="bsf-text-light"><em><?php esc_html_e( 'All available extensions have been installed!', 'bsf' ); ?></em></p>
+			<p class="bsf-text-light"><em><?php esc_html_e( 'All available extensions have been installed!', 'astra-addon' ); ?></em></p>
 		</div>
 		<?php
 		return ob_get_clean();
@@ -195,10 +197,10 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 
 		<div class="bsf-extensions-no-active">
 			<div class="bsf-extensions-title-icon"><span class="dashicons dashicons-download"></span></div>
-			<p class="bsf-text-light"><em><?php esc_html_e( 'No extensions available yet!', 'bsf' ); ?></em></p>
+			<p class="bsf-text-light"><em><?php esc_html_e( 'No extensions available yet!', 'astra-addon' ); ?></em></p>
 
 			<div class="bsf-cp-rem-bundle" style="margin-top: 30px;">
-				<a class="button-primary" href="<?php echo esc_url( $reset_bundled_url ); ?>"><?php esc_html_e( 'Refresh Bundled Products', 'bsf' ); ?></a>
+				<a class="button-primary" href="<?php echo esc_url( $reset_bundled_url ); ?>"><?php esc_html_e( 'Refresh Bundled Products', 'astra-addon' ); ?></a>
 			</div>
 		</div>
 		<?php
@@ -243,7 +245,7 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 			<?php if ( ! $is_plugin_installed ) { ?>
 				<div class="bsf-extension-start-install">
 					<div class="bsf-extension-start-install-content">
-						<h2><?php esc_html_e( 'Downloading', 'bsf' ); ?><div class="bsf-css-loader"></div></h2>
+						<h2><?php esc_html_e( 'Downloading', 'astra-addon' ); ?><div class="bsf-css-loader"></div></h2>
 					</div>
 				</div>
 			<?php } ?>
@@ -256,7 +258,7 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 					</div>
 				<?php } ?>
 				<div class="bsf-extension-info">
-					<?php $name = isset( $product->short_name ) ? $product->short_name : $product->name; ?>
+					<?php $name = ( isset( $product->short_name ) ) ? $product->short_name : $product->name; ?>
 					<h4 class="title"><?php echo esc_html( $name ); ?></h4>
 					<p class="desc"><?php echo esc_html( $product->description ); ?><span class="author"><cite>By <?php echo esc_html( $product->author ); ?></cite></span></p>
 				</div>
@@ -268,12 +270,12 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 					if ( ( ! $product->licence_require || 'false' === $product->licence_require ) || 'registered' === $product_status ) {
 
 						$installer_url = bsf_exension_installer_url( $product_id );
-						$button        = __( 'Install', 'bsf' );
+						$button        = __( 'Install', 'astra-addon' );
 						$button_class  = 'bsf-install-button install-now';
 					} elseif ( ( $product->licence_require || 'true' === $product->licence_require ) && 'registered' !== $product_status ) {
 
 						$installer_url = bsf_registration_page_url( '&id=' . $product_id, $product_id );
-						$button        = __( 'Validate Purchase', 'bsf' );
+						$button        = __( 'Validate Purchase', 'astra-addon' );
 						$button_class  = 'bsf-validate-licence-button';
 					}
 				} else {
@@ -284,7 +286,7 @@ function bsf_render_bundled_products( $product_id, $installed ) {
 					} else {
 						$installer_url = admin_url( 'plugins.php#' . $current_name );
 					}
-					$button = __( 'Installed', 'bsf' );
+					$button = __( 'Installed', 'astra-addon' );
 				}
 
 				?>

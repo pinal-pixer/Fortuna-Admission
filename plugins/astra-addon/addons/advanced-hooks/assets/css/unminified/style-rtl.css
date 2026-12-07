@@ -13,7 +13,7 @@
 /**
  * Adding clear fix for the content.
  */
-.summary.entry-summary + [CLASS*="astra-advanced-hook"] {
+.summary.entry-summary + [CLASS*=astra-advanced-hook] {
   clear: both;
 }
 

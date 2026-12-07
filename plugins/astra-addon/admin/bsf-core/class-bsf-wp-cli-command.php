@@ -8,11 +8,8 @@
 /**
  * Class BSF_WP_CLI_Command
  */
-if ( ! class_exists( 'WP_CLI_Command' ) ) {
-	return;
-}
-
 class BSF_WP_CLI_Command extends WP_CLI_Command {
+
 	/**
 	 * BSF_License Manager instance.
 	 *
@@ -53,7 +50,7 @@ class BSF_WP_CLI_Command extends WP_CLI_Command {
 	 */
 	public function license( $args, $assoc_args ) {
 
-		if ( isset( $args[0] ) && 'activate' === $args[0] || 'deactivate' === $args[0] ) {
+		if ( isset( $args[0] ) && ( 'activate' === $args[0] || 'deactivate' === $args[0] ) ) {
 			$action = $args[0];
 		} else {
 			WP_CLI::error( 'Please enter the correct action.' );

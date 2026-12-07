@@ -200,7 +200,10 @@ if ( ! class_exists( 'Astra_Ext_Header_Sections_Markup' ) ) {
 						<div class="main-navigation">
 							<ul id="primary-menu" class="main-header-menu" aria-expanded="false">
 								<?php do_action( 'astra_merge_header_before_menu' ); ?>
-								<?php echo do_shortcode( $above_header_markup . $below_header_markup ); ?>
+								<?php
+								// No do_shortcode() over the already-rendered merged header markup — a reflected search term would execute.
+								echo $above_header_markup . $below_header_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted header markup (menu + section output already assembled).
+								?>
 								<?php do_action( 'astra_merge_header_after_menu' ); ?>
 							</ul>
 					</div>
@@ -918,7 +921,8 @@ if ( ! class_exists( 'Astra_Ext_Header_Sections_Markup' ) ) {
 						echo '<div class="below-header-user-select ' . esc_attr( $section_class ) . '">';
 						foreach ( $sections as $value ) {
 							echo '<div class="user-select">';
-							echo do_shortcode( $value );
+							// No do_shortcode() over rendered output — a reflected search term would execute; Custom HTML shortcodes are expanded upstream by astra_get_custom_html().
+							echo $value; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted header-section markup (theme search/menu form; wp_kses_post'd Custom HTML).
 							echo '</div>';
 						}
 						echo '</div>';

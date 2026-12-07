@@ -59,7 +59,7 @@ class Assets {
 			array(
 				array(
 					'slug'  => 'spectra-pro',
-					'title' => __( 'Spectra Pro', 'spectra-pro' ),
+					'title' => __( 'Spectra Legacy Pro', 'spectra-pro' ),
 				),
 			),
 			$categories

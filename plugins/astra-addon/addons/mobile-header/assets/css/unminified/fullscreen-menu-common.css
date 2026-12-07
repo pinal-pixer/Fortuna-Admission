@@ -11,11 +11,9 @@
   flex-wrap: wrap;
   justify-content: center;
 }
-
 .ast-fullscreen-menu-enable.ast-header-break-point .menu-item .menu-link {
   height: auto;
 }
-
 .ast-fullscreen-menu-enable.ast-header-break-point .sub-menu {
   flex: 1 0 100%;
 }

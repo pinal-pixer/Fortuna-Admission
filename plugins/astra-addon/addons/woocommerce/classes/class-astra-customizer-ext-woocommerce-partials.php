@@ -52,7 +52,7 @@ if ( ! class_exists( 'Astra_Customizer_Ext_WooCommerce_Partials' ) ) {
 		 * @since 1.1.0
 		 */
 		public static function _render_shop_load_more() { // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
-			return astra_get_option( 'shop-load-more-text' );
+			return astra_get_i18n_option( 'shop-load-more-text', _x( '%astra%', 'WooCommerce Product Catalog: Shop Load More Text', 'astra-addon' ) );
 		}
 	}
 }

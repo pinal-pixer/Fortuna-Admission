@@ -24,7 +24,8 @@ class Astra_Addon_Gutenberg_Compatibility extends Astra_Addon_Page_Builder_Compa
 		$current_post = get_post( $post_id, OBJECT );
 
 		if ( has_blocks( $current_post ) ) {
-			$blocks = parse_blocks( $current_post->post_content );
+			// Expand author shortcodes on raw content before rendering; never over rendered output (reflected ?s= would execute).
+			$blocks = parse_blocks( do_shortcode( $current_post->post_content ) );
 			foreach ( $blocks as $block ) {
 				$output .= render_block( $block );
 			}
@@ -34,12 +35,11 @@ class Astra_Addon_Gutenberg_Compatibility extends Astra_Addon_Page_Builder_Compa
 				$wp_embed = new WP_Embed();
 				$output   = $wp_embed->autoembed( $output );
 			}
-		} else {
-			$output = $current_post->post_content;
-		}
 
-		// Process nested shortcodes as it's for site builder and remove automatic <p> tags around them.
-		echo do_shortcode( do_shortcode( shortcode_unautop( $output ) ) );
+			echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted admin-authored layout markup rendered via render_block().
+		} else {
+			echo do_shortcode( shortcode_unautop( $current_post->post_content ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted admin-authored layout content.
+		}
 	}
 
 	/**

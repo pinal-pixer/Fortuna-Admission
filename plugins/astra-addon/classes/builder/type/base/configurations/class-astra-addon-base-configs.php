@@ -40,14 +40,19 @@ class Astra_Addon_Base_Configs {
 			 * Option: Box Shadow Heading
 			 */
 			array(
-				'name'     => ASTRA_THEME_SETTINGS . '[' . $_prefix . '-box-shadow-heading]',
-				'type'     => 'control',
-				'control'  => 'ast-heading',
-				'section'  => $_section,
-				'title'    => __( 'Box Shadow', 'astra-addon' ),
-				'priority' => $priority,
-				'context'  => $context,
-				'divider'  => array( 'ast_class' => 'ast-top-section-divider' ),
+				'name'        => ASTRA_THEME_SETTINGS . '[' . $_prefix . '-box-shadow-heading]',
+				'type'        => 'control',
+				'control'     => 'ast-heading',
+				'section'     => $_section,
+				'title'       => __( 'Box Shadow', 'astra-addon' ),
+				'description' => sprintf(
+					// translators: %s: example value 0 0 0 1px.
+					__( 'Tip: Use values like %s with a color to create a border effect using box-shadow.', 'astra-addon' ),
+					'0 0 0 1px'
+				),
+				'priority'    => $priority,
+				'context'     => $context,
+				'divider'     => array( 'ast_class' => 'ast-top-section-divider' ),
 			),
 
 			/**

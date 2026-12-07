@@ -196,7 +196,7 @@ if ( ! function_exists( 'astra_check_is_ie' ) ) {
 			$is_ie = true;
 		}
 
-		return $is_ie;
+		return apply_filters( 'astra_check_is_ie', $is_ie );
 	}
 }
 
@@ -427,7 +427,7 @@ function astra_addon_get_tablet_breakpoint( $min = '', $max = '' ) {
 		$header_breakpoint += $max;
 	}
 
-	return $header_breakpoint;
+	return absint( $header_breakpoint );
 }
 
 /**
@@ -496,6 +496,8 @@ function astra_addon_clear_cache_assets() {
 }
 
 add_action( 'astra_addon_update_after', 'astra_addon_clear_cache_assets', 10 );
+// Abilities write theme settings directly, so customize_save_after never fires for them.
+add_action( 'astra_ability_settings_updated', 'astra_addon_clear_cache_assets', 10 );
 
 /**
  * Check is Elementor Pro version is greater than or equal to beta 3.5 version.

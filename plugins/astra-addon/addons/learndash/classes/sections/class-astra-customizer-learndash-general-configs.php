@@ -60,41 +60,6 @@ if ( ! class_exists( 'Astra_Customizer_Learndash_General_Configs' ) ) {
 				),
 
 				/**
-				 * Option: Enable Header Profile Link
-				 */
-				array(
-					'name'     => ASTRA_THEME_SETTINGS . '[learndash-profile-link-enabled]',
-					'default'  => astra_get_option( 'learndash-profile-link-enabled' ),
-					'type'     => 'control',
-					'section'  => 'section-learndash',
-					'title'    => __( 'Display Student\'s Gravatar in Primary Header', 'astra-addon' ),
-					'priority' => 10,
-					'control'  => Astra_Theme_Extension::$switch_control,
-				),
-
-				/**
-				 * Option: Profile Link
-				 */
-				array(
-					'name'     => ASTRA_THEME_SETTINGS . '[learndash-profile-link]',
-					'default'  => astra_get_option( 'learndash-profile-link' ),
-					'type'     => 'control',
-					'control'  => 'text',
-					'section'  => 'section-learndash',
-					'title'    => __( 'Profile Picture Links to:', 'astra-addon' ),
-					'priority' => 15,
-					'divider'  => array( 'ast_class' => 'ast-bottom-divider' ),
-					'context'  => array(
-						astra_addon_builder_helper()->general_tab_config,
-						array(
-							'setting'  => ASTRA_THEME_SETTINGS . '[learndash-profile-link-enabled]',
-							'operator' => '==',
-							'value'    => true,
-						),
-					),
-				),
-
-				/**
 				 * Option: Table Border Radius
 				 */
 				array(
@@ -117,6 +82,44 @@ if ( ! class_exists( 'Astra_Customizer_Learndash_General_Configs' ) ) {
 					),
 				),
 			);
+
+			// The profile picture is added through the old header hook, so it has no effect with the Header Builder.
+			if ( false === astra_addon_builder_helper()->is_header_footer_builder_active ) {
+				/**
+				 * Option: Enable Header Profile Link
+				 */
+				$_configs[] = array(
+					'name'     => ASTRA_THEME_SETTINGS . '[learndash-profile-link-enabled]',
+					'default'  => astra_get_option( 'learndash-profile-link-enabled' ),
+					'type'     => 'control',
+					'section'  => 'section-learndash',
+					'title'    => __( 'Display Student\'s Gravatar in Primary Header', 'astra-addon' ),
+					'priority' => 10,
+					'control'  => Astra_Theme_Extension::$switch_control,
+				);
+
+				/**
+				 * Option: Profile Link
+				 */
+				$_configs[] = array(
+					'name'     => ASTRA_THEME_SETTINGS . '[learndash-profile-link]',
+					'default'  => astra_get_option( 'learndash-profile-link' ),
+					'type'     => 'control',
+					'control'  => 'text',
+					'section'  => 'section-learndash',
+					'title'    => __( 'Profile Picture Links to:', 'astra-addon' ),
+					'priority' => 15,
+					'divider'  => array( 'ast_class' => 'ast-bottom-divider' ),
+					'context'  => array(
+						astra_addon_builder_helper()->general_tab_config,
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[learndash-profile-link-enabled]',
+							'operator' => '==',
+							'value'    => true,
+						),
+					),
+				);
+			}
 
 			return array_merge( $configurations, $_configs );
 		}

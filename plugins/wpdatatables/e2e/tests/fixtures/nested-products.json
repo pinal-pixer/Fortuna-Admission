@@ -1,0 +1,11 @@
+{
+  "products": [
+    { "id": 1, "title": "Phone A", "category": "smartphones", "price": 549 },
+    { "id": 2, "title": "Phone B", "category": "smartphones", "price": 799 },
+    { "id": 3, "title": "Phone C", "category": "smartphones", "price": 329 },
+    { "id": 4, "title": "Phone D", "category": "smartphones", "price": 999 }
+  ],
+  "total": 4,
+  "skip": 0,
+  "limit": 4
+}

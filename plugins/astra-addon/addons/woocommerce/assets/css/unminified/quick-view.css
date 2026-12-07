@@ -11,11 +11,9 @@
 html.ast-quick-view-is-open {
   overflow: hidden;
 }
-
 html.ast-quick-view-is-open body {
   overflow: hidden;
 }
-
 html.ast-quick-view-is-open .main-header-bar.ast-sticky-active, html.ast-quick-view-is-open .ast-above-header.ast-sticky-active, html.ast-quick-view-is-open .ast-below-header.ast-sticky-active {
   margin-left: 0;
 }
@@ -26,7 +24,7 @@ html.ast-quick-view-is-open .main-header-bar.ast-sticky-active, html.ast-quick-v
   overflow: hidden;
   background: #0b0b0b;
   opacity: 0;
-  transition: opacity .25s;
+  transition: opacity 0.25s;
   z-index: 1042;
 }
 
@@ -41,7 +39,6 @@ html.ast-quick-view-is-open .main-header-bar.ast-sticky-active, html.ast-quick-v
   left: 0px;
   position: absolute;
 }
-
 .ast-quick-view-loader.blockUI.blockOverlay::before {
   content: "";
   background: none !important;
@@ -65,14 +62,12 @@ html.ast-quick-view-is-open .main-header-bar.ast-sticky-active, html.ast-quick-v
     transform: rotate(360deg);
   }
 }
-
 @keyframes spin {
   100% {
     transform: rotate(360deg);
     transform: rotate(360deg);
   }
 }
-
 .ast-quick-view-bg-ready {
   top: 0;
   left: 0;
@@ -114,14 +109,12 @@ body #ast-quick-view-modal div.product .flex-viewport {
   transform: translate(-50%, -50%);
   width: max(80%, 800px);
 }
-
 #ast-quick-view-modal .ast-content-main-wrapper:before {
-  content: '';
+  content: "";
   display: inline-block;
   vertical-align: middle;
   height: 100%;
 }
-
 #ast-quick-view-modal .ast-content-main {
   position: relative;
   pointer-events: none;
@@ -133,15 +126,13 @@ body #ast-quick-view-modal div.product .flex-viewport {
   z-index: 1045;
   transform: translateY(-30px);
   opacity: 0;
-  transition: transform .5s, opacity .3s;
+  transition: transform 0.5s, opacity 0.3s;
 }
-
 #ast-quick-view-modal .ast-content-main:after, #ast-quick-view-modal .ast-content-main:before {
-  content: '';
+  content: "";
   display: table;
   clear: both;
 }
-
 #ast-quick-view-modal .ast-lightbox-content {
   display: table;
   pointer-events: auto;
@@ -150,27 +141,22 @@ body #ast-quick-view-modal div.product .flex-viewport {
   box-shadow: 3px 3px 20px 0 rgba(0, 0, 0, 0.15);
   position: relative;
 }
-
 #ast-quick-view-modal.open {
   visibility: visible;
   opacity: 1;
 }
-
 #ast-quick-view-modal.open .ast-content-main {
   transform: translateY(0);
   opacity: 1;
   width: 100%;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider {
   position: relative;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .ast-qv-slides li {
   list-style: none;
   margin: 0;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-control-nav {
   margin: 0;
   padding: 0;
@@ -180,14 +166,12 @@ body #ast-quick-view-modal div.product .flex-viewport {
   text-align: center;
   z-index: 2;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-control-nav li {
   margin: 0 6px;
   display: inline-block;
   zoom: 1;
   vertical-align: middle;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-control-paging li a {
   width: 11px;
   height: 11px;
@@ -199,19 +183,16 @@ body #ast-quick-view-modal div.product .flex-viewport {
   box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.3);
   border-radius: 20px;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-control-paging li a.flex-active {
   background: #000;
   background: rgba(0, 0, 0, 0.9);
   cursor: default;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-direction-nav {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-direction-nav a {
   text-decoration: none;
   display: block;
@@ -227,7 +208,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   transition: all 0.3s ease-in-out;
   visibility: hidden;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-direction-nav .flex-prev:before, #ast-quick-view-modal .ast-qv-image-slider .flex-direction-nav .flex-next:before {
   speak: none;
   font-size: 20px;
@@ -241,16 +221,13 @@ body #ast-quick-view-modal div.product .flex-viewport {
   position: absolute;
   visibility: visible;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-direction-nav .flex-prev {
   left: -50px;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider .flex-direction-nav .flex-next {
   right: -50px;
   text-align: right;
 }
-
 #ast-quick-view-modal .ast-qv-image-slider:hover .flex-direction-nav .flex-prev, #ast-quick-view-modal .ast-qv-image-slider:hover .flex-direction-nav .flex-next {
   opacity: 0.7;
 }
@@ -259,7 +236,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   height: 100%;
   overflow: hidden;
 }
-
 #ast-quick-view-content div.product {
   padding: 0;
   display: inline-block;
@@ -268,7 +244,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   overflow: hidden;
   max-width: 1000px;
 }
-
 #ast-quick-view-content div.images {
   opacity: 1 !important;
   margin: 0;
@@ -277,7 +252,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   display: inline-block;
   float: left;
 }
-
 #ast-quick-view-content div.summary {
   margin: 0;
   padding: 30px;
@@ -286,7 +260,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   float: left;
   overflow-y: auto;
 }
-
 #ast-quick-view-content .ast-woocommerce-accordion {
   display: none;
 }
@@ -302,17 +275,14 @@ body #ast-quick-view-modal div.product .flex-viewport {
 #ast-quick-view-content div.summary .added_to_cart {
   padding-top: 5px;
 }
-
 #ast-quick-view-content div.woocommerce-product-rating:after, #ast-quick-view-content div.woocommerce-product-rating:before {
-  content: '';
+  content: "";
   display: table;
   clear: both;
 }
-
 #ast-quick-view-content div.woocommerce-product-rating a.woocommerce-review-link {
   display: none;
 }
-
 #ast-quick-view-content .onsale {
   top: 15px;
   left: 15px;
@@ -334,7 +304,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   border-radius: 50%;
   box-shadow: 0 0 4px #4c4c4c;
 }
-
 #ast-quick-view-close:hover {
   opacity: 1;
   transition: all 0.2s ease;
@@ -356,7 +325,6 @@ body #ast-quick-view-modal div.product .flex-viewport {
   background: rgba(0, 0, 0, 0.7);
   color: #fff;
 }
-
 .ast-quick-view-text:hover {
   background: #000000;
   color: #fff;
@@ -370,7 +338,10 @@ body #ast-quick-view-modal div.product .flex-viewport {
   padding: 10px 20px;
   height: 40px;
 }
-
 .woocommerce #ast-quick-view-modal div.product form.cart .button.single_add_to_cart_button.loading {
   padding-right: 40px;
+}
+
+#ast-quick-view-content .wcml-dropdown.wcml_currency_switcher {
+  overflow: visible;
 }

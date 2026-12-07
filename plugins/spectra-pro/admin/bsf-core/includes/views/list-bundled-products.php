@@ -27,7 +27,10 @@ $extensions_installer_heading = apply_filters( "bsf_extinstaller_heading_{$produ
 
 $extensions_installer_subheading = apply_filters( "bsf_extinstaller_subheading_{$product_id}", 'iMedica is already very flexible & feature rich theme. It further aims to be all-in-one solution for your WordPress needs. Install any necessary extensions you like from below and take it on the steroids.' );
 
-$reset_bundled_url = bsf_exension_installer_url( $product_id . '&remove-bundled-products&redirect=' . $redirect_url );
+$reset_bundled_url = wp_nonce_url(
+	bsf_exension_installer_url( $product_id . '&remove-bundled-products&redirect=' . rawurlencode( $redirect_url ) ),
+	'bsf-remove-bundled-products'
+);
 
 ?>
 <div class="clear"></div>

@@ -89,8 +89,16 @@ class Astra_Addon_Colors_Dynamic_CSS {
 		$post_read_more_normal = '.ast-read-more-container a:not(.ast-button)';
 		$post_read_more_hover  = '.ast-read-more-container a:not(.ast-button):hover';
 
+		// blog Pro Cover Layout options.
+		$post_blog_content_background_color = astra_get_option( 'post-card-content-text-background' );
+
 		$post_blog_content_color_normal    = 'div.ast-blog-layout-6-grid .blog-layout-6 .ast-blog-single-element *';
 		$post_blog_bg_content_color_normal = 'div.ast-blog-layout-6-grid .blog-layout-6 .ast-blog-featured-section:before';
+
+		// To fix issue with background color hover not applying properly.
+		if ( $post_blog_content_background_color ) {
+			$post_blog_content_color_normal .= ', ' . $post_blog_content_color_normal . ':hover';
+		}
 
 		$sidebar_wgt_title_color = astra_get_option( 'sidebar-widget-title-color' );
 		$sidebar_text_color      = astra_get_option( 'sidebar-text-color' );
@@ -185,7 +193,7 @@ class Astra_Addon_Colors_Dynamic_CSS {
 			/**
 			 * Blog / Archive Meta
 			 */
-			'.read-more a:not(.ast-button):hover, .entry-meta a:hover, .entry-meta a:hover *' => array(
+			'.read-more a:not(.ast-button):hover, .entry-meta a:hover, .post-content .ast-blog-single-element .entry-meta a:hover *' => array(
 				'color' => esc_attr( $post_meta_link_h_color ),
 			),
 			'.entry-meta a, .entry-meta a *, .read-more a:not(.ast-button)' => array(
@@ -199,9 +207,14 @@ class Astra_Addon_Colors_Dynamic_CSS {
 			/**
 			 * Blog / Archive Taxonomy Color
 			 */
-			$blog_tax_normal                   => array(
-				'color'        => esc_attr( $post_tax_color ),
-				'border-color' => esc_attr( $post_tax_border_color ),
+			$blog_tax_normal                   => array_merge(
+				array(
+					'color' => esc_attr( $post_tax_color ),
+				),
+				! empty( $post_tax_border_color ) ? array(
+					'border'       => '1px solid',
+					'border-color' => esc_attr( $post_tax_border_color ),
+				) : array()
 			),
 
 			/**
@@ -214,9 +227,14 @@ class Astra_Addon_Colors_Dynamic_CSS {
 			/**
 			 * Blog / Archive Taxonomy Color
 			 */
-			$blog_tax_hover                    => array(
-				'color'        => esc_attr( $post_tax_h_color ),
-				'border-color' => esc_attr( $post_tax_border_h_color ),
+			$blog_tax_hover                    => array_merge(
+				array(
+					'color' => esc_attr( $post_tax_h_color ),
+				),
+				! empty( $post_tax_border_h_color ) ? array(
+					'border'       => '1px solid',
+					'border-color' => esc_attr( $post_tax_border_h_color ),
+				) : array()
 			),
 
 			/**
@@ -251,7 +269,9 @@ class Astra_Addon_Colors_Dynamic_CSS {
 			 *Blog / Archive Content Color
 			 */
 			$post_blog_content_color_normal    => array(
-				'color' => esc_attr( $post_blog_content_color ),
+				'color'            => esc_attr( $post_blog_content_color ),
+				'background-color' => esc_attr( $post_blog_content_background_color ),
+				'display'          => $post_blog_content_background_color ? 'inline' : '',
 			),
 
 			/**

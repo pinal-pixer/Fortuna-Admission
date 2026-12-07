@@ -64,10 +64,10 @@ function astra_ext_advanced_hooks_dynamic_css( $dynamic_css, $dynamic_css_filter
 
 				if ( ASTRA_ADVANCED_HOOKS_POST_TYPE !== $post_type ) {
 
-					$action = get_post_meta( $post_id, 'ast-advanced-hook-action', true );
-					$layout = get_post_meta( $post_id, 'ast-advanced-hook-layout', true );
+					$actions = Astra_Ext_Advanced_Hooks_Markup::get_hook_actions( $post_id );
+					$layout  = get_post_meta( $post_id, 'ast-advanced-hook-layout', true );
 
-					if ( ( $action && ( 'astra_content_top' === $action || 'astra_content_bottom' === $action ) ) || ( 'template' === $layout ) || ( apply_filters( 'astra_addon_cl_ast_container_fullwidth', false ) ) ) {
+					if ( array_intersect( array( 'astra_content_top', 'astra_content_bottom' ), $actions ) || ( 'template' === $layout ) || ( apply_filters( 'astra_addon_cl_ast_container_fullwidth', false ) ) ) {
 
 						$common_desktop_css_output['.site-content .ast-container'] = array(
 							'flex-wrap' => 'wrap',

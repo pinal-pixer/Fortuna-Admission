@@ -9,7 +9,7 @@
  * Prevent direct access.
  */
 if ( ! defined( 'ABSPATH' ) ) {
-	exit;
+	exit();
 }
 
 $current_page = '';
@@ -27,7 +27,10 @@ $extensions_installer_heading = apply_filters( "bsf_extinstaller_heading_{$produ
 
 $extensions_installer_subheading = apply_filters( "bsf_extinstaller_subheading_{$product_id}", 'iMedica is already very flexible & feature rich theme. It further aims to be all-in-one solution for your WordPress needs. Install any necessary extensions you like from below and take it on the steroids.' );
 
-$reset_bundled_url = bsf_exension_installer_url( $product_id . '&remove-bundled-products&redirect=' . $redirect_url );
+$reset_bundled_url = wp_nonce_url(
+	bsf_exension_installer_url( $product_id . '&remove-bundled-products&redirect=' . $redirect_url ),
+	'bsf-remove-bundled-products'
+);
 
 ?>
 <div class="clear"></div>
@@ -39,13 +42,13 @@ $reset_bundled_url = bsf_exension_installer_url( $product_id . '&remove-bundled-
 		<h3><?php echo esc_html( $extensions_installer_subheading ); ?></h3>
 
 		<div class="bend-head-logo">
-			<div class="bend-product-ver"><?php esc_html_e( 'Extensions ', 'bsf' ); ?></div>
+			<div class="bend-product-ver"><?php esc_html_e( 'Extensions ', 'astra-addon' ); ?></div>
 		</div>
 	</div>  <!--heading section-->
 
 	<div class="bend-content-wrap">
 		<hr class="bsf-extensions-lists-separator">
-		<h3 class="bf-ext-sub-title"><?php esc_html_e( 'Available Extensions', 'bsf' ); ?></h3>
+		<h3 class="bf-ext-sub-title"><?php esc_html_e( 'Available Extensions', 'astra-addon' ); ?></h3>
 		<?php $nonce = wp_create_nonce( 'bsf_activate_extension_nonce' ); ?>
 		<input type="hidden" id="bsf_activate_extension_nonce" value="<?php echo esc_attr( $nonce ); ?>" >
 		<?php
@@ -58,10 +61,10 @@ $reset_bundled_url = bsf_exension_installer_url( $product_id . '&remove-bundled-
 			?>
 		<div class="bsf-extensions-no-active">
 			<div class="bsf-extensions-title-icon"><span class="dashicons dashicons-download"></span></div>
-			<p class="bsf-text-light"><em><?php esc_html_e( 'No extensions available yet!', 'bsf' ); ?></em></p>
+			<p class="bsf-text-light"><em><?php esc_html_e( 'No extensions available yet!', 'astra-addon' ); ?></em></p>
 
 			<div class="bsf-cp-rem-bundle" style="margin-top: 30px;">
-				<a class="button-primary" href="<?php echo htmlentities( $reset_bundled_url, ENT_QUOTES, 'utf-8' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- coming from lib itself ?>"><?php esc_html_e( 'Refresh Bundled Products', 'bsf' ); ?></a>
+				<a class="button-primary" href="<?php echo( htmlentities( $reset_bundled_url, ENT_QUOTES, 'utf-8' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Refresh Bundled Products', 'astra-addon' ); ?></a>
 			</div>
 		</div>
 			<?php
@@ -73,7 +76,7 @@ $reset_bundled_url = bsf_exension_installer_url( $product_id . '&remove-bundled-
 		</ul>
 
 		<hr class="bsf-extensions-lists-separator">
-		<h3 class="bf-ext-sub-title"><?php esc_html_e( 'Installed Extensions', 'bsf' ); ?></h3>
+		<h3 class="bf-ext-sub-title"><?php esc_html_e( 'Installed Extensions', 'astra-addon' ); ?></h3>
 		<ul class="bsf-extensions-list">
 			<?php echo wp_kses_post( bsf_render_bundled_products( $product_id, true ) ); ?>
 		</ul>

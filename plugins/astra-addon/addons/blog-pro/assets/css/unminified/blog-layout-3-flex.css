@@ -5,22 +5,18 @@
 .blog-layout-3 {
   /* 2 - Blog Thumbnail Styles */
 }
-
 .blog-layout-3 .post-thumb {
   position: relative;
 }
-
 .blog-layout-3 .post-thumb .posted-on {
   position: absolute;
   top: 0;
 }
-
 .blog-layout-3 .post-thumb .posted-on .entry-date span {
   display: block;
   width: 100%;
   text-align: center;
 }
-
 .blog-layout-3.ast-no-thumb .posted-on {
   position: relative;
   display: inline-block;
@@ -33,11 +29,9 @@
   vertical-align: middle;
   border-bottom: 1px solid var(--ast-border-color);
 }
-
 .blog-layout-3 .posted-on {
   left: 0;
 }
-
 @media (max-width: 768px) {
   .blog-layout-3 .post-content,
   .blog-layout-3 .ast-blog-featured-section {
@@ -52,27 +46,22 @@
 .blog-layout-3 {
   /* 2 - Blog Thumbnail Styles */
 }
-
 .blog-layout-3 .post-thumb {
   position: relative;
 }
-
 .blog-layout-3 .post-thumb .posted-on {
   position: absolute;
   top: 0;
 }
-
 .blog-layout-3 .post-thumb .posted-on .entry-date span {
   display: block;
   width: 100%;
   text-align: center;
 }
-
 .blog-layout-3.ast-no-thumb .post-thumb {
   width: auto;
   display: inline-block;
 }
-
 .blog-layout-3.ast-no-thumb .posted-on {
   position: relative;
   display: inline-block;

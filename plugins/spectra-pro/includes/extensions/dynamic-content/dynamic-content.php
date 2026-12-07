@@ -551,11 +551,12 @@ class DynamicContent {
 	 * @return array Array of post metas.
 	 */
 	public function get_custom_keys_by_post_type( $post_type ) {
-		// Retrieve all posts of the specified post type.
+		// Retrieve a bounded sample of posts to collect meta keys.
 		$posts = get_posts(
 			array(
 				'post_type'      => $post_type,
-				'posts_per_page' => -1, // Retrieve all posts.
+				'posts_per_page' => 100,
+				'fields'         => 'ids',
 			)
 		);
 
@@ -567,9 +568,9 @@ class DynamicContent {
 		}
 
 		// Loop through each post and retrieve its meta keys.
-		foreach ( $posts as $post ) {
-			$post_id = isset( $post->ID ) ? $post->ID : 0;
-			$keys    = get_post_custom_keys( $post_id );
+		foreach ( $posts as $post_id ) {
+			$id   = $post_id instanceof \WP_Post ? $post_id->ID : $post_id;
+			$keys = get_post_custom_keys( $id );
 
 			if ( $keys && is_array( $keys ) ) {
 				foreach ( $keys as $key ) {
@@ -971,7 +972,7 @@ class DynamicContent {
 						'backgroundSize'           => $block_attr['backgroundSizeDesktop'],
 						'backgroundAttachment'     => $block_attr['backgroundAttachmentDesktop'],
 						'backgroundImageColor'     => $block_attr['backgroundImageColor'],
-						'overlayType'              => $block_attr['overlayType'],
+						'overlayType'              => 'none', // Don't include overlay - it's handled by ::before pseudo-element.
 						'backgroundCustomSize'     => $block_attr['backgroundCustomSizeDesktop'],
 						'backgroundCustomSizeType' => $block_attr['backgroundCustomSizeType'],
 						'backgroundVideo'          => $block_attr['backgroundVideo'],

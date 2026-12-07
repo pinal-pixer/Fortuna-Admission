@@ -21,10 +21,44 @@
 	astra_generate_font_weight_css( 'astra-settings[font-family-archive-summary-title]', 'astra-settings[font-weight-archive-summary-title]', 'font-weight', '.ast-archive-description .ast-archive-title' );
 	astra_font_extras_css( 'font-extras-archive-summary-title', '.ast-archive-description .ast-archive-title' );
 
-	astra_generate_outside_font_family_css( 'astra-settings[font-family-page-title]', '.blog .entry-title, .blog .entry-title a, .archive .entry-title, .archive .entry-title a, .search .entry-title, .search .entry-title a' );
 	astra_generate_font_weight_css( 'astra-settings[font-family-page-title]', 'astra-settings[font-weight-page-title]', 'font-weight', '.blog .entry-title, .blog .entry-title a, .archive .entry-title, .archive .entry-title a, .search .entry-title, .search .entry-title a' );
 	astra_css( 'astra-settings[font-weight-page-title]', 'font-weight', '.blog .entry-title, .blog .entry-title a, .archive .entry-title, .archive .entry-title a, .search .entry-title, .search .entry-title a' );
 	astra_font_extras_css( 'font-extras-page-title', '.blog .entry-title, .blog .entry-title a, .archive .entry-title, .archive .entry-title a, .search .entry-title, .search .entry-title a' );
+
+	// Archive post title falls back to the headings font, then the body font (mirrors dynamic.css.php).
+	wp.customize( 'astra-settings[font-family-page-title]', 'astra-settings[headings-font-family]', 'astra-settings[body-font-family]', ( pageTitle, headings, body ) => {
+		const selector = '.blog .entry-title, .blog .entry-title a, .archive .entry-title, .archive .entry-title a, .search .entry-title, .search .entry-title a';
+
+		const updateArchiveTitleFont = () => {
+			let fontFamily = pageTitle.get();
+
+			if ( ! fontFamily || 'inherit' === fontFamily ) {
+				fontFamily = headings.get();
+			}
+			if ( ! fontFamily || 'inherit' === fontFamily ) {
+				fontFamily = body.get();
+			}
+			if ( ! fontFamily || 'inherit' === fontFamily ) {
+				fontFamily = '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen-Sans, Ubuntu, Cantarell, Helvetica Neue, sans-serif';
+			}
+
+			$( 'style#astra-settings-font-family-page-title-font-family' ).remove();
+			$( 'head' ).append( `<style id="astra-settings-font-family-page-title-font-family">${ selector } { font-family: ${ fontFamily } }</style>` );
+		};
+
+		pageTitle.bind( ( value ) => {
+			const fontName = value.split( ',' )[0].replace( /'/g, '' );
+
+			if ( fontName in astraCustomizer.googleFonts ) {
+				$( 'link#astra-settings-font-family-page-title' ).remove();
+				$( 'head' ).append( `<link id="astra-settings-font-family-page-title" href="https://fonts.googleapis.com/css?family=${ fontName.split( ' ' ).join( '+' ) }" rel="stylesheet">` );
+			}
+
+			updateArchiveTitleFont();
+		} );
+		headings.bind( updateArchiveTitleFont );
+		body.bind( updateArchiveTitleFont );
+	} );
 
 	astra_generate_outside_font_family_css( 'astra-settings[font-family-entry-title]', '.ast-single-post .entry-title, .page-title' );
 	astra_generate_font_weight_css( 'astra-settings[font-family-entry-title]', 'astra-settings[font-weight-entry-title]', 'font-weight', '.ast-single-post .entry-title, .page-title' );

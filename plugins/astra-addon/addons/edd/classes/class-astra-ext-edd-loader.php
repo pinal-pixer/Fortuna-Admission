@@ -241,17 +241,7 @@ if ( ! class_exists( 'Astra_Ext_Edd_Loader' ) ) {
 				$js_path = 'assets/js/minified/customizer-preview.min.js';
 			}
 
-			wp_enqueue_script( 'ast-edd-customizer-preview', ASTRA_ADDON_EXT_EDD_URI . $js_path, array( 'customize-preview', 'astra-customizer-preview-js' ), ASTRA_EXT_VER, true );
-			if ( true === astra_addon_builder_helper()->is_header_footer_builder_active ) {
-
-				wp_localize_script(
-					'ast-edd-customizer-preview',
-					'astAddonTabletBreakpoint',
-					array(
-						'value' => astra_addon_get_tablet_breakpoint( '', 1 ),
-					)
-				);
-			}
+			wp_enqueue_script( 'ast-edd-customizer-preview', ASTRA_ADDON_EXT_EDD_URI . $js_path, array( 'customize-preview', 'astra-customizer-preview-js', 'astra-addon-customizer-preview-helper' ), ASTRA_EXT_VER, true );
 		}
 	}
 }

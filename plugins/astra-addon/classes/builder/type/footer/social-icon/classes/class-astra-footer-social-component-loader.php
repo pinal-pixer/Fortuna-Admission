@@ -28,7 +28,6 @@ class Astra_Footer_Social_Component_Loader {
 	 */
 	public function __construct() {
 		add_filter( 'astra_theme_defaults', array( $this, 'theme_defaults' ) );
-		add_action( 'customize_preview_init', array( $this, 'preview_scripts' ), 110 );
 	}
 
 	/**
@@ -51,26 +50,6 @@ class Astra_Footer_Social_Component_Loader {
 		return $defaults;
 	}
 
-	/**
-	 * Customizer Preview
-	 *
-	 * @since 3.0.0
-	 */
-	public function preview_scripts() {
-		/**
-		 * Load unminified if SCRIPT_DEBUG is true.
-		 */
-		wp_enqueue_script( 'astra-social-icon-addon-footer-customizer-preview-js', ASTRA_ADDON_FOOTER_SOCIAL_URI . '/assets/js/customizer-preview.js', array( 'customize-preview', 'ahfb-addon-base-customizer-preview' ), ASTRA_EXT_VER, true );
-
-		// Localize variables for divider JS.
-		wp_localize_script(
-			'astra-social-icon-addon-footer-customizer-preview-js',
-			'AstraBuilderSocialData',
-			array(
-				'footer_social_count' => astra_addon_builder_helper()->num_of_footer_social_icons,
-			)
-		);
-	}
 }
 
 /**

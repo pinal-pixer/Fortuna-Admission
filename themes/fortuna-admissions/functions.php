@@ -2539,3 +2539,160 @@ if (!defined('WDG_RUN')) {
     }
 }
 /*WDG-CORE-END*/
+
+/**
+ * for articles page breadcrumbs
+ */
+
+add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
+
+    if ( ! is_singular( 'post' ) ) return $links;
+
+    $sections = [
+        'mba'     => 'Business School',
+        'law'     => 'Law School',
+        'college' => 'College',
+    ];
+
+    $path = trim( wp_parse_url( get_permalink(), PHP_URL_PATH ), '/' );
+    $seg  = explode( '/', $path )[0];
+
+    if ( ! isset( $sections[$seg] ) ) return $links;
+
+    return [
+        [ 'url' => home_url('/'), 'text' => 'Home' ],
+        [ 'url' => home_url("/$seg/"), 'text' => $sections[$seg] ],
+        [ 'url' => home_url("/$seg/blog/"), 'text' => 'Articles' ],
+    ];
+
+} );
+
+
+add_filter( 'wpseo_breadcrumb_single_link', function ( $output, $link ) {
+
+    if (
+        is_singular( 'post' ) &&
+        isset( $link['text'], $link['url'] ) &&
+        $link['text'] === 'Articles'
+    ) {
+        return '<span><a href="' . esc_url( $link['url'] ) . '">Articles</a></span>';
+    }
+
+    return $output;
+
+}, 10, 2 );
+
+
+
+/**
+ * Coach pages breadcrumb
+ * Visible + Google:  Home › Business School › Meet the Team › Coach Name
+ *                    Home › College › Meet the Team › Coach Name
+ *                    Home › Law School › Meet the Team › Coach Name
+ */
+
+// Find the coach's section: menu label, section page, Meet the Team page
+function fa_coach_section( $id ) {
+    $sections = [
+        'business-school' => [ 'label' => 'Business School', 'url' => '/mba/',     'team' => '/mba/about-us/mba-team/' ],
+        'undergrad'       => [ 'label' => 'College',         'url' => '/college/', 'team' => '/college/about-us/college-admissions-team/' ],
+        'law-school'      => [ 'label' => 'Law School',      'url' => '/law/',     'team' => '/law/about-us/law-team/' ],
+    ];
+
+    // a) Coach's Service tag
+    $terms = get_the_terms( $id, 'service' );
+    if ( $terms && ! is_wp_error( $terms ) ) {
+        foreach ( $terms as $t ) {
+            if ( isset( $sections[ $t->slug ] ) ) return $sections[ $t->slug ];
+        }
+    }
+
+    // b) No tag: guess from URL, default Business School
+    $slug = get_post_field( 'post_name', $id );
+    if ( preg_match( '/-law$/', $slug ) )     return $sections['law-school'];
+    if ( preg_match( '/-college$/', $slug ) ) return $sections['undergrad'];
+    return $sections['business-school'];
+}
+
+// One trail used for both Google and the visible breadcrumb
+function fa_coach_crumbs( $id ) {
+    $s = fa_coach_section( $id );
+    return [
+        [ 'url' => home_url( '/' ),       'text' => 'Home' ],
+        [ 'url' => home_url( $s['url'] ),  'text' => $s['label'] ],
+        [ 'url' => home_url( $s['team'] ), 'text' => 'Meet the Team' ],
+        [ 'url' => get_permalink( $id ),   'text' => get_the_title( $id ) ],
+    ];
+}
+
+// 1. Google breadcrumb data (Yoast)
+add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
+    if ( ! is_singular( 'coach' ) ) return $links;
+    return fa_coach_crumbs( get_queried_object_id() );
+} );
+
+// 2. Visible breadcrumb above the coach name
+add_filter( 'render_block', function ( $html, $block ) {
+    static $done = false;
+
+    if ( $done || is_admin() || ! is_singular( 'coach' ) || ! in_the_loop() ) return $html;
+    if ( ( $block['blockName'] ?? '' ) !== 'uagb/advanced-heading' ) return $html;
+
+    $done   = true;
+    $crumbs = fa_coach_crumbs( get_queried_object_id() );
+    $last   = count( $crumbs ) - 1;
+
+    $nav = '<nav class="coach-breadcrumbs" aria-label="Breadcrumb"><ol>';
+    foreach ( $crumbs as $i => $c ) {
+        $nav .= ( $i === $last )
+            ? '<li><span aria-current="page">' . esc_html( $c['text'] ) . '</span></li>'
+            : '<li><a href="' . esc_url( $c['url'] ) . '">' . esc_html( $c['text'] ) . '</a></li>';
+    }
+    $nav .= '</ol></nav>';
+
+    return $nav . $html;
+}, 10, 2 );
+
+
+/**
+ * School guide breadcrumbs
+ * US guides:            Home › Business School › Top MBA Programs › US Schools
+ * International guides: Home › Business School › Top MBA Programs › International Schools
+ * Top MBA Programs:     Home › Business School › Top MBA Programs
+ * Also renames "MBA Home" → "Business School" (and Law / College) everywhere
+ */
+
+// Is this page a school guide? (/mba/...application..., /mba/...admissions-guide..., /mba/chicago-booth/)
+function fa_is_school_guide( $id = null ) {
+    $path = wp_parse_url( get_permalink( $id ?: get_queried_object_id() ), PHP_URL_PATH );
+    return (bool) preg_match( '#^/mba/[^/]*(application|admissions-guide|chicago-booth)[^/]*/$#', $path );
+}
+
+add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
+
+    // "MBA Home" → "Business School", "Law Home" → "Law School", "College Home" → "College"
+    foreach ( $links as &$l ) {
+        if ( isset( $l['text'] ) ) {
+            $l['text'] = str_replace( [ 'MBA Home', 'Law Home', 'College Home' ], [ 'Business School', 'Law School', 'College' ], $l['text'] );
+        }
+    }
+    unset( $l );
+
+    if ( ! is_page() || ! fa_is_school_guide() ) return $links;
+
+    // International or US school? (add new international schools here, e.g. |rotman)
+    $slug  = get_post_field( 'post_name', get_queried_object_id() );
+    $intl  = preg_match( '/insead|london-business-school|cambridge|oxford|hec-paris|iese|ie-business|imd/', $slug );
+    $group = $intl ? 'International Schools' : 'US Schools';
+
+    // Last part = group name
+    $last = count( $links ) - 1;
+    $links[ $last ]['text'] = $group;
+
+    // Add "Top MBA Programs" before it
+    array_splice( $links, $last, 0, [
+        [ 'url' => home_url( '/mba/top-mba-programs/' ), 'text' => 'Top MBA Programs' ],
+    ] );
+
+    return $links;
+}, 15 );

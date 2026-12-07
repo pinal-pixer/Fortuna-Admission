@@ -8,7 +8,6 @@
     width: 20%;
   }
 }
-
 @media all and (max-width: 768px) {
   .footer-adv-layout-5 .footer-adv-widget-2 .widget:last-child,
   .footer-adv-layout-5 .footer-adv-widget-3 .widget:last-child,

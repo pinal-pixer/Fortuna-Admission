@@ -28,44 +28,44 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 
 	// Design options.
 	$page_post_featured = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'page-post-featured' );
-	$bg_image           = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'bg-image' );
-	$header_logo_width  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'header-logo-width' );
+	$bg_image           = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'bg-image' );
+	$header_logo_width  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'header-logo-width' );
 	$parallax_device    = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'parallax-device' );
 
 	// Title Colors.
-	$title_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'title-color' );
+	$title_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'title-color' );
 	if ( $advanced_headers_merged && 'disable' === $advanced_headers_layout ) {
 		$title_color = '';
 	}
-	$breadcrumb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'b-text-color', $title_color );
+	$breadcrumb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'b-text-color', $title_color );
 
 	// Breadcrumb Fall-back Colors.
 	$breadcrumb_fb_link_color = $title_color;
 	// Breadcrumb link hover Fall-back Colors.
 	$breadcrumb_fb_link_h_color = $title_color;
-	$breadcrumb_link_color      = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'b-link-color' );
+	$breadcrumb_link_color      = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'b-link-color' );
 	if ( $breadcrumb_link_color ) {
 		$breadcrumb_fb_link_color   = $breadcrumb_link_color;
 		$breadcrumb_fb_link_h_color = $breadcrumb_link_color;
 	}
 
-	$breadcrumb_link_h_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'b-link-hover-color' );
+	$breadcrumb_link_h_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'b-link-hover-color' );
 
 	if ( $breadcrumb_link_h_color ) {
 		$breadcrumb_fb_link_h_color = $breadcrumb_link_h_color;
 	}
 
-	$bg_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'background-color', '' );
+	$bg_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'background-color', '' );
 
-	$overlay_bg_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'overlay-bg-color', '' );
+	$overlay_bg_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'overlay-bg-color', '' );
 
-	$header_bg_color           = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'header-bg-color', '' );
-	$header_color_site_title   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'site-title-color', '' );
-	$header_color_h_site_title = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'site-title-h-color', '' );
-	$header_color_site_tagline = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'site-tagline-color', '' );
+	$header_bg_color           = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'header-bg-color', '' );
+	$header_color_site_title   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'site-title-color', '' );
+	$header_color_h_site_title = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'site-title-h-color', '' );
+	$header_color_site_tagline = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'site-tagline-color', '' );
 
-	$header_main_sep       = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'header-main-sep', 0 );
-	$header_main_sep_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'header-main-sep-color', 'transparent' );
+	$header_main_sep       = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'header-main-sep', 0 );
+	$header_main_sep_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'header-main-sep-color', 'transparent' );
 
 	// Site fall back color.
 	$header_color_site_fb_title   = $title_color;
@@ -84,10 +84,10 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 	}
 
 	// Primary menu Colors.
-	$primary_menu_bg_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-menu-bg-color', 'transparent' );
-	$primary_menu_color    = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-menu-color' );
-	$primary_menu_h_color  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-menu-h-color' );
-	$primary_menu_a_color  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-menu-a-color' );
+	$primary_menu_bg_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-menu-bg-color', 'transparent' );
+	$primary_menu_color    = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-menu-color' );
+	$primary_menu_h_color  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-menu-h-color' );
+	$primary_menu_a_color  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-menu-a-color' );
 
 	// Primary menu fall-back colors.
 	$primary_menu_fb_color   = $title_color;
@@ -108,16 +108,16 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 	}
 
 	// Primary Header -> Submenu Colors.
-	$primary_header_submenu_bg_color               = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-submenu-bg-color' );
-	$primary_header_submenu_text_color             = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-submenu-color' );
-	$primary_header_submenu_text_link_hover_color  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-submenu-h-color' );
-	$primary_header_submenu_text_link_active_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'primary-submenu-a-color' );
+	$primary_header_submenu_bg_color               = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-submenu-bg-color' );
+	$primary_header_submenu_text_color             = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-submenu-color' );
+	$primary_header_submenu_text_link_hover_color  = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-submenu-h-color' );
+	$primary_header_submenu_text_link_active_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'primary-submenu-a-color' );
 
 	// Above Header Colors.
-	$above_header_bg_color          = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-bg-color' );
-	$above_header_text_link_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-text-link-color' );
-	$above_header_text_link_h_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-h-color' );
-	$above_header_text_link_a_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-a-color' );
+	$above_header_bg_color          = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-bg-color' );
+	$above_header_text_link_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-text-link-color' );
+	$above_header_text_link_h_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-h-color' );
+	$above_header_text_link_a_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-a-color' );
 
 	// Above Header fall-back colors.
 	$above_header_text_link_fb_color   = $title_color;
@@ -138,16 +138,16 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 	}
 
 	// Above Header -> Submenu Colors.
-	$above_header_submenu_bg_color             = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-submenu-bg-color' );
-	$above_header_submenu_text_link_fb_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-submenu-link-color' );
-	$above_header_submenu_text_link_h_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-submenu-h-color' );
-	$above_header_submenu_text_link_a_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'above-header-submenu-a-color' );
+	$above_header_submenu_bg_color             = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-submenu-bg-color' );
+	$above_header_submenu_text_link_fb_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-submenu-link-color' );
+	$above_header_submenu_text_link_h_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-submenu-h-color' );
+	$above_header_submenu_text_link_a_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'above-header-submenu-a-color' );
 
 	// Below Header Colors.
-	$below_header_bg_color          = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-bg-color' );
-	$below_header_text_link_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-text-link-color' );
-	$below_header_text_link_h_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-h-color' );
-	$below_header_text_link_a_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-a-color' );
+	$below_header_bg_color          = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-bg-color' );
+	$below_header_text_link_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-text-link-color' );
+	$below_header_text_link_h_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-h-color' );
+	$below_header_text_link_a_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-a-color' );
 
 	// Below Header fall-back colors.
 	$below_header_text_link_fb_color   = $title_color;
@@ -168,14 +168,14 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 	}
 
 	// Below Header -> Submenu Colors.
-	$below_header_submenu_bg_color             = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-submenu-bg-color' );
-	$below_header_submenu_text_link_fb_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-submenu-link-color' );
-	$below_header_submenu_text_link_h_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-submenu-h-color' );
-	$below_header_submenu_text_link_a_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'below-header-submenu-a-color' );
+	$below_header_submenu_bg_color             = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-submenu-bg-color' );
+	$below_header_submenu_text_link_fb_color   = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-submenu-link-color' );
+	$below_header_submenu_text_link_h_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-submenu-h-color' );
+	$below_header_submenu_text_link_a_fb_color = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'below-header-submenu-a-color' );
 
 	$background_size            = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'bg-size' );
-	$custom_background_top_p    = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'bg-custom-size-top-padding' );
-	$custom_background_bottom_p = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'bg-custom-size-bottom-padding' );
+	$custom_background_top_p    = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'bg-custom-size-top-padding' );
+	$custom_background_bottom_p = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_css_option( 'bg-custom-size-bottom-padding' );
 
 	// Header Break Point.
 	$header_break_point = astra_header_break_point();
@@ -206,6 +206,9 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 	}
 
 	$title_bar_bg_img = apply_filters( 'astra_advanced_headers_title_bar_bg', $title_bar_bg_img, $page_post_featured );
+
+	// Validated here because featured images and the filter bypass the design option check, and esc_url_raw() below keeps `&` unencoded.
+	$title_bar_bg_img = astra_addon_sanitize_css_value( $title_bar_bg_img, 'url' );
 
 	// Custom Background Size.
 	$custom_top_padding    = '';
@@ -602,7 +605,7 @@ function astra_ext_advanced_headers_dynamic_css( $dynamic_css, $dynamic_css_filt
 		 * Background
 		 */
 		if ( '' != $title_bar_bg_img ) {
-			$background['.ast-title-bar-wrap']['background-image']    = 'url(' . esc_url( $title_bar_bg_img ) . ')';
+			$background['.ast-title-bar-wrap']['background-image']    = 'url(' . esc_url_raw( $title_bar_bg_img ) . ')';
 			$background['.ast-title-bar-wrap']['background-repeat']   = esc_attr( 'repeat' );
 			$background['.ast-title-bar-wrap']['background-size']     = esc_attr( 'cover' );
 			$background['.ast-title-bar-wrap']['background-position'] = esc_attr( 'center center' );

@@ -17,6 +17,40 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'get_gallery_thumbnail' ) ) {
+	/**
+	 * Get HTML for gallery thumbnail.
+	 *
+	 * @since 3.9.0
+	 * @param int $attachment_id Attachment ID.
+	 * @param int $slide_number Slide Number.
+	 * @return html
+	 */
+	function get_gallery_thumbnail( $attachment_id, $slide_number ) {
+		$gallery_thumbnail  = wc_get_image_size( 'gallery_thumbnail' );
+		$wc_image_thumbnail = wc_get_image_size( 'woocommerce_thumbnail' );
+		$thumbnail_size     = apply_filters( 'ast_gallery_thumbnail_size', array( max( $gallery_thumbnail['width'], $wc_image_thumbnail['width'] ), max( $gallery_thumbnail['height'], $wc_image_thumbnail['height'] ) ) );
+		$thumbnail_src      = wp_get_attachment_image_src( $attachment_id, $thumbnail_size );
+		$alt_text           = trim( wp_strip_all_tags( get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) ) );
+		$original_src       = wp_get_attachment_image_src( $attachment_id, 'full' );
+
+		$thumbnail_url = $thumbnail_src ? $thumbnail_src[0] : '';
+		if ( empty( $thumbnail_url ) || strpos( $thumbnail_url, '-100x100' ) !== false ) {
+			$thumbnail_src = wp_get_attachment_image_src( $attachment_id, 'woocommerce_thumbnail' );
+			$thumbnail_url = $thumbnail_src ? $thumbnail_src[0] : '';
+		}
+		$original_url = $original_src ? $original_src[0] : '';
+		$image        = wp_get_attachment_image( $attachment_id, $thumbnail_size, false, array( 'data-original-src' => $original_url ) );
+		if ( empty( $image ) ) {
+			return '';
+		}
+
+		$is_first_slide = 0 === $slide_number ? 'flex-active-slide' : '';
+
+		return '<div data-slide-number="' . esc_attr( $slide_number ) . '" data-thumb="' . esc_url( $thumbnail_url ) . '" data-thumb-alt="' . esc_attr( $alt_text ) . '" class="ast-woocommerce-product-gallery__image ' . esc_attr( $is_first_slide ) . '">' . $image . '</div>';
+	}
+}
+
 // Note: `wc_get_gallery_image_html` was added in WC 3.3.2 and did not exist prior. This check protects against theme overrides being used on older versions of WC.
 if ( ! function_exists( 'wc_get_gallery_image_html' ) ) {
 	return;
@@ -55,11 +89,27 @@ $is_vertical_layout = 'vertical-slider' === astra_get_option( 'single-product-ga
 	</figure>
 
 	<?php
-	$attachment_ids  = $product->get_gallery_image_ids();
-	$slider_disabled = $attachment_ids && $product->get_image_id() && count( $attachment_ids ) + 1 <= 4;
+	/*
+	 * WooCommerce 11.1.0 dedupes the product image against the gallery images - and can merge in
+	 * gallery videos - before rendering slides. Mirror that same list here so each thumbnail's
+	 * slide number keeps matching its slide: vertical-product-gallery-slider.js passes
+	 * data-slide-number straight into flexAnimate(), so it is a position, not a running count.
+	 */
+	$gallery_media_class = 'Automattic\WooCommerce\Internal\ProductGallery\ProductMediaGallery';
+
+	if ( is_callable( array( $gallery_media_class, 'get_product_media_gallery_items_for_display' ) ) ) {
+		$media_items    = call_user_func( array( $gallery_media_class, 'get_product_media_gallery_items_for_display' ), $product );
+		$attachment_ids = array_map( 'absint', wp_list_pluck( array_slice( $media_items, 1 ), 'id' ) );
+	} else {
+		$attachment_ids = $product->get_gallery_image_ids();
+	}
+
+	// FlexSlider is what positions and sizes the rail, and WooCommerce switches it off at a single slide.
+	$has_gallery_rail = $attachment_ids && $product->get_image_id();
+	$slider_disabled  = $has_gallery_rail && count( $attachment_ids ) + 1 <= 4;
 	?>
 	<!-- Product gallery thumbnail -->
-	<?php if ( $is_vertical_layout ) { ?>
+	<?php if ( $has_gallery_rail && $is_vertical_layout ) { ?>
 		<div id="ast-gallery-thumbnails" class="<?php echo esc_attr( $slider_disabled ? 'slider-disabled' : '' ); ?>">
 			<div class="ast-vertical-navigation-wrapper">
 				<button id="ast-vertical-navigation-prev"></button>
@@ -87,7 +137,7 @@ $is_vertical_layout = 'vertical-slider' === astra_get_option( 'single-product-ga
 				</div>
 			</div>
 	</div>
-	<?php } else { ?>
+	<?php } elseif ( $has_gallery_rail ) { ?>
 		<div class="ast-single-product-thumbnails <?php echo esc_attr( $slider_disabled ? 'slider-disabled' : '' ); ?>" aria-label="<?php echo esc_attr__( 'Product image gallery', 'astra-addon' ); ?>">
 			<div class="woocommerce-product-gallery-thumbnails__wrapper">
 				<?php
@@ -111,30 +161,3 @@ $is_vertical_layout = 'vertical-slider' === astra_get_option( 'single-product-ga
 		</div>
 	<?php } ?>
 </div>
-
-<?php
-
-/**
- * Get HTML for gallery thumbnail.
- *
- * @since 3.9.0
- * @param int $attachment_id Attachment ID.
- * @param int $slide_number Slide Number.
- * @return html
- */
-function get_gallery_thumbnail( $attachment_id, $slide_number ) {
-	$gallery_thumbnail  = wc_get_image_size( 'gallery_thumbnail' );
-	$wc_image_thumbnail = wc_get_image_size( 'woocommerce_thumbnail' );
-	$thumbnail_size     = apply_filters( 'ast_gallery_thumbnail_size', array( max( $gallery_thumbnail['width'], $wc_image_thumbnail['width'] ), max( $gallery_thumbnail['height'], $wc_image_thumbnail['height'] ) ) );
-	$thumbnail_src      = wp_get_attachment_image_src( $attachment_id, $thumbnail_size );
-	$alt_text           = trim( wp_strip_all_tags( get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) ) );
-	$original_src       = wp_get_attachment_image_src( $attachment_id, 'full' );
-
-	if ( empty( $thumbnail_src[0] ) || strpos( $thumbnail_src[0], '-100x100' ) !== false ) {
-		$thumbnail_src = wp_get_attachment_image_src( $attachment_id, 'woocommerce_thumbnail' );
-	}
-	$image          = wp_get_attachment_image( $attachment_id, $thumbnail_size, false, array( 'data-original-src' => $original_src[0] ) );
-	$is_first_slide = 0 === $slide_number ? 'flex-active-slide' : '';
-
-	return '<div data-slide-number="' . esc_attr( $slide_number ) . '" data-thumb="' . esc_url( isset( $thumbnail_src[0] ) ? $thumbnail_src[0] : '' ) . '" data-thumb-alt="' . esc_attr( $alt_text ) . '" class="ast-woocommerce-product-gallery__image ' . esc_attr( $is_first_slide ) . '">' . $image . '</div>';
-}

@@ -99,20 +99,6 @@ if ( ! class_exists( 'Astra_Customizer_Lifterlms_General_Configs' ) ) {
 				),
 
 				/**
-				 * Option: Enable Header Profile Link
-				 */
-				array(
-					'name'     => ASTRA_THEME_SETTINGS . '[lifterlms-profile-link-enabled]',
-					'default'  => astra_get_option( 'lifterlms-profile-link-enabled' ),
-					'type'     => 'control',
-					'control'  => Astra_Theme_Extension::$switch_control,
-					'section'  => 'section-lifterlms-general',
-					'title'    => __( 'Enable Header Profile Link', 'astra-addon' ),
-					'priority' => 5,
-					'divider'  => array( 'ast_class' => 'ast-top-section-divider' ),
-				),
-
-				/**
 				 * Option: Divider
 				 */
 				array(
@@ -168,6 +154,23 @@ if ( ! class_exists( 'Astra_Customizer_Lifterlms_General_Configs' ) ) {
 				),
 
 			);
+
+			// The profile link is added through the old header hook, so it has no effect with the Header Builder.
+			if ( false === astra_addon_builder_helper()->is_header_footer_builder_active ) {
+				/**
+				 * Option: Enable Header Profile Link
+				 */
+				$_configs[] = array(
+					'name'     => ASTRA_THEME_SETTINGS . '[lifterlms-profile-link-enabled]',
+					'default'  => astra_get_option( 'lifterlms-profile-link-enabled' ),
+					'type'     => 'control',
+					'control'  => Astra_Theme_Extension::$switch_control,
+					'section'  => 'section-lifterlms-general',
+					'title'    => __( 'Enable Header Profile Link', 'astra-addon' ),
+					'priority' => 5,
+					'divider'  => array( 'ast_class' => 'ast-top-section-divider' ),
+				);
+			}
 
 			return array_merge( $configurations, $_configs );
 		}

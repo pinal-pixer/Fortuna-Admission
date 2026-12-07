@@ -29,7 +29,10 @@ if ( empty( $astra_addon_abv_header_section_type ) ) {
 			<div class="ast-flex ast-above-header-section-wrap">
 				<?php if ( $astra_addon_abv_header_section_type ) { ?>
 					<div class="ast-above-header-section ast-above-header-section-1 ast-flex ast-justify-content-center <?php echo esc_attr( $astra_addon_abv_header_section_value ); ?>-above-header" >
-						<?php echo do_shortcode( $astra_addon_abv_header_section_type ); ?>
+						<?php
+						// No do_shortcode() over rendered section markup — a reflected search term would execute; Custom HTML shortcodes are expanded upstream by astra_get_custom_html().
+						echo $astra_addon_abv_header_section_type; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted header-section markup (theme search/menu form; wp_kses_post'd Custom HTML).
+						?>
 					</div>
 				<?php } ?>
 			</div>

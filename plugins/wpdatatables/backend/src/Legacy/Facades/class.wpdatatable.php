@@ -1808,7 +1808,8 @@ class WPDataTable
         ) {
             return false;
         }
-        if (!is_int($originalHeader)) {
+        // An integer is a position; with no column there it is a header name such as "2024".
+        if (!is_int($originalHeader) || !isset($this->_wdtIndexedColumns[$originalHeader])) {
             return $this->_wdtNamedColumns[$originalHeader];
         }
 

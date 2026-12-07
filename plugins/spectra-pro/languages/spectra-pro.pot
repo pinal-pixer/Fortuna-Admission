@@ -1,23 +1,23 @@
-# Copyright (C) 2025 Brainstorm Force
+# Copyright (C) 2026 Brainstorm Force
 # This file is distributed under the GPL v2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Spectra Pro 1.2.8\n"
+"Project-Id-Version: Spectra Legacy Pro 1.3.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/spectra-pro\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-11-11T12:39:14+00:00\n"
+"POT-Creation-Date: 2026-07-31T06:41:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.10.0\n"
 "X-Domain: spectra-pro\n"
 
 #. Plugin Name of the plugin
 #: spectra-pro.php
 #: core/assets.php:62
-msgid "Spectra Pro"
+msgid "Spectra Legacy Pro"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -67,6 +67,7 @@ msgstr ""
 #: blocks-config/instagram-feed/block.php:172
 #: includes/blocks/instagram-feed/attributes.php:33
 #: dist/blocks.js:8
+#: dist/blocks.js:9482
 msgid "No Caption"
 msgstr ""
 
@@ -74,16 +75,20 @@ msgstr ""
 #: includes/blocks/instagram-feed/attributes.php:93
 #: dist/blocks.js:8
 #: dist/blocks.js:10
+#: dist/blocks.js:9843
+#: dist/blocks.js:10788
 msgid "Load More"
 msgstr ""
 
 #: blocks-config/instagram-feed/block.php:1162
 #: dist/blocks.js:10
+#: dist/blocks.js:10959
 msgid "Click to view post"
 msgstr ""
 
 #: blocks-config/instagram-feed/block.php:1169
 #: dist/blocks.js:10
+#: dist/blocks.js:10962
 msgid "Contains Copyrighted Material"
 msgstr ""
 
@@ -93,59 +98,69 @@ msgstr ""
 msgid "You are logged in as %1$s (%2$sLogout%3$s)"
 msgstr ""
 
-#: blocks-config/login/block.php:350
+#: blocks-config/login/block.php:352
 #: dist/blocks.js:6
+#: dist/blocks.js:16727
 msgid "Show Password"
 msgstr ""
 
-#: blocks-config/login/block.php:476
-#: blocks-config/register/block.php:377
+#: blocks-config/login/block.php:467
+#: blocks-config/register/block.php:353
+msgid "One or more fields exceeded the allowed length."
+msgstr ""
+
+#: blocks-config/login/block.php:496
+#: blocks-config/register/block.php:395
 msgid "Captcha is not matching, please try again."
 msgstr ""
 
-#: blocks-config/login/block.php:498
+#: blocks-config/login/block.php:535
 msgid "You have successfully logged in. Redirecting..."
 msgstr ""
 
-#: blocks-config/login/block.php:528
+#: blocks-config/login/block.php:565
 msgid "The username/password field is empty. Please add a valid username/email to reset your password."
 msgstr ""
 
-#: blocks-config/login/block.php:542
+#: blocks-config/login/block.php:569
+msgid "The submitted value is too long."
+msgstr ""
+
+#: blocks-config/login/block.php:583
 msgid "No user found. Please add a registered username/email to reset your password, else create an account."
 msgstr ""
 
-#: blocks-config/login/block.php:558
+#: blocks-config/login/block.php:599
 msgid "Someone has requested a password reset for the following account:"
 msgstr ""
 
 #. translators: %s: Username.
-#: blocks-config/login/block.php:562
+#: blocks-config/login/block.php:603
 msgid "Username: %s"
 msgstr ""
 
-#: blocks-config/login/block.php:565
+#: blocks-config/login/block.php:606
 msgid "If this was a mistake, just ignore this email and nothing will happen."
 msgstr ""
 
-#: blocks-config/login/block.php:566
+#: blocks-config/login/block.php:607
 msgid "To reset your password, visit the following address:"
 msgstr ""
 
-#: blocks-config/login/block.php:571
+#: blocks-config/login/block.php:612
 msgid "Unknown Site"
 msgstr ""
 
 #. translators: %s: Password reset.
-#: blocks-config/login/block.php:578
+#: blocks-config/login/block.php:619
 msgid "[%s] Password Reset"
 msgstr ""
 
-#: blocks-config/login/block.php:586
+#: blocks-config/login/block.php:627
 msgid "Please check your email for the password reset link."
 msgstr ""
 
-#: blocks-config/login/block.php:588
+#: blocks-config/login/block.php:629
 msgid "Email failed to send."
 msgstr ""
 
@@ -193,20 +208,24 @@ msgstr ""
 msgid "Sorry, the site admin has disabled new user registration"
 msgstr ""
 
-#: blocks-config/register/block.php:350
+#: blocks-config/register/block.php:368
 msgid "Not a valid post."
 msgstr ""
 
-#: blocks-config/register/block.php:387
+#: blocks-config/register/block.php:405
 msgid "Password may not contain the character \"\\\""
 msgstr ""
 
-#: blocks-config/register/block.php:392
-#: blocks-config/register/block.php:395
+#: blocks-config/register/block.php:410
+#: blocks-config/register/block.php:413
 msgid "This field is required."
 msgstr ""
 
-#: blocks-config/register/block.php:610
+#: blocks-config/register/block.php:565
+msgid "Too many requests. Please try again later."
+msgstr ""
+
+#: blocks-config/register/block.php:640
 msgid "– Select –"
 msgstr ""
 
@@ -217,12 +236,18 @@ msgstr ""
 #: core/assets.php:43
 #: dist/blocks.js:8
 #: dist/blocks.js:19
+#: dist/blocks.js:6987
+#: dist/blocks.js:7137
+#: dist/blocks.js:33468
 msgid "First Name"
 msgstr ""
 
 #: core/assets.php:44
 #: dist/blocks.js:8
 #: dist/blocks.js:19
+#: dist/blocks.js:6988
+#: dist/blocks.js:7138
+#: dist/blocks.js:33828
 msgid "Last Name"
 msgstr ""
 
@@ -230,16 +255,35 @@ msgstr ""
 msgid "This field"
 msgstr ""
 
+#: core/white-label.php:160
+#: core/white-label.php:181
+msgid "Permission denied."
+msgstr ""
+
+#: core/white-label.php:163
+#: core/white-label.php:184
+msgid "Nonce verification failed."
+msgstr ""
+
+#: core/white-label.php:170
+msgid "White label settings saved."
+msgstr ""
+
 #: includes/blocks/instagram-feed/block.php:16
 #: dist/blocks-placeholder.js:9
 #: dist/blocks.js:8
 #: dist/blocks.js:10
 #: dist/blocks.js:14
+#: dist/blocks.js:10537
+#: dist/blocks.js:10987
+#: dist/blocks.js:10997
+#: dist/blocks.js:11105
 msgid "Instagram Feed"
 msgstr ""
 
 #: includes/blocks/instagram-feed/block.php:17
 #: dist/blocks.js:14
+#: dist/blocks.js:10538
 msgid "This block allows you to display Instagram Feeds on your website."
 msgstr ""
 
@@ -250,12 +294,19 @@ msgstr ""
 #: includes/blocks/login/attributes.php:286
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:16707
+#: dist/blocks.js:34188
+#: dist/blocks.js:34432
+#: dist/blocks.js:34797
+#: dist/blocks.js:36167
 msgid "Password"
 msgstr ""
 
 #: includes/blocks/login/block.php:16
 #: dist/blocks-placeholder.js:10
 #: dist/blocks.js:6
+#: dist/blocks.js:16109
+#: dist/blocks.js:17261
 msgid "Login Form"
 msgstr ""
 
@@ -278,6 +329,8 @@ msgstr ""
 #: includes/blocks/loop-builder/block.php:16
 #: dist/blocks-placeholder.js:13
 #: dist/blocks.js:15
+#: dist/blocks.js:23398
+#: dist/blocks.js:30329
 msgid "Loop Builder"
 msgstr ""
 
@@ -288,11 +341,13 @@ msgstr ""
 #: includes/blocks/loop-category/block.php:14
 #: dist/blocks-placeholder.js:11
 #: dist/blocks.js:15
+#: dist/blocks.js:20924
 msgid "Category - Filter"
 msgstr ""
 
 #: includes/blocks/loop-category/block.php:15
 #: dist/blocks.js:15
+#: dist/blocks.js:20925
 msgid "Add category filters to your loop builder."
 msgstr ""
 
@@ -300,6 +355,7 @@ msgstr ""
 #: includes/extensions/query-loop.php:149
 #: dist/blocks-placeholder.js:14
 #: dist/blocks.js:15
+#: dist/blocks.js:26222
 msgid "Reset - Filter"
 msgstr ""
 
@@ -311,6 +367,7 @@ msgstr ""
 #: includes/extensions/query-loop.php:121
 #: dist/blocks-placeholder.js:15
 #: dist/blocks.js:15
+#: dist/blocks.js:26796
 msgid "Search - Filter"
 msgstr ""
 
@@ -321,6 +378,7 @@ msgstr ""
 #: includes/blocks/loop-sort/block.php:14
 #: dist/blocks-placeholder.js:16
 #: dist/blocks.js:15
+#: dist/blocks.js:28091
 msgid "Sorting - Filter"
 msgstr ""
 
@@ -332,6 +390,7 @@ msgstr ""
 #: includes/extensions/query-loop.php:107
 #: dist/blocks-placeholder.js:17
 #: dist/blocks.js:15
+#: dist/blocks.js:29006
 msgid "Wrapper"
 msgstr ""
 
@@ -383,6 +442,8 @@ msgstr ""
 #: dist/blocks-placeholder.js:18
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:33037
+#: dist/blocks.js:38418
 msgid "Registration Form"
 msgstr ""
 
@@ -390,7 +451,7 @@ msgstr ""
 msgid "This block lets you add a user register form."
 msgstr ""
 
-#: includes/extensions/dynamic-content/dynamic-content.php:696
+#: includes/extensions/dynamic-content/dynamic-content.php:697
 msgid "Empty Fields"
 msgstr ""
 
@@ -517,6 +578,11 @@ msgstr ""
 msgid "Page Not Found"
 msgstr ""
 
+#: includes/extensions/dynamic-content/helper.php:511
+#: includes/extensions/dynamic-content/source/posts.php:46
+msgid "There is no excerpt because this is a protected post."
+msgstr ""
+
 #: includes/extensions/popup-builder/spectra-pro-popup-builder.php:67
 msgid "404 Page"
 msgstr ""
@@ -637,11 +703,17 @@ msgstr ""
 #: includes/extensions/popup-builder/spectra-pro-popup-builder.php:529
 #: dist/blocks.js:15
 #: dist/blocks.js:23
+#: dist/blocks.js:8792
+#: dist/blocks.js:30754
 msgid "Exit Intent"
 msgstr ""
 
 #: includes/extensions/popup-builder/spectra-pro-popup-builder.php:532
 msgid "Custom Element"
+msgstr ""
+
+#: includes/extensions/popup-builder/spectra-pro-popup-builder.php:813
+msgid "Insufficient permissions."
 msgstr ""
 
 #: includes/extensions/query-loop.php:135
@@ -658,72 +730,94 @@ msgstr ""
 
 #: includes/extensions/query-loop.php:373
 #: dist/blocks.js:15
+#: dist/blocks.js:24876
+#: dist/blocks.js:25091
+#: dist/blocks.js:25554
+#: dist/blocks.js:25999
+#: dist/blocks.js:26353
 msgid "Search"
 msgstr ""
 
 #: includes/extensions/query-loop.php:460
 #: includes/extensions/query-loop.php:516
 #: dist/blocks.js:15
+#: dist/blocks.js:28367
 msgid "Sort by title (Z-A)"
 msgstr ""
 
 #: includes/extensions/query-loop.php:461
 #: includes/extensions/query-loop.php:517
 #: dist/blocks.js:15
+#: dist/blocks.js:28366
 msgid "Sort by title (A-Z)"
 msgstr ""
 
 #: includes/extensions/query-loop.php:462
 #: includes/extensions/query-loop.php:518
 #: dist/blocks.js:15
+#: dist/blocks.js:28368
 msgid "Sort by newest"
 msgstr ""
 
 #: includes/extensions/query-loop.php:463
 #: includes/extensions/query-loop.php:519
 #: dist/blocks.js:15
+#: dist/blocks.js:28369
 msgid "Sort by oldest"
 msgstr ""
 
 #: includes/extensions/query-loop.php:464
 #: includes/extensions/query-loop.php:520
 #: dist/blocks.js:15
+#: dist/blocks.js:28370
 msgid "Post ID descending"
 msgstr ""
 
 #: includes/extensions/query-loop.php:465
 #: includes/extensions/query-loop.php:521
 #: dist/blocks.js:15
+#: dist/blocks.js:28371
 msgid "Post ID ascending"
 msgstr ""
 
 #: includes/extensions/query-loop.php:466
 #: includes/extensions/query-loop.php:522
 #: dist/blocks.js:15
+#: dist/blocks.js:28372
 msgid "Modified last"
 msgstr ""
 
 #: includes/extensions/query-loop.php:467
 #: includes/extensions/query-loop.php:523
 #: dist/blocks.js:15
+#: dist/blocks.js:28373
 msgid "Modified recently"
 msgstr ""
 
 #: includes/extensions/query-loop.php:468
 #: includes/extensions/query-loop.php:524
 #: dist/blocks.js:15
+#: dist/blocks.js:28375
 msgid "Sort by author (Z-A)"
 msgstr ""
 
 #: includes/extensions/query-loop.php:469
 #: includes/extensions/query-loop.php:525
 #: dist/blocks.js:15
+#: dist/blocks.js:28374
 msgid "Sort by author (A-Z)"
 msgstr ""
 
 #: includes/extensions/query-loop.php:571
 #: includes/extensions/query-loop.php:841
 #: dist/blocks.js:15
+#: dist/blocks.js:21227
+#: dist/blocks.js:21232
+#: dist/blocks.js:21564
+#: dist/blocks.js:28243
+#: dist/blocks.js:28244
+#: dist/blocks.js:28248
+#: dist/blocks.js:28249
 msgid "Select"
 msgstr ""
 
@@ -748,2548 +842,3847 @@ msgstr ""
 msgid "Loop wrapper block not found."
 msgstr ""
 
-#: plugin-loader.php:203
+#: plugin-loader.php:204
 msgid "Activate the Spectra Plugin"
 msgstr ""
 
-#: plugin-loader.php:204
-msgid "Before you can use all the features of Spectra Pro, you need to activate the Spectra plugin first."
+#: plugin-loader.php:205
+msgid "Before you can use all the features of Spectra Legacy Pro, you need to activate the Spectra Legacy plugin first."
 msgstr ""
 
-#: plugin-loader.php:205
+#: plugin-loader.php:206
 msgid "Activate Now"
 msgstr ""
 
-#: plugin-loader.php:213
+#: plugin-loader.php:214
 msgid "Install and Activate the Spectra Plugin"
 msgstr ""
 
-#: plugin-loader.php:214
-msgid "Before you can use all the features of Spectra Pro, you need to install and activate the Spectra plugin first."
+#: plugin-loader.php:215
+msgid "Before you can use all the features of Spectra Legacy Pro, you need to install and activate the Spectra Legacy plugin first."
 msgstr ""
 
-#: plugin-loader.php:215
+#: plugin-loader.php:216
 msgid "Install Spectra"
 msgstr ""
 
-#: plugin-loader.php:238
-msgid "Spectra Pro is not working because you are using an old version of Spectra."
+#: plugin-loader.php:239
+msgid "Spectra Legacy Pro is not working because you are using an old version of Spectra Legacy."
 msgstr ""
 
-#: plugin-loader.php:239
+#: plugin-loader.php:240
 msgid "Update Spectra Now"
 msgstr ""
 
 #: blocks-config/spectra-pro-controls/proPreviewImage.js:3
 #: dist/blocks.js:6
+#: dist/blocks.js:1913
 msgid "Please add a preview image."
+msgstr ""
+
+#: dist/admin/white-label.js:263
+#: dist/admin/white-label.js:284
+#: dist/admin/white-label.js:170
+#: dist/admin/white-label.js:188
+msgid "Settings saved."
+msgstr ""
+
+#: dist/admin/white-label.js:287
+#: dist/admin/white-label.js:192
+msgid "Could not save settings."
+msgstr ""
+
+#: dist/admin/white-label.js:293
+#: dist/admin/white-label.js:196
+msgid "An error occurred."
+msgstr ""
+
+#: dist/admin/white-label.js:301
+#: dist/admin/white-label.js:206
+msgid "Agency Details"
+msgstr ""
+
+#: dist/admin/white-label.js:305
+#: dist/admin/white-label.js:210
+msgid "Agency author name"
+msgstr ""
+
+#: dist/admin/white-label.js:310
+#: dist/admin/white-label.js:216
+msgid "Agency author URL"
+msgstr ""
+
+#: dist/admin/white-label.js:316
+#: dist/admin/white-label.js:223
+msgid "Agency license link"
+msgstr ""
+
+#: dist/admin/white-label.js:320
+#: dist/admin/white-label.js:227
+msgid "Get license link will be displayed in the license form when the purchase key is expired/not valid."
+msgstr ""
+
+#: dist/admin/white-label.js:321
+#: dist/admin/white-label.js:236
+msgid "Spectra Plugin Branding"
+msgstr ""
+
+#: dist/admin/white-label.js:325
+#: dist/admin/white-label.js:351
+#: dist/admin/white-label.js:240
+#: dist/admin/white-label.js:277
+msgid "Plugin Name"
+msgstr ""
+
+#: dist/admin/white-label.js:330
+#: dist/admin/white-label.js:356
+#: dist/admin/white-label.js:246
+#: dist/admin/white-label.js:283
+msgid "Plugin Description"
+msgstr ""
+
+#: dist/admin/white-label.js:335
+#: dist/admin/white-label.js:252
+msgid "Plugin Screenshot URL"
+msgstr ""
+
+#: dist/admin/white-label.js:339
+#: dist/admin/white-label.js:256
+msgid "Shown as the banner image in the \"View details\" popup and in the Screenshots tab. Recommended size: 1200×900px."
+msgstr ""
+
+#: dist/admin/white-label.js:342
+#: dist/admin/white-label.js:260
+msgid "Plugin Icon URL"
+msgstr ""
+
+#: dist/admin/white-label.js:346
+#: dist/admin/white-label.js:264
+msgid "Shown as the logo in the plugin activation onboarding popup. Recommended size: 128×128px."
+msgstr ""
+
+#: dist/admin/white-label.js:347
+#: dist/admin/white-label.js:273
+msgid "Spectra Pro Plugin Branding"
+msgstr ""
+
+#: dist/admin/white-label.js:365
+#: dist/admin/white-label.js:297
+msgid "Saving…"
+msgstr ""
+
+#: dist/admin/white-label.js:365
+#: dist/admin/white-label.js:297
+msgid "Save"
+msgstr ""
+
+#: dist/admin/white-label.js:371
+#: dist/admin/white-label.js:307
+msgid "Enable White Label"
+msgstr ""
+
+#: dist/admin/white-label.js:373
+#: dist/admin/white-label.js:310
+msgid "White Label removes any links to Spectra website and changes the identity in the dashboard. This setting is mostly used by agencies and developers who are building websites for clients."
+msgstr ""
+
+#: dist/admin/white-label.js:379
+#: dist/admin/white-label.js:381
+#: dist/admin/white-label.js:388
+#: dist/admin/white-label.js:329
+#: dist/admin/white-label.js:332
+#: dist/admin/white-label.js:346
+msgid "White Label"
 msgstr ""
 
 #: dist/blocks-placeholder.js:12
 #: dist/blocks.js:8
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:7169
+#: dist/blocks.js:11842
+#: dist/blocks.js:12323
+#: dist/blocks.js:12823
+#: dist/blocks.js:23137
 msgid "Pagination"
 msgstr ""
 
 #. translators: abbreviation for units
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11256
+#: dist/blocks.js:11334
+#: dist/blocks.js:11412
+#: dist/blocks.js:16272
+#: dist/blocks.js:16351
+#: dist/blocks.js:16434
+#: dist/blocks.js:16493
+#: dist/blocks.js:35824
+#: dist/blocks.js:35902
+#: dist/blocks.js:35984
+#: dist/blocks.js:36043
 msgid "Preset 1"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11268
+#: dist/blocks.js:11346
+#: dist/blocks.js:11430
+#: dist/blocks.js:16284
+#: dist/blocks.js:16363
+#: dist/blocks.js:16451
+#: dist/blocks.js:16505
+#: dist/blocks.js:35836
+#: dist/blocks.js:35914
+#: dist/blocks.js:36001
+#: dist/blocks.js:36055
 msgid "Preset 2"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11280
+#: dist/blocks.js:11358
+#: dist/blocks.js:11451
+#: dist/blocks.js:16296
+#: dist/blocks.js:16375
+#: dist/blocks.js:16517
+#: dist/blocks.js:35848
+#: dist/blocks.js:35926
+#: dist/blocks.js:36067
 msgid "Preset 3"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11292
+#: dist/blocks.js:11370
+#: dist/blocks.js:11473
+#: dist/blocks.js:16308
+#: dist/blocks.js:16387
+#: dist/blocks.js:16529
+#: dist/blocks.js:35860
+#: dist/blocks.js:35938
+#: dist/blocks.js:36079
 msgid "Preset 4"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11304
+#: dist/blocks.js:11382
+#: dist/blocks.js:11492
+#: dist/blocks.js:16320
+#: dist/blocks.js:16399
+#: dist/blocks.js:16549
+#: dist/blocks.js:35872
+#: dist/blocks.js:35950
+#: dist/blocks.js:36099
 msgid "Preset 5"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11316
+#: dist/blocks.js:11394
+#: dist/blocks.js:11511
+#: dist/blocks.js:16332
+#: dist/blocks.js:16411
+#: dist/blocks.js:16569
+#: dist/blocks.js:35884
+#: dist/blocks.js:35962
+#: dist/blocks.js:36119
 msgid "Preset 6"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17265
 msgid "Username Placeholder"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17266
 msgid "Enter username placeholder"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17275
 msgid "Password Placeholder"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17276
 msgid "Enter password placeholder"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17285
 msgid "Forgot Password Label"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17286
 msgid "Enter forgot password label"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17296
+#: dist/blocks.js:38461
 msgid "Hide Icon"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17304
 msgid "Show Register Information"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17313
 msgid "Register Link"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17328
+#: dist/blocks.js:38498
 msgid "Overall Alignment"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12402
+#: dist/blocks.js:12513
+#: dist/blocks.js:17338
+#: dist/blocks.js:18477
+#: dist/blocks.js:21715
+#: dist/blocks.js:27064
+#: dist/blocks.js:28411
+#: dist/blocks.js:38362
+#: dist/blocks.js:38508
 msgid "Left"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12407
+#: dist/blocks.js:12518
+#: dist/blocks.js:17343
+#: dist/blocks.js:18482
+#: dist/blocks.js:21720
+#: dist/blocks.js:27069
+#: dist/blocks.js:28416
+#: dist/blocks.js:38367
+#: dist/blocks.js:38513
 msgid "Center"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12412
+#: dist/blocks.js:12523
+#: dist/blocks.js:17348
+#: dist/blocks.js:18487
+#: dist/blocks.js:21725
+#: dist/blocks.js:27074
+#: dist/blocks.js:28421
+#: dist/blocks.js:38372
+#: dist/blocks.js:38518
 msgid "Right"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17427
+#: dist/blocks.js:18749
+#: dist/blocks.js:37856
+#: dist/blocks.js:38827
 msgid "Success/Error Message"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17432
+#: dist/blocks.js:38832
 msgid "View Success Message"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17439
+#: dist/blocks.js:38839
 msgid "View Error Message"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17449
 msgid "Redirects"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17451
 msgid "Logged in Message"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17454
 msgid "The \"Logged In Message\" will be shown instead of this block on the frontend when the user visiting this page is already Logged In."
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17460
 msgid "Redirect After Login"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:14
+#: dist/blocks.js:2135
+#: dist/blocks.js:9008
+#: dist/blocks.js:17461
+#: dist/blocks.js:17473
 msgid "Enter URL"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17464
+#: dist/blocks.js:17476
 msgid "Default Redirect URL is homepage"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17472
 msgid "Redirect After Logout"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17489
+#: dist/blocks.js:37927
 msgid "Form Controls"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17491
+#: dist/blocks.js:37929
 msgid "Form Width"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12544
+#: dist/blocks.js:12750
+#: dist/blocks.js:12846
+#: dist/blocks.js:12891
+#: dist/blocks.js:12973
+#: dist/blocks.js:13162
+#: dist/blocks.js:13354
+#: dist/blocks.js:13399
+#: dist/blocks.js:17522
+#: dist/blocks.js:17630
+#: dist/blocks.js:18443
+#: dist/blocks.js:18951
+#: dist/blocks.js:18985
+#: dist/blocks.js:19022
+#: dist/blocks.js:21763
+#: dist/blocks.js:27123
+#: dist/blocks.js:28459
+#: dist/blocks.js:30384
+#: dist/blocks.js:31057
+#: dist/blocks.js:31074
+#: dist/blocks.js:37196
+#: dist/blocks.js:37579
+#: dist/blocks.js:37613
+#: dist/blocks.js:37964
+#: dist/blocks.js:38072
+#: dist/blocks.js:38328
 msgid "Pixel"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12758
+#: dist/blocks.js:12895
+#: dist/blocks.js:12981
+#: dist/blocks.js:13362
+#: dist/blocks.js:17526
+#: dist/blocks.js:17634
+#: dist/blocks.js:18955
+#: dist/blocks.js:19026
+#: dist/blocks.js:21767
+#: dist/blocks.js:21951
+#: dist/blocks.js:22040
+#: dist/blocks.js:27127
+#: dist/blocks.js:28463
+#: dist/blocks.js:37200
+#: dist/blocks.js:37583
+#: dist/blocks.js:37968
+#: dist/blocks.js:38076
 msgid "%"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:17530
+#: dist/blocks.js:17638
+#: dist/blocks.js:30396
+#: dist/blocks.js:37204
+#: dist/blocks.js:37972
+#: dist/blocks.js:38080
 msgid "em"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:13285
+#: dist/blocks.js:17537
+#: dist/blocks.js:18668
+#: dist/blocks.js:22055
+#: dist/blocks.js:27279
+#: dist/blocks.js:28606
+#: dist/blocks.js:37772
+#: dist/blocks.js:37979
 msgid "Padding"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:17607
+#: dist/blocks.js:21962
+#: dist/blocks.js:38049
 msgid "Row Gap"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17645
+#: dist/blocks.js:18077
+#: dist/blocks.js:18099
+#: dist/blocks.js:18121
+#: dist/blocks.js:18548
+#: dist/blocks.js:18570
+#: dist/blocks.js:37236
+#: dist/blocks.js:37260
+#: dist/blocks.js:37284
+#: dist/blocks.js:37649
+#: dist/blocks.js:37671
+#: dist/blocks.js:38087
 msgid "Background"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17829
+#: dist/blocks.js:37051
 msgid "Field Labels"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12619
+#: dist/blocks.js:13005
+#: dist/blocks.js:17831
+#: dist/blocks.js:18591
+#: dist/blocks.js:18812
+#: dist/blocks.js:21812
+#: dist/blocks.js:27176
+#: dist/blocks.js:28503
+#: dist/blocks.js:36911
+#: dist/blocks.js:37053
+#: dist/blocks.js:37693
 msgid "Typography"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:14
+#: dist/blocks.js:9126
+#: dist/blocks.js:12596
+#: dist/blocks.js:12775
+#: dist/blocks.js:12859
+#: dist/blocks.js:12933
+#: dist/blocks.js:13069
+#: dist/blocks.js:13181
+#: dist/blocks.js:17910
+#: dist/blocks.js:18019
+#: dist/blocks.js:18063
+#: dist/blocks.js:18538
+#: dist/blocks.js:18893
+#: dist/blocks.js:19054
+#: dist/blocks.js:36992
+#: dist/blocks.js:37134
+#: dist/blocks.js:37221
+#: dist/blocks.js:37639
+#: dist/blocks.js:38863
 msgid "Normal"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:14
+#: dist/blocks.js:9130
+#: dist/blocks.js:12600
+#: dist/blocks.js:12779
+#: dist/blocks.js:12863
+#: dist/blocks.js:12937
+#: dist/blocks.js:13073
+#: dist/blocks.js:13185
+#: dist/blocks.js:17914
+#: dist/blocks.js:18023
+#: dist/blocks.js:18067
+#: dist/blocks.js:18542
+#: dist/blocks.js:18897
+#: dist/blocks.js:19058
+#: dist/blocks.js:36996
+#: dist/blocks.js:37138
+#: dist/blocks.js:37225
+#: dist/blocks.js:37643
+#: dist/blocks.js:38867
 msgid "Hover"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:19
+#: dist/blocks.js:4150
+#: dist/blocks.js:17919
+#: dist/blocks.js:17930
+#: dist/blocks.js:18218
+#: dist/blocks.js:18557
+#: dist/blocks.js:18579
+#: dist/blocks.js:18903
+#: dist/blocks.js:18916
+#: dist/blocks.js:37002
+#: dist/blocks.js:37024
+#: dist/blocks.js:37144
+#: dist/blocks.js:37157
+#: dist/blocks.js:37384
+#: dist/blocks.js:37658
+#: dist/blocks.js:37680
 msgid "Text"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:17941
+#: dist/blocks.js:22126
+#: dist/blocks.js:27350
+#: dist/blocks.js:28677
 msgid "Margin"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:19
+#: dist/blocks.js:4149
+#: dist/blocks.js:6379
+#: dist/blocks.js:6709
+#: dist/blocks.js:18014
 msgid "Link"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:11803
+#: dist/blocks.js:13202
+#: dist/blocks.js:13246
+#: dist/blocks.js:18029
+#: dist/blocks.js:18042
+#: dist/blocks.js:19075
+#: dist/blocks.js:19119
+#: dist/blocks.js:38884
+#: dist/blocks.js:38928
 msgid "Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18058
+#: dist/blocks.js:37216
 msgid "Input Fields"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18071
+#: dist/blocks.js:37229
 msgid "Active"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:18086
+#: dist/blocks.js:18108
+#: dist/blocks.js:18130
+#: dist/blocks.js:27089
+#: dist/blocks.js:27143
+#: dist/blocks.js:29188
+#: dist/blocks.js:29348
+#: dist/blocks.js:29463
+#: dist/blocks.js:29521
+#: dist/blocks.js:29591
+#: dist/blocks.js:29735
+#: dist/blocks.js:33384
+#: dist/blocks.js:33734
+#: dist/blocks.js:34095
+#: dist/blocks.js:34568
+#: dist/blocks.js:34928
+#: dist/blocks.js:35565
+#: dist/blocks.js:37246
+#: dist/blocks.js:37270
+#: dist/blocks.js:37294
 msgid "Placeholder"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18142
+#: dist/blocks.js:37307
 msgid "Input Typography"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18236
+#: dist/blocks.js:37403
 msgid "Input Padding"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18307
+#: dist/blocks.js:37474
 msgid "Checkbox Size"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18319
+#: dist/blocks.js:37486
 msgid "Checkbox Background"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18328
+#: dist/blocks.js:37495
 msgid "Check Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18337
+#: dist/blocks.js:37504
 msgid "Checkbox Border Width"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18349
+#: dist/blocks.js:37516
 msgid "Checkbox Border Radius"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18361
+#: dist/blocks.js:37528
 msgid "Checkbox Border Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18370
+#: dist/blocks.js:37537
 msgid "Enable Checkbox Glow"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18379
+#: dist/blocks.js:37546
 msgid "Checkbox Glow Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18393
+#: dist/blocks.js:18532
 msgid "Login Button"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18395
+#: dist/blocks.js:38280
 msgid "Button Icon"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18402
+#: dist/blocks.js:38287
 msgid "Icon Position"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18411
+#: dist/blocks.js:38296
 msgid "Before Text"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18415
+#: dist/blocks.js:38300
 msgid "After Text"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18420
+#: dist/blocks.js:38305
 msgid "Icon Spacing"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:18447
+#: dist/blocks.js:18959
+#: dist/blocks.js:19030
+#: dist/blocks.js:21771
+#: dist/blocks.js:27131
+#: dist/blocks.js:28467
+#: dist/blocks.js:37587
+#: dist/blocks.js:38332
 msgid "EM"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12503
+#: dist/blocks.js:18457
+#: dist/blocks.js:21696
+#: dist/blocks.js:27045
+#: dist/blocks.js:28392
+#: dist/blocks.js:38342
 msgid "Alignment"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:7744
+#: dist/blocks.js:18492
+#: dist/blocks.js:38377
 msgid "Full"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18499
+#: dist/blocks.js:19007
 msgid "Size"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
 #: dist/blocks.js:17
+#: dist/blocks.js:6578
+#: dist/blocks.js:6776
+#: dist/blocks.js:18508
+#: dist/blocks.js:31120
+#: dist/blocks.js:38393
+#: dist/blocks.js:38625
 msgid "Default"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18512
+#: dist/blocks.js:38397
 msgid "Small"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:7752
+#: dist/blocks.js:18516
+#: dist/blocks.js:38401
 msgid "Medium"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:7760
+#: dist/blocks.js:18520
+#: dist/blocks.js:38405
 msgid "Large"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18524
+#: dist/blocks.js:38409
 msgid "Extra Large"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18751
+#: dist/blocks.js:37858
 msgid "Success Border Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18760
+#: dist/blocks.js:37867
 msgid "Success Background"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18769
+#: dist/blocks.js:37876
 msgid "Success Text"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18779
+#: dist/blocks.js:37886
 msgid "Error Border Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18788
+#: dist/blocks.js:37895
 msgid "Error Background"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18797
+#: dist/blocks.js:37904
 msgid "Error Text"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:13176
+#: dist/blocks.js:13198
+#: dist/blocks.js:13242
+#: dist/blocks.js:19049
+#: dist/blocks.js:19071
+#: dist/blocks.js:19115
+#: dist/blocks.js:38858
+#: dist/blocks.js:38880
+#: dist/blocks.js:38924
 msgid "Box Shadow"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:13207
+#: dist/blocks.js:13251
+#: dist/blocks.js:19080
+#: dist/blocks.js:19124
+#: dist/blocks.js:38889
+#: dist/blocks.js:38933
 msgid "Horizontal"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:13212
+#: dist/blocks.js:13256
+#: dist/blocks.js:19085
+#: dist/blocks.js:19129
+#: dist/blocks.js:38894
+#: dist/blocks.js:38938
 msgid "Vertical"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:13217
+#: dist/blocks.js:13261
+#: dist/blocks.js:19090
+#: dist/blocks.js:19134
+#: dist/blocks.js:38899
+#: dist/blocks.js:38943
 msgid "Blur"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:13222
+#: dist/blocks.js:13266
+#: dist/blocks.js:19095
+#: dist/blocks.js:19139
+#: dist/blocks.js:38904
+#: dist/blocks.js:38948
 msgid "Spread"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12484
+#: dist/blocks.js:13227
+#: dist/blocks.js:13271
+#: dist/blocks.js:19100
+#: dist/blocks.js:19144
+#: dist/blocks.js:31008
+#: dist/blocks.js:38909
+#: dist/blocks.js:38953
 msgid "Position"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17360
+#: dist/blocks.js:38529
 msgid "Google reCAPTCHA"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17362
+#: dist/blocks.js:38531
 msgid "P.S. Note that If you are using two forms on the same page with the different reCAPTCHA versions (V2 checkbox and V3), it will create conflicts between the versions. Kindly avoid using different versions on same page. "
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17368
 msgid "Enable reCAPTCHA"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17375
+#: dist/blocks.js:38548
 msgid "Please configure the Google reCAPTCHA Site & Secret key from"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17386
+#: dist/blocks.js:38559
 msgid "Select Version"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17396
+#: dist/blocks.js:38569
 msgid "V2"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:17401
+#: dist/blocks.js:38574
 msgid "V3"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18934
+#: dist/blocks.js:37562
 msgid "Input Fields Icon"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18936
+#: dist/blocks.js:37564
 msgid "Icon Size"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18965
+#: dist/blocks.js:37593
 msgid "Icon Color"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
+#: dist/blocks.js:18974
+#: dist/blocks.js:31155
+#: dist/blocks.js:37602
 msgid "Border Width"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18991
+#: dist/blocks.js:37619
 msgid "Border Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:19005
 msgid "Eye Icon"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:19036
 msgid "Password Eye Color"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:18810
 msgid "Register Information"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16650
 msgid "This is an example success message."
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16658
 msgid "Error"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16659
 msgid ": This is an example error message."
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:19
+#: dist/blocks.js:6986
+#: dist/blocks.js:16690
+#: dist/blocks.js:35294
+#: dist/blocks.js:36165
 msgid "Username"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16752
 msgid "Remember Me"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16771
 msgid "Login"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16790
 msgid "Do not have an account?"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
+#: dist/blocks.js:16113
+#: dist/blocks.js:16797
+#: dist/blocks.js:36319
 msgid "login"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16110
 msgid "This block lets you add Login functionality."
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16114
 msgid "admin login"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:14
 #: dist/blocks.js:15
+#: dist/blocks.js:10545
+#: dist/blocks.js:16115
+#: dist/blocks.js:20929
+#: dist/blocks.js:23142
+#: dist/blocks.js:23402
+#: dist/blocks.js:26227
+#: dist/blocks.js:26801
+#: dist/blocks.js:28096
+#: dist/blocks.js:29011
 msgid "uag"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16116
 msgid "frontend login"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16117
 msgid "user login"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:16118
 msgid "custom login"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38423
 msgid "New User Role"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38432
 msgid "Choosing 'Select' sets the default role for new users, as configured in WordPress Settings - General - New User Default Role."
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38444
 msgid "To adjust the \"New User Registration Role\", please contact your site administrator."
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38454
 msgid "Hide Label"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38474
 msgid "Show Login Information"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38483
 msgid "Login Link"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:37633
+#: dist/blocks.js:38278
 msgid "Register Button"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38384
 msgid "Button Size"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38588
 msgid "After Registration Actions"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:14
+#: dist/blocks.js:2110
+#: dist/blocks.js:38591
 msgid "Redirect"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38592
 msgid "Auto Login"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38593
 msgid "Send Email"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:14
+#: dist/blocks.js:2134
+#: dist/blocks.js:38603
 msgid "Redirect URL"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38617
+#: dist/blocks.js:38645
 msgid "Email Template"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:15
 #: dist/blocks.js:17
+#: dist/blocks.js:6584
+#: dist/blocks.js:6780
+#: dist/blocks.js:31037
+#: dist/blocks.js:38629
 msgid "Custom"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38641
 msgid "Customize Email Template"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38651
 msgid "Subject"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38660
 msgid "Message"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38661
 msgid "HTML Supported"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38676
 msgid "Note:"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38677
 msgid "If you wish to send System Generated Password in the email content, use shortcode -"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38686
 msgid "Send As"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38694
 msgid "HTML"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38698
 msgid "Plain"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:23
+#: dist/blocks.js:8682
+#: dist/blocks.js:38707
 msgid "Make sure to update your post for changes to take effect."
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:23
+#: dist/blocks.js:8685
+#: dist/blocks.js:38713
 msgid "Return To Post"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38729
 msgid "Validation Messages"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38731
 msgid "Invalid Email"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38740
 msgid "Email is missing"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38749
 msgid "Already Used Email"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38758
 msgid "Invalid Username"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38767
 msgid "Username already in use"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38776
 msgid "Invalid Password"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38785
 msgid "Invalid Password Confirmed"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38794
 msgid "Terms & Condition Error"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38803
 msgid "Other Errors"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38812
 msgid "Successful Registration"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38846
 msgid "View Field Error Message"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38537
 msgid "Enable reCAPTCHA "
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:38554
 msgid "here"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:37173
 msgid "Label Bottom Margin"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:36909
 msgid "Login Information"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:37011
+#: dist/blocks.js:37033
 msgid "Link Text"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:37913
 msgid "Field Error Text"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:36163
 msgid "Register New Account"
 msgstr ""
 
 #: dist/blocks.js:6
 #: dist/blocks.js:8
 #: dist/blocks.js:19
+#: dist/blocks.js:6990
+#: dist/blocks.js:7141
+#: dist/blocks.js:33114
+#: dist/blocks.js:33255
+#: dist/blocks.js:36166
 msgid "Email"
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:36222
 msgid "This message will appear when everything worked fine."
 msgstr ""
 
 #: dist/blocks.js:6
+#: dist/blocks.js:36229
 msgid "This message will appear when something wrong is happening."
 msgstr ""
 
 #. translators: %1$s: anchor tag start, %2$s: anchor tag end.
 #: dist/blocks.js:8
+#: dist/blocks.js:36260
 msgid "To use Registration Form on your site, please enable the \"%1$sAnyone Can Register%2$s\" setting from Dashboard -> Settings -> General -> Membership."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:36294
 msgid "Register"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:36312
 msgid "Already have an account?"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33038
 msgid "This block lets you add Registration functionality."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33041
 msgid "register"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33042
 msgid "admin register"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:14
+#: dist/blocks.js:10546
+#: dist/blocks.js:33043
 msgid "spectra"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33044
 msgid "frontend register"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33045
 msgid "user register"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33046
 msgid "custom register"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33393
+#: dist/blocks.js:33743
+#: dist/blocks.js:34104
+#: dist/blocks.js:34577
+#: dist/blocks.js:34937
+#: dist/blocks.js:35574
 msgid "Icon"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33749
+#: dist/blocks.js:34110
+#: dist/blocks.js:35219
+#: dist/blocks.js:35580
 msgid "Required"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:19
+#: dist/blocks.js:7136
+#: dist/blocks.js:33602
+#: dist/blocks.js:33962
+#: dist/blocks.js:35433
 msgid "Name"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33277
+#: dist/blocks.js:33295
+#: dist/blocks.js:33625
+#: dist/blocks.js:33643
+#: dist/blocks.js:33985
+#: dist/blocks.js:34003
+#: dist/blocks.js:34455
+#: dist/blocks.js:34474
+#: dist/blocks.js:34819
+#: dist/blocks.js:34837
+#: dist/blocks.js:35148
+#: dist/blocks.js:35455
+#: dist/blocks.js:35473
 msgid "This is an example error message."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33469
 msgid "This block helps to add First Name field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33829
 msgid "This block helps to add Last Name field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:33115
 msgid "This block helps to add Email field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:34189
 msgid "This block helps to add Password field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:34656
 msgid "Re-Enter Password"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:34657
 msgid "This block helps to add Re-Enter Password field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:35295
 msgid "This block helps to add Username field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:35139
 msgid "Terms and Conditions notice."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:35005
 msgid "Terms & Condition"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:35006
 msgid "This block helps to add Terms & Condtions field."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11802
+#: dist/blocks.js:11815
 msgid "Background Color"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11808
+#: dist/blocks.js:12049
 msgid "Overlay Color"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11812
 msgid "Bar Color"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11819
+#: dist/blocks.js:11829
 msgid "Grayscale Amount"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11822
+#: dist/blocks.js:11832
 msgid "Sepia Amount"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11825
+#: dist/blocks.js:11835
 msgid "Effect Amount"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11839
+#: dist/blocks.js:12169
 msgid "Carousel"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11973
+#: dist/blocks.js:12100
+#: dist/blocks.js:12789
 msgid "Text Color"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12007
 msgid "Blur Amount"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12022
 msgid "Effect"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:23
+#: dist/blocks.js:8005
+#: dist/blocks.js:12030
 msgid "None"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12034
 msgid "Grayscale"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12038
 msgid "Sepia"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12124
 msgid "Presets"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12137
+#: dist/blocks.js:21579
+#: dist/blocks.js:25881
 msgid "Layout"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12139
 msgid "User"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:6883
+#: dist/blocks.js:12153
+#: dist/blocks.js:12450
+#: dist/blocks.js:21555
 msgid "Type"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12161
 msgid "Grid"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12165
 msgid "Masonry"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12175
 msgid "The masonry layout will appear as a grid in the editor for FSE themes, but will appear as masonry in the frontend."
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12183
 msgid "Columns"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12204
 msgid "Total Posts"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12218
 msgid "Offset Posts by"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12231
 msgid "Open Instagram on Click"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12246
 msgid "Starting Post"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12257
 msgid "This setting is reflected on the front-end"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12260
 msgid "Transition Speed (ms)"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12272
 msgid "Crop Images to Squares"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12277
 msgid "Infinite Carousel"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12282
 msgid "Display Dots"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12287
 msgid "Display Arrows"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12292
 msgid "Autoplay"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12299
 msgid "Autoplay Speed (ms)"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12311
 msgid "Pause on Hover"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12345
 msgid "Posts Per Page"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12361
 msgid "Pagination Type"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12369
 msgid "Loader"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:12373
+#: dist/blocks.js:21572
 msgid "Button"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12381
 msgid "Button Text"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12392
 msgid "Button Alignment"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:7733
+#: dist/blocks.js:12429
+#: dist/blocks.js:12617
 msgid "Caption"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12431
 msgid "Display Captions"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12438
 msgid "Max Length (Characters)"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11947
+#: dist/blocks.js:11957
 msgid "Overlay"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11951
+#: dist/blocks.js:11961
 msgid "Bar Over Image"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11965
 msgid "Bar Outside Image"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:23
+#: dist/blocks.js:8573
+#: dist/blocks.js:12461
 msgid "Visibility"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12492
 msgid "Above"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12496
 msgid "Below"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12529
 msgid "Gap"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12548
+#: dist/blocks.js:12754
+#: dist/blocks.js:12850
+#: dist/blocks.js:12977
+#: dist/blocks.js:13166
+#: dist/blocks.js:13358
+#: dist/blocks.js:13403
 msgid "Em"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12561
 msgid "Instagram Post"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12563
 msgid "Enable Hover Zoom"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12570
 msgid "Zoom Type"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12578
 msgid "Zoom In"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12582
 msgid "Zoom Out"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12588
 msgid "Enable Blur Overlay"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12681
 msgid "Caption Padding"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12765
 msgid "Hover Colors"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12823
 msgid "Arrows & Dots"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12831
+#: dist/blocks.js:12958
 msgid "Top Margin"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12876
 msgid "Arrow Position"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12901
 msgid "Arrow Size"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12916
 msgid "Dot Position"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:12989
 msgid "Loader Size"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:13093
 msgid "Button Padding"
 msgstr ""
 
 #: dist/blocks.js:8
 #: dist/blocks.js:15
+#: dist/blocks.js:13282
+#: dist/blocks.js:21912
+#: dist/blocks.js:27276
+#: dist/blocks.js:28603
 msgid "Spacing"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:13368
 msgid "Gap Between Posts"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11109
 msgid "Select a user and you're all good to go!"
 msgstr ""
 
 #: dist/blocks.js:8
+#: dist/blocks.js:11111
 msgid "Select an Instagram User:"
 msgstr ""
 
 #. translators: %1$s: anchor tag start, %2$s: anchor tag end.
 #: dist/blocks.js:10
+#: dist/blocks.js:11125
 msgid "Link an Instagram account from the %1$sSpectra Dashboard%2$s!"
 msgstr ""
 
 #: dist/blocks.js:10
+#: dist/blocks.js:10989
 msgid "No posts to display…"
 msgstr ""
 
 #. translators: %1$s: Instagram username.
 #: dist/blocks.js:12
+#: dist/blocks.js:11002
 msgid "@%1$s has been unlinked or disabled for Security Reasons."
 msgstr ""
 
 #. translators: %1$s: anchor tag start, %2$s: anchor tag end.
 #: dist/blocks.js:14
+#: dist/blocks.js:11010
 msgid "Please relink the account from the %1$sSpectra Dashboard%2$s."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:10542
 msgid "instagram"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:10543
 msgid "feed"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:10544
 msgid "ig"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:10547
 msgid "social"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:10548
 msgid "media"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2264
 msgid "Create a unique Campaign ID to sync multiple countdown timers across your website."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2269
 msgid "IMPORTANT: All synced countdown timers must have the same end time. "
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2287
 msgid "Timer Type"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2288
 msgid "Choose the type of countdown timer to display."
 msgstr ""
 
 #: dist/blocks.js:14
 #: dist/blocks.js:15
+#: dist/blocks.js:2306
+#: dist/blocks.js:25936
 msgid "Date"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2310
 msgid "Evergreen"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2318
 msgid "Days"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2336
 msgid "Hours"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2354
 msgid "Minutes"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2372
 msgid "Campaign ID"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2383
 msgid "Reset after (Days)"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2384
 msgid "Number of days to wait until the evergreen is reset for visitors"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2102
 msgid "Keep"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2106
 msgid "Hide"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2114
 msgid "Replace"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2120
 msgid "Expiry Settings"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2123
 msgid "Expiry Action"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2129
 msgid "For a better editing experience, expiry options work only on frontend."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2140
 msgid "By default, this option redirects user to the homepage."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2152
 msgid "Reload Required"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2156
 msgid "Recommended: Expired content is only rendered after reload when countdown expires."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2157
 msgid "Expired content is rendered but visibly hidden until countdown expires."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2165
 msgid "Automatically Reload"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2426
+#: dist/blocks.js:2427
 msgid "Live"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:2432
+#: dist/blocks.js:2433
 msgid "Expired"
 msgstr ""
 
 #: dist/blocks.js:14
 #: dist/blocks.js:15
+#: dist/blocks.js:25965
+#: dist/blocks.js:40122
 msgid "Content"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40124
 msgid "Navigation Slug"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40240
 msgid "Enable Hash Navigation"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40247
 msgid "Directly navigate to a slide from the URL with the slide navigation slug. Set the slide slug by clicking on the child slide blocks."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40253
 msgid "Custom Navigation"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40283
 msgid "You can use the above classes to create your custom links to navigate the slider."
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40320
 msgid "Slides Per View"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:40343
 msgid "Gap Between Slides"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:9135
+#: dist/blocks.js:9146
 msgid "Linked Caption Color"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:8988
 msgid "Lightbox Caption URL"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:8989
 msgid "Custom URL"
 msgstr ""
 
 #: dist/blocks.js:14
+#: dist/blocks.js:9027
 msgid "Open Link in New Tab"
 msgstr ""
 
 #: dist/blocks.js:14
 #: dist/blocks.js:15
+#: dist/blocks.js:9054
+#: dist/blocks.js:23198
+#: dist/blocks.js:23906
+#: dist/blocks.js:24192
+#: dist/blocks.js:24587
+#: dist/blocks.js:24777
+#: dist/blocks.js:25262
+#: dist/blocks.js:25455
 msgid "Previous"
 msgstr ""
 
 #: dist/blocks.js:14
 #: dist/blocks.js:15
+#: dist/blocks.js:9057
+#: dist/blocks.js:23245
+#: dist/blocks.js:23953
+#: dist/blocks.js:24239
+#: dist/blocks.js:24634
+#: dist/blocks.js:24824
+#: dist/blocks.js:25309
+#: dist/blocks.js:25502
 msgid "Next"
 msgstr ""
 
 #. Translators: Modal ID.
 #: dist/blocks.js:15
+#: dist/blocks.js:30664
 msgid "Modal Placeholder - ID %1$s"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30669
 msgid "Click here to edit modal settings. This text will not be visible in the frontend."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30631
+#: dist/blocks.js:31021
 msgid "Top Left"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30634
+#: dist/blocks.js:31025
 msgid "Top Right"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30637
 msgid "Window - Top Left"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30640
 msgid "Window - Top Right"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30959
 msgid "Modal Content"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30961
 msgid "Open Modal as a"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30970
 msgid "Popup"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30974
 msgid "Left Off-Canvas"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30978
 msgid "Right Off-Canvas"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30984
 msgid "Appear Effect"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30993
 msgid "Default Effect"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30997
 msgid "Scale"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31001
 msgid "Slide In"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31017
 msgid "Centered"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31029
 msgid "Bottom Left"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31033
 msgid "Bottom Right"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31046
 msgid "Horizontal Offset"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31063
 msgid "Vertical Offset"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31101
 msgid "Icon Background Color"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31101
 msgid "Icon Border Color"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31111
 msgid "View"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31124
 msgid "Stacked"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31128
 msgid "Framed"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31134
 msgid "Shape"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31143
 msgid "Circle"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:31147
 msgid "Square"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30845
 msgid "Trigger options are not available for custom triggers (Custom Class, Custom ID and Automatic)."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30713
 msgid "Custom Class"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30714
 msgid "Add your custom class without the dot. e.g: my-class. To edit the Modal content, please add this class to the desired trigger element and initialize modal from it."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30733
 msgid "Custom ID"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30734
 msgid "Add your custom id without the Pound key. e.g: my-id. This trigger works in the front-end only - add this id to the desired trigger element."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30763
 msgid "Display After Seconds"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30773
 msgid "Number of Seconds"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30786
 msgid "Enable Cookies"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30797
 msgid "Set Cookies on"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30798
 msgid "Choose an action on which you want to set cookies to hide the popup for number of days."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30810
 msgid "Close Action"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30814
 msgid "Page Refresh"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30819
 msgid "Hide for number of days"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23376
 msgid "No post found!"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25883
 msgid "Posts per page"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25896
 msgid "Posts offset"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25909
 msgid "Order"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25918
 msgid "Ascending"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25922
 msgid "Descending"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25927
 msgid "Order by"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7731
+#: dist/blocks.js:25940
 msgid "Title"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:7133
+#: dist/blocks.js:7159
+#: dist/blocks.js:7190
+#: dist/blocks.js:25944
 msgid "Author"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25948
 msgid "Last modified"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25952
 msgid "If Posts Not Found"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25955
 msgid "Display Message"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6076
+#: dist/blocks.js:6111
+#: dist/blocks.js:6134
+#: dist/blocks.js:25967
 msgid "Post Type"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25976
 msgid "Sticky posts"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21657
+#: dist/blocks.js:25985
+#: dist/blocks.js:26022
+#: dist/blocks.js:26068
+#: dist/blocks.js:26113
 msgid "Include"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21661
+#: dist/blocks.js:25989
+#: dist/blocks.js:26026
+#: dist/blocks.js:26072
+#: dist/blocks.js:26117
 msgid "Exclude"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25993
 msgid "Only"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25996
 msgid "Choose whether to show sticky posts in the loop. Sticky posts will be visible only on frontend"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:26001
 msgid "Add keywords required in posts."
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:6686
+#: dist/blocks.js:21637
+#: dist/blocks.js:26013
 msgid "Taxonomy"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:26059
 msgid "Posts"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:26104
 msgid "Authors"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23558
 msgid "Choose Layout"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23743
 msgid "Variation 1"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23223
+#: dist/blocks.js:23931
+#: dist/blocks.js:24217
+#: dist/blocks.js:24612
+#: dist/blocks.js:24802
+#: dist/blocks.js:25287
+#: dist/blocks.js:25480
 msgid "1 2 … 6 7 8"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23988
 msgid "Variation 2"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21139
+#: dist/blocks.js:24066
 msgid "All"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21147
+#: dist/blocks.js:24074
 msgid "Categories"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:24274
 msgid "Variation 3"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:24487
+#: dist/blocks.js:26268
 msgid "Reset"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:24669
 msgid "Variation 4"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:24906
+#: dist/blocks.js:25121
+#: dist/blocks.js:25584
 msgid "Blog Categories"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:24950
+#: dist/blocks.js:25163
+#: dist/blocks.js:25628
 msgid "Reset Filters"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25001
 msgid "Variation 5"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25061
+#: dist/blocks.js:27639
 msgid "Sort"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25348
 msgid "Variation 6"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:25679
+#: dist/blocks.js:29855
 msgid "Create from Scratch"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23399
 msgid "Build a post loop using advanced query parameters."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23402
 msgid "posts"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23402
 msgid "query block"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23402
 msgid "loop builder"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30310
 msgid "Layout Spacing"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30312
 msgid "For more post-related configuration, select the"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30332
 msgid "parent block."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30338
 msgid "Number Of Columns"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:22005
+#: dist/blocks.js:30359
 msgid "Column Gap"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30388
 msgid "Percent"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30392
 msgid "Rem"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30155
 msgid "Choose variation"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:30121
 msgid "No results found."
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:4185
+#: dist/blocks.js:4833
+#: dist/blocks.js:29167
+#: dist/blocks.js:40546
 msgid "Loading…"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29172
 msgid "Portrait Layout 1"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29271
+#: dist/blocks.js:29664
 msgid "Read More"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29324
 msgid "Portrait Layout 2"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29504
 msgid "Landscape Layout"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29719
 msgid "Boxed Layout"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29007
 msgid "Loop Builder wrapper block has basic row column settings."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:29012
 msgid "loop builder wrapper"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21732
+#: dist/blocks.js:27092
+#: dist/blocks.js:28428
 msgid "Width"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21784
+#: dist/blocks.js:27141
+#: dist/blocks.js:28477
 msgid "Colors"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:27152
 msgid "Search Text"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:27161
 msgid "Above settings will apply to the search text enter by user."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21802
+#: dist/blocks.js:27167
+#: dist/blocks.js:28494
 msgid "Field"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21899
+#: dist/blocks.js:27263
+#: dist/blocks.js:28590
 msgid "Border"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:26797
 msgid "Loop Builder - Search filter allows user to search posts in the loop."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:26802
 msgid "loop builder search"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:28381
 msgid "Short By"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:28479
 msgid "Sort Text"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:28488
 msgid "Above settings will apply to the sort text."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:28092
 msgid "Loop Builder - Sorting filter allows user to sort posts in the loop."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:28097
 msgid "loop builder sorting"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:26223
 msgid "Loop Builder - Reset filter allows user to reset the loop filter."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:20930
+#: dist/blocks.js:26228
 msgid "loop builder reset"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21501
 msgid "Select Taxonomy"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21521
 msgid "Product Category"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:6679
+#: dist/blocks.js:21546
 msgid "Data Not Found!"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21786
 msgid "Category Text"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21795
 msgid "The above settings will be applied to the text of the categories."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21916
 msgid "Gap in Between"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21947
+#: dist/blocks.js:21993
+#: dist/blocks.js:22036
 msgid "PX"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21955
+#: dist/blocks.js:21997
+#: dist/blocks.js:22044
 msgid "VW"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21553
 msgid "Query"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21568
 msgid "CheckBox"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21598
 msgid "Stack"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21602
 msgid "Inline"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21610
 msgid "Show Posts Count"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21619
 msgid "Show Empty Taxonomy"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21628
 msgid "Show Children"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21674
+#: dist/blocks.js:21686
 msgid "To view child categories (sub-categories) of the selected taxonomy, enable the \"Show Children\" toggle."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:22210
 msgid "For the styling options please select the Buttons Block."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21169
 msgid "Placeholder 1"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21170
 msgid "Placeholder 2"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:21171
 msgid "Placeholder 3"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:20762
 msgid "Checkbox Title"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:20772
 msgid "Option Name 1"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:20773
 msgid "Option Value 1"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23138
 msgid "Loop Builder - Pagination block allows user to paginate the loop."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:23143
 msgid "loop builder pagination"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7732
 msgid "Alt"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7734
 msgid "Description"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7735
 msgid "File URL"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7736
+#: dist/blocks.js:7739
 msgid "Attachment URL"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7748
 msgid "Thumbnail"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:7756
 msgid "Medium Large"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5747
 msgid "Image Size"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:17
 #: dist/blocks.js:19
+#: dist/blocks.js:5748
+#: dist/blocks.js:5959
+#: dist/blocks.js:6276
+#: dist/blocks.js:6478
+#: dist/blocks.js:6554
+#: dist/blocks.js:6569
+#: dist/blocks.js:6641
+#: dist/blocks.js:6687
+#: dist/blocks.js:6752
+#: dist/blocks.js:6767
+#: dist/blocks.js:6884
+#: dist/blocks.js:7028
+#: dist/blocks.js:7370
+#: dist/blocks.js:7425
+#: dist/blocks.js:7464
 msgid "Choose"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5765
 msgid "Fallback Image"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5776
+#: dist/blocks.js:5819
+#: dist/blocks.js:5876
 msgid "Fallback"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5786
+#: dist/blocks.js:5829
+#: dist/blocks.js:5886
 msgid "Redirect to this link if no dynamic link is found."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5787
+#: dist/blocks.js:5830
+#: dist/blocks.js:5887
 msgid "Show this text if no dynamic data is found."
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5793
 msgid "Advanced"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5796
+#: dist/blocks.js:5853
 msgid "Before"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5807
+#: dist/blocks.js:5864
 msgid "After"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:5836
+#: dist/blocks.js:5893
 msgid "Character Length"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6072
+#: dist/blocks.js:6107
+#: dist/blocks.js:6130
 msgid "Current Post"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6080
+#: dist/blocks.js:6115
+#: dist/blocks.js:6138
 msgid "Archive"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6084
 msgid "Archive Description"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6088
+#: dist/blocks.js:6118
+#: dist/blocks.js:6141
 msgid "Archive Custom Field"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6089
 msgid "Archive Title"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6093
+#: dist/blocks.js:6122
+#: dist/blocks.js:6145
 msgid "Site"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6096
 msgid "Site Tagline"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6097
 msgid "Site Title"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6098
 msgid "Request Parameter"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:6099
+#: dist/blocks.js:6942
 msgid "Shortcode"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6100
 msgid "User Custom Field - Current User"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6124
+#: dist/blocks.js:6147
 msgid "Site Logo URL"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:5930
+#: dist/blocks.js:6229
+#: dist/blocks.js:6415
+#: dist/blocks.js:6976
+#: dist/blocks.js:7014
 msgid "Manual"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:5932
+#: dist/blocks.js:6231
+#: dist/blocks.js:6417
+#: dist/blocks.js:6978
 msgid "Custom Input"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:5946
+#: dist/blocks.js:6246
+#: dist/blocks.js:6255
+#: dist/blocks.js:6462
+#: dist/blocks.js:7005
 msgid "Custom Fields"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:6275
+#: dist/blocks.js:6477
+#: dist/blocks.js:7027
 msgid "Custom Field"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:19
+#: dist/blocks.js:6298
+#: dist/blocks.js:6500
+#: dist/blocks.js:7042
 msgid "Custom Meta Key"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6553
 msgid "Date Type"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:17
+#: dist/blocks.js:6563
+#: dist/blocks.js:6761
 msgid "Post Published"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:17
+#: dist/blocks.js:6564
+#: dist/blocks.js:6762
 msgid "Post Modified"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6568
 msgid "Date Format"
 msgstr ""
 
 #: dist/blocks.js:15
+#: dist/blocks.js:6583
 msgid "Human Readable"
 msgstr ""
 
 #: dist/blocks.js:15
 #: dist/blocks.js:17
+#: dist/blocks.js:6591
+#: dist/blocks.js:6787
 msgid "Custom Format"
 msgstr ""
 
 #. Translators: Link to date format article.
 #: dist/blocks.js:17
 #: dist/blocks.js:19
+#: dist/blocks.js:6605
+#: dist/blocks.js:6801
 msgid "Learn more about date formats %1$shere%2$s."
 msgstr ""
 
 #: dist/blocks.js:17
+#: dist/blocks.js:6751
 msgid "Time Type"
 msgstr ""
 
 #: dist/blocks.js:17
+#: dist/blocks.js:6766
 msgid "Time Format"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2899
+#: dist/blocks.js:6640
+#: dist/blocks.js:7123
+#: dist/blocks.js:7154
+#: dist/blocks.js:7185
 msgid "Featured Image"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6341
 msgid "No Comments Format"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6354
 msgid "One Comment Format"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6367
 msgid "Many Comment Format"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6699
 msgid "Separator"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6007
 msgid "Include Context"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:5958
 msgid "Saved Key"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:5973
 msgid "Meta Key"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6894
 msgid "Get"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6898
+#: dist/blocks.js:7118
+#: dist/blocks.js:7151
+#: dist/blocks.js:7180
 msgid "Post"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6902
 msgid "Query Var"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6909
 msgid "Parameter Name"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6951
 msgid "When adding a Shortcode, please use the single quotes('') for shortcode attributes. Example format: [spectra id='123']"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6984
 msgid "ID"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6985
 msgid "Display Name"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6989
+#: dist/blocks.js:7140
 msgid "Bio"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:6991
+#: dist/blocks.js:7142
 msgid "Website"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2887
+#: dist/blocks.js:7121
 msgid "Post Title"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2888
+#: dist/blocks.js:7122
 msgid "Post Excerpt"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2900
+#: dist/blocks.js:7124
+#: dist/blocks.js:7155
+#: dist/blocks.js:7186
 msgid "Post Custom Field"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2889
+#: dist/blocks.js:7125
 msgid "Post Date"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2890
+#: dist/blocks.js:7126
 msgid "Post Time"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7127
 msgid "Post Terms"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2892
+#: dist/blocks.js:7128
 msgid "Post ID"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:2893
+#: dist/blocks.js:7129
 msgid "Comments Number"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7139
 msgid "Nickname"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7143
 msgid "Avatar Image URL"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7144
+#: dist/blocks.js:7163
+#: dist/blocks.js:7194
 msgid "Author Custom Field"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7162
 msgid "Avatar (Profile Image)"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7172
 msgid "Previous page"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7173
 msgid "Page numbers"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7174
 msgid "Next page"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7183
 msgid "Post Permalink"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7184
 msgid "Comments Area"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7193
 msgid "Avatar (Profile URL)"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7195
 msgid "Author Archive URL"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7196
 msgid "Author Page URL"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:5558
+#: dist/blocks.js:5585
+#: dist/blocks.js:5592
+#: dist/blocks.js:7358
 msgid "Dynamic Content"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7369
 msgid "Data Source"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7406
 msgid "Search Posts"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7407
 msgid "Search…"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7424
 msgid "Source Field"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7450
 msgid "Enable Link"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7463
 msgid "Link Source"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7484
 msgid "Replace Full Content"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:7511
 msgid "Apply"
 msgstr ""
 
 #: dist/blocks.js:19
 #: dist/blocks.js:23
+#: dist/blocks.js:7521
+#: dist/blocks.js:8081
 msgid "Update"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:5459
 msgid "This block currently does not support use of multiple dynamic content sources."
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:4186
+#: dist/blocks.js:5509
 msgid "No Content"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:5635
 msgid "Highlight"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:3553
 msgid "Dynamic Image"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:3832
 msgid "Dynamic Image Link"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:4147
 msgid "Dynamic"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:4359
 msgid "Site Title is not available"
 msgstr ""
 
 #: dist/blocks.js:19
+#: dist/blocks.js:4364
 msgid "Site Description is not available"
 msgstr ""
 
 #. Translators: %s Author Meta name.
 #: dist/blocks.js:21
 #: dist/blocks.js:23
+#: dist/blocks.js:4408
+#: dist/blocks.js:4420
 msgid "Author %s is not available."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2891
 msgid "Post Terms List"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2894
 msgid "Author Name"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2895
 msgid "Author First Name"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2896
 msgid "Author Last Name"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2897
 msgid "Author Nickname"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2898
 msgid "Author Bio"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2901
 msgid "Author Avatar"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2902
 msgid "Author Meta"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2944
 msgid "Dynamic content"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8774
 msgid "Trigger Type"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8785
 msgid "Load"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8799
 msgid "Element"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8810
 msgid "Delay in Seconds"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8846
 msgid "Copy and paste the class above to any block's Additional Classes to create a clickable element that will trigger the popup."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8514
 msgid "Entire Website"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8514
 msgid "-- Select --"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8528
 msgid "Start typing to search…"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8614
+#: dist/blocks.js:8625
 msgid "Display Conditions"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8655
 msgid "Display On"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8667
 msgid "Do Not Display On"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2475
 msgid "Linear"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2476
 msgid "Ease"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2477
 msgid "Ease In"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2478
 msgid "Ease Out"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2479
 msgid "Ease In Out"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2821
 msgctxt "1 second"
 msgid "1s"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2825
 msgctxt "2 seconds"
 msgid "2s"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2618
 msgid "Animation Duration"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2633
 msgid "Duration sets the runtime of the animation."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2642
 msgid "Animation Delay"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2657
 msgid "Delay marks how long to wait before the animation starts playing."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2663
 msgid "Animation Easing"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2669
 msgid "Easing can help provide a natural feel to the animation by affecting it's speed at a specific interval."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2677
 msgid "Preview"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2682
 msgid "Play Repeatedly on Scroll"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2696
 msgid "Show Advanced Settings"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2707
 msgid "Apply Only to Content"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2714
 msgid "If checked, animations will not be applied to this container itself."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2720
 msgid "Delay Interval for Content"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2736
 msgctxt "0.1 seconds"
 msgid "0.1s"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2740
 msgctxt "0.2 seconds"
 msgid "0.2s"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2743
 msgid "Set delay increments for nested blocks."
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2752
 msgid "Apply to Nested Blocks"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:2759
 msgid "Remove from Nested Blocks"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8075
+#: dist/blocks.js:8155
 msgid "Remove"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8077
+#: dist/blocks.js:8083
+#: dist/blocks.js:8157
 msgid "Cancel"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8033
 msgid "Please enter a style name"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8044
 msgid "Style name should be more then 3 characters and less then 50 characters"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8050
 msgid "Style name already exists"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8057
 msgid "Style name should not contain special characters"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8128
 msgid "Manage Styles"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8139
 msgid "Global Block Styles"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8150
 msgid "NAME"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8165
 msgid "Delete All"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8179
 msgid "No Global Style Found"
 msgstr ""
 
 #: dist/blocks.js:23
+#: dist/blocks.js:8180
 msgid "When you create a block style, you'll see it reflected here."
 msgstr ""

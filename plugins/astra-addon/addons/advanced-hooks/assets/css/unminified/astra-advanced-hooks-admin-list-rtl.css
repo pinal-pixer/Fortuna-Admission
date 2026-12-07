@@ -41,8 +41,8 @@
 	transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .ast-custom-layout-switch.ast-active {
-	background: #5c2ede;
-	border-color: #5c2ede;
+	background: var( --wp-admin-theme-color, #5c2ede );
+	border-color: var( --wp-admin-theme-color, #5c2ede );
 	opacity: 1;
 }
 .ast-custom-layout-switch.ast-active:before {
@@ -205,9 +205,6 @@ tfoot .ast-advanced-hook-heading-help {
 }
 .ast-data-preview footer .ast-layout-action-button-group {
 	color: #1F2937;
-}
-.ast-data-preview footer .button.button-large {
-	background-color: #007CBA;
 }
 .layout-status {
 	-js-display: inline-flex;
@@ -383,45 +380,10 @@ tfoot .ast-advanced-hook-heading-help {
 	color: #404040;
 	font-size: 18px;
 }
-
-.post-type-astra-advanced-hook .button,
-.post-type-astra-advanced-hook .button-secondary {
-	color: #5C2EDE;
-	border-color: #5C2EDE;
-	background: #ffffff;
-}
-
-.post-type-astra-advanced-hook .button,
-.post-type-astra-advanced-hook .button-secondary {
-	color: #5C2EDE;
-	border-color: #5C2EDE;
-	background: #ffffff;
-}
-
-.post-type-astra-advanced-hook .button-link {
-	color: #5C2EDE;
-	border-color: #5C2EDE;
-}
-
-.post-type-astra-advanced-hook .button:hover,
-.post-type-astra-advanced-hook .button-secondary:hover {
-	color: #5C2EDE;
-	border-color: #5C2EDE;
-	background: #ffffff;
-}
-
 .post-type-astra-advanced-hook .striped>tbody> :nth-child(odd),
 ul.striped> :nth-child(odd),
 .alternate {
 	background-color: #F3F3F8;
-}
-
-.post-type-astra-advanced-hook select:hover {
-	color: #5C2EDE;
-}
-
-.post-type-astra-advanced-hook .ast-data-preview footer .button.button-large {
-	background: transparent;
 }
 
 .post-type-astra-advanced-hook .ast-site-builder-table-view .table-view-layout-section a:hover {

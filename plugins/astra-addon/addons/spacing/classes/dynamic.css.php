@@ -854,21 +854,21 @@ function astra_ext_spacing_dynamic_css( $dynamic_css, $dynamic_css_filtered = ''
 			'.ast-sticky-header-shrink .ast-primary-header-bar.ast-header-sticked, .ast-sticky-header-shrink .ast-primary-header-bar.ast-header-sticked .site-primary-header-wrap, .ast-header-sticked .ast-primary-header-bar .site-primary-header-wrap, .ast-sticky-header-shrink .ast-mobile-header-wrap .ast-primary-header-bar.ast-header-sticked, .ast-sticky-header-shrink .ast-mobile-header-wrap .ast-stick-primary-below-wrapper.ast-header-sticked .ast-below-header , .ast-sticky-header-shrink .ast-stick-primary-below-wrapper.ast-header-sticked .ast-primary-header-bar .site-primary-header-wrap' => array(
 				'min-height' => astra_get_css_value( $hb_header_height_desktop, 'px' ),
 			),
-			'.ast-desktop.ast-sticky-header-shrink .ast-primary-header-bar.ast-header-sticked .main-header-menu > .menu-item' => array(
+			'.ast-desktop.ast-sticky-header-shrink :is(.ast-primary-header-bar.ast-header-sticked, .ast-header-sticked .ast-primary-header-bar) .main-header-menu > .menu-item' => array(
 				'line-height' => astra_get_css_value( $hb_header_height_desktop, 'px' ),
 			),
 			// Above Header Shrink for Desktop & mobile.
 			'.ast-sticky-header-shrink .ast-above-header-bar.ast-header-sticked .site-above-header-wrap, .ast-sticky-header-shrink .ast-above-header-bar.ast-header-sticked .site-above-header-wrap, .ast-header-sticked .ast-above-header-bar .site-above-header-wrap, .ast-header-sticked .ast-above-header-bar, .ast-sticky-header-shrink .ast-mobile-header-wrap .ast-above-header-bar.ast-header-sticked' => array(
 				'min-height' => astra_get_css_value( $hba_header_height_desktop, 'px' ),
 			),
-			'.ast-desktop.ast-sticky-header-shrink .ast-above-header-bar.ast-header-sticked .main-header-menu > .menu-item' => array(
+			'.ast-desktop.ast-sticky-header-shrink :is(.ast-above-header-bar.ast-header-sticked, .ast-header-sticked .ast-above-header-bar) .main-header-menu > .menu-item' => array(
 				'line-height' => astra_get_css_value( $hba_header_height_desktop, 'px' ),
 			),
 			// Below Header Shrink for Desktop & mobile.
 			'.ast-sticky-header-shrink .ast-below-header-bar.ast-header-sticked, .ast-sticky-header-shrink .ast-below-header-bar.ast-header-sticked .site-below-header-wrap, .ast-sticky-header-shrink .ast-below-header-bar.ast-header-sticked.site-below-header-wrap, .ast-header-sticked .ast-below-header-bar .site-below-header-wrap, .ast-sticky-header-shrink .ast-mobile-header-wrap .ast-below-header-bar.ast-header-sticked .site-below-header-wrap'                         => array(
 				'min-height' => astra_get_css_value( $hbb_header_height_desktop, 'px' ),
 			),
-			'.ast-desktop.ast-sticky-header-shrink .ast-below-header-bar.ast-header-sticked .main-header-menu > .menu-item' => array(
+			'.ast-desktop.ast-sticky-header-shrink :is(.ast-below-header-bar.ast-header-sticked, .ast-header-sticked .ast-below-header-bar) .main-header-menu > .menu-item' => array(
 				'line-height' => astra_get_css_value( $hbb_header_height_desktop, 'px' ),
 			),
 		);

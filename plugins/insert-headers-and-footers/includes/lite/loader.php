@@ -24,6 +24,8 @@ if ( is_admin() || defined( 'DOING_CRON' ) && DOING_CRON ) {
 	require_once WPCODE_PLUGIN_PATH . 'includes/lite/admin/class-wpcode-connect.php';
 	// Usage tracking abstract.
 	require_once WPCODE_PLUGIN_PATH . 'includes/admin/class-wpcode-usage-tracking.php';
+	// Usage tracking purpose fingerprint.
+	require_once WPCODE_PLUGIN_PATH . 'includes/admin/class-wpcode-usage-tracking-purpose.php';
 	// Usage tracking lite.
 	require_once WPCODE_PLUGIN_PATH . 'includes/lite/admin/class-wpcode-usage-tracking-lite.php';
 	// Load smart tags class.

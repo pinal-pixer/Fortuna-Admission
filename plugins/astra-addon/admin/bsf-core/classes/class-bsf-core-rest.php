@@ -9,6 +9,7 @@
  * License Activation/Deactivation REST API.
  */
 class Bsf_Core_Rest {
+
 	/**
 	 * Member Variable
 	 *
@@ -81,7 +82,7 @@ class Bsf_Core_Rest {
 	 * Check if a given request has access to activate license.
 	 *
 	 * @param  WP_REST_Request $request Full details about the request.
-	 * @return WP_Error|bool
+	 * @return WP_Error|boolean
 	 */
 	public function get_items_permissions_check( $request ) {
 		if ( current_user_can( 'manage_options' ) ) {
@@ -110,7 +111,6 @@ class Bsf_Core_Rest {
 
 		return rest_ensure_response( BSF_License_Manager::instance()->bsf_process_license_activation( $data ) );
 	}
-
 }
 
 Bsf_Core_Rest::get_instance();

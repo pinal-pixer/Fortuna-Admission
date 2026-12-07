@@ -261,6 +261,8 @@ if ( ! class_exists( 'Astra_Ext_Colors_Loader' ) ) {
 			$defaults['blog-tax-h-color']        = '';
 			$defaults['blog-tax-border-h-color'] = '';
 
+			$defaults['post-card-content-text-background'] = '';
+
 			/**
 			 * Footer
 			 */
@@ -328,13 +330,11 @@ if ( ! class_exists( 'Astra_Ext_Colors_Loader' ) ) {
 				$js_path = 'assets/js/minified/customizer-preview.min.js';
 			}
 
-			wp_enqueue_script( 'astra-ext-colors-customize-preview-js', ASTRA_ADDON_EXT_COLORS_URI . $js_path, array( 'customize-preview', 'astra-customizer-preview-js', 'astra-addon-customizer-preview-js' ), ASTRA_EXT_VER, true );
+			wp_enqueue_script( 'astra-ext-colors-customize-preview-js', ASTRA_ADDON_EXT_COLORS_URI . $js_path, array( 'customize-preview', 'astra-customizer-preview-js', 'astra-addon-customizer-preview-js', 'astra-addon-customizer-preview-helper' ), ASTRA_EXT_VER, true );
 
 			$localize_array = array(
-				'tablet_break_point' => astra_addon_get_tablet_breakpoint(),
-				'mobile_break_point' => astra_addon_get_mobile_breakpoint(),
-				'component_limit'    => astra_addon_builder_helper()->component_limit,
-				'astra_not_updated'  => version_compare( ASTRA_THEME_VERSION, '3.2.0', '<' ),
+				'component_limit'   => astra_addon_builder_helper()->component_limit,
+				'astra_not_updated' => version_compare( ASTRA_THEME_VERSION, '3.2.0', '<' ),
 			);
 
 			wp_localize_script( 'astra-ext-colors-customize-preview-js', 'astColors', $localize_array );

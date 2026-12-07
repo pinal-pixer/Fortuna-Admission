@@ -9,7 +9,6 @@
   vertical-align: middle;
   border-bottom: 1px solid var(--ast-border-color);
 }
-
 @media (max-width: 768px) {
   .blog-layout-2 .post-content,
   .blog-layout-2 .ast-blog-featured-section {
@@ -20,15 +19,12 @@
     text-align: right;
   }
 }
-
 .blog-layout-2 .posted-on {
   left: 0;
 }
-
 .blog-layout-2 .post-thumb {
   text-align: left;
 }
-
 .blog-layout-2 .post-content {
   padding-right: 0;
   padding-left: 0;
@@ -37,18 +33,15 @@
 .blog-layout-2 {
   /* 2 - Blog Thumbnail Styles */
 }
-
 .blog-layout-2 .post-thumb {
   padding-right: 0;
   padding-left: 0;
   position: relative;
 }
-
 .blog-layout-2 .post-thumb .posted-on {
   position: absolute;
   top: 0;
 }
-
 .blog-layout-2 .post-thumb .posted-on .entry-date span {
   display: block;
   width: 100%;
@@ -58,7 +51,6 @@
 .blog-layout-2.ast-no-thumb .post-thumb {
   display: inline-block;
 }
-
 .blog-layout-2.ast-no-thumb .posted-on {
   position: relative;
   display: inline-block;

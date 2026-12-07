@@ -205,6 +205,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Meta' ) ) {
 							'parallax-device'              => 'none',
 							'overlay-bg-color'             => '',
 							'custom-menu'                  => '',
+							'custom-mobile-menu'           => '',
 							'custom-menu-item'             => 'default',
 							'custom-menu-item-outside'     => '',
 							'custom-menu-item-text-html'   => '',
@@ -376,6 +377,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Meta' ) ) {
 				'parallax-device'                 => 'none',
 				'overlay-bg-color'                => '',
 				'custom-menu'                     => '',
+				'custom-mobile-menu'              => '',
 				'custom-menu-item'                => 'default',
 				'custom-menu-item-outside'        => '',
 				'custom-menu-item-text-html'      => '',
@@ -519,6 +521,11 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Meta' ) ) {
 		 */
 		public function save_meta_box( $post_id ) {
 
+			// save_post fires for every post type; only write Page Header meta onto a Page Header.
+			if ( 'astra_adv_header' !== get_post_type( $post_id ) ) {
+				return;
+			}
+
 			// Checks save status.
 			$is_autosave = wp_is_post_autosave( $post_id );
 			$is_revision = wp_is_post_revision( $post_id );
@@ -527,6 +534,11 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Meta' ) ) {
 
 			// Exits script depending on save status.
 			if ( $is_autosave || $is_revision || ! $is_valid_nonce ) {
+				return;
+			}
+
+			// Verify user has permission to edit this post.
+			if ( ! current_user_can( 'edit_post', $post_id ) ) {
 				return;
 			}
 
@@ -542,6 +554,21 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Meta' ) ) {
 			foreach ( $post_meta as $key => $data ) {
 				if ( in_array( $key, $advanced_headers_meta ) ) {
 					$meta_value = isset( $_POST[ $key ] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST[ $key ] ) ) : array();
+
+					// Design values written into the generated CSS must match their CSS type.
+					if ( 'ast-advanced-headers-design' === $key ) {
+						// sanitize_text_field() strips percent-encoded octets such as %20, so the URL is validated from the raw value instead.
+						if ( isset( $_POST[ $key ]['bg-image'] ) ) {
+							$meta_value['bg-image'] = wp_unslash( $_POST[ $key ]['bg-image'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Validated as a URL by astra_addon_sanitize_css_value() in the loop below.
+						}
+
+						foreach ( $meta_value as $option => $option_value ) {
+							$css_type = Astra_Ext_Advanced_Headers_Loader::get_design_css_type( $option );
+							if ( '' !== $css_type ) {
+								$meta_value[ $option ] = astra_addon_sanitize_css_value( $option_value, $css_type );
+							}
+						}
+					}
 				} elseif ( in_array( $key, array( 'ast-advanced-headers-users' ) ) ) {
 					$meta_key = ! empty( $_POST[ $key ] ) ? array_map( 'sanitize_text_field', $_POST[ $key ] ) : array();
 					$index    = array_search( '', $meta_key );
@@ -1782,6 +1809,33 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Meta' ) ) {
 										</option>
 										<?php
 									}
+								}
+								?>
+							</select>
+						</td>
+					</tr>
+					<tr class="ast-advanced-headers-row">
+						<td class="ast-advanced-headers-row-sub-heading">
+							<label><?php esc_html_e( 'Select Mobile Menu', 'astra-addon' ); ?></label>
+						</td>
+						<td class="ast-advanced-headers-row-content">
+							<?php
+							$custom_mobile_menu = isset( $design['custom-mobile-menu'] ) ? $design['custom-mobile-menu'] : '';
+							if ( ! isset( $nav_menus ) ) {
+								$nav_menus = wp_get_nav_menus();
+							}
+							?>
+							<select name="ast-advanced-headers-design[custom-mobile-menu]" style="width: auto">
+								<option value="0" <?php selected( empty( $custom_mobile_menu ) || '0' === $custom_mobile_menu ); ?>><?php printf( '&mdash; %s &mdash;', esc_html__( 'Default', 'astra-addon' ) ); ?></option>
+								<option value="same-as-primary" <?php selected( 'same-as-primary', $custom_mobile_menu ); ?>><?php esc_html_e( 'Same as Primary', 'astra-addon' ); ?></option>
+								<?php
+								foreach ( $nav_menus as $menu ) {
+									?>
+									<option <?php selected( intval( $custom_mobile_menu ) === $menu->term_id ); ?>
+										value="<?php echo esc_attr( $menu->term_id ); ?>">
+										<?php echo esc_html( $menu->name ); ?>
+									</option>
+									<?php
 								}
 								?>
 							</select>

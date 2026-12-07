@@ -100,12 +100,27 @@
 					loader.style.display = 'none';
 					if( astShopLoadMore ){
 						astShopLoadMore.classList.add('active');
-					} 
+					}
 
 					//	Append articles
-					
+
 					for (var boxCount = 0; boxCount < boxes.length; boxCount++) {
 						productContainer.append(boxes[boxCount]);
+					}
+
+					let currentResultCount = document.querySelector('.woocommerce-result-count');
+					if (currentResultCount) {
+						let currentProductCount = productContainer.querySelectorAll('li.product').length;
+						let totalProducts = parseInt(astra.shop_total_products) || 0;
+
+						if (currentProductCount && totalProducts) {
+							let displayCount = Math.min(currentProductCount, totalProducts);
+							let resultFormat = astra.shop_result_count_format || 'Showing 1–{count} of {total} results';
+							let newText = resultFormat
+								.replace('{count}', displayCount)
+								.replace('{total}', totalProducts);
+							currentResultCount.textContent = newText;
+						}
 					}
 
 					// Add grid classes

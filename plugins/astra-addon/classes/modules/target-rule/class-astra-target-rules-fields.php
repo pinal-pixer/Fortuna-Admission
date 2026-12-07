@@ -338,6 +338,10 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 
 			check_ajax_referer( 'astra-addon-get-posts-by-query', 'nonce' );
 
+			if ( ! current_user_can( 'edit_posts' ) ) {
+				wp_send_json_error( array( 'message' => __( 'Permission denied.', 'astra-addon' ) ) );
+			}
+
 			$search_string = isset( $_POST['q'] ) ? sanitize_text_field( $_POST['q'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verification is not applicable here as it's a search query processed via POST.
 			$data          = array();
 			$result        = array();
@@ -452,6 +456,10 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 		public function astra_get_posts_with_type() {
 
 			check_ajax_referer( 'astra-addon-get-posts-by-query', 'nonce' );
+
+			if ( ! current_user_can( 'edit_posts' ) ) {
+				wp_send_json_error( array( 'message' => __( 'Permission denied.', 'astra-addon' ) ) );
+			}
 
 			$search_string = isset( $_POST['q'] ) ? sanitize_text_field( $_POST['q'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verification is not applicable here as it's a search query processed via POST.
 			$data          = array();
@@ -1195,15 +1203,25 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 
 							case 'specifics':
 								if ( isset( $rules['specific'] ) && is_array( $rules['specific'] ) ) {
+									$apply_on_child = isset( $rules['apply_on_child'] ) && $rules['apply_on_child'];
+
 									foreach ( $rules['specific'] as $specific_page ) {
 
 										$specific_data = explode( '-', $specific_page );
 
 										$specific_post_type = isset( $specific_data[0] ) ? $specific_data[0] : false;
 										$specific_post_id   = isset( $specific_data[1] ) ? $specific_data[1] : false;
+
 										if ( 'post' === $specific_post_type ) {
 											if ( $specific_post_id == $post_id ) {
 												$display = true;
+												break;
+											}
+
+											// we're checking if the current page is a child of THIS specific selected page
+											if ( $apply_on_child && $this->is_child_of_post( $post_id, $specific_post_id ) ) {
+												$display = true;
+												break;
 											}
 										} elseif ( isset( $specific_data[2] ) && ( 'single' === $specific_data[2] ) && 'tax' === $specific_post_type ) {
 
@@ -1215,6 +1233,7 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 
 													if ( $has_term ) {
 														$display = true;
+														break;
 													}
 												}
 											}
@@ -1222,6 +1241,7 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 											$tax_id = get_queried_object_id();
 											if ( $specific_post_id == $tax_id ) {
 												$display = true;
+												break;
 											}
 										}
 									}
@@ -1487,7 +1507,7 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 			global $wpdb;
 			global $post;
 
-			$post_type = $post_type ? esc_sql( $post_type ) : esc_sql( $post->post_type );
+			$post_type = $post_type ? $post_type : $post->post_type;
 
 			if ( is_array( self::$current_page_data ) && isset( self::$current_page_data[ $post_type ] ) ) {
 				return apply_filters( 'astra_addon_get_display_posts_by_conditions', self::$current_page_data[ $post_type ], $post_type );
@@ -1503,11 +1523,12 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 			/* Meta option is enabled */
 			if ( false === $meta_header ) {
 
-				$current_post_type = esc_sql( function_exists( 'astra_get_post_type' ) ? astra_get_post_type() : get_post_type() );
+				$raw_post_type     = function_exists( 'astra_get_post_type' ) ? astra_get_post_type() : get_post_type();
+				$current_post_type = esc_sql( $wpdb->esc_like( $raw_post_type ) );
 				$current_post_id   = false;
 				$q_obj             = get_queried_object();
 
-				$location = isset( $option['location'] ) ? esc_sql( $option['location'] ) : '';
+				$location = isset( $option['location'] ) ? $option['location'] : '';
 
 				$wpml_translate_query           = '';
 				$wpml_translate_query_condition = '';
@@ -1520,13 +1541,26 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 						$check_wpml                     = true;
 						$current_language               = $sitepress->get_current_language();
 						$wpml_translate_query           = "INNER JOIN {$wpdb->prefix}icl_translations as icl ON pm.post_id = icl.element_id";
-						$wpml_translate_query_condition = "AND icl.language_code = '{$current_language}'";
+						$wpml_translate_query_condition = "AND icl.language_code = '" . esc_sql( $current_language ) . "'";
 					}
 				}
 
 				/* Entire Website */
 				$meta_args = "pm.meta_value LIKE '%\"basic-global\"%'";
 
+				/**
+				 * Filters the SQL meta_args fragment used to match display conditions.
+				 *
+				 * SECURITY: $meta_args is interpolated directly into a wpdb::prepare() query string,
+				 * so any values appended here MUST be escaped before use:
+				 *   - Integer IDs:        absint( $value )
+				 *   - Strings in LIKE:    esc_sql( $wpdb->esc_like( $value ) )
+				 *   - Strings in = / IN:  Pass via prepare() %s placeholder instead of concatenation.
+				 *
+				 * @param string          $meta_args       SQL fragment (AND/OR conditions, no leading AND/OR).
+				 * @param WP_Term|WP_Post|null $q_obj      Current queried object.
+				 * @param int|false       $current_post_id Current post ID, or false if not yet resolved.
+				 */
 				$meta_args = apply_filters( 'astra_addon_meta_args_post_by_condition', $meta_args, $q_obj, $current_post_id );
 
 				switch ( $current_page_type ) {
@@ -1546,8 +1580,8 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 						if ( 'is_tax' === $current_page_type && ( is_category() || is_tag() || is_tax() ) ) {
 
 							if ( is_object( $q_obj ) ) {
-								$meta_args .= " OR pm.meta_value LIKE '%\"{$current_post_type}|all|taxarchive|{$q_obj->taxonomy}\"%'";
-								$meta_args .= " OR pm.meta_value LIKE '%\"tax-{$q_obj->term_id}\"%'";
+								$meta_args .= " OR pm.meta_value LIKE '%\"" . $current_post_type . '|all|taxarchive|' . esc_sql( $wpdb->esc_like( $q_obj->taxonomy ) ) . "\"%'";
+								$meta_args .= " OR pm.meta_value LIKE '%\"tax-" . absint( $q_obj->term_id ) . "\"%'";
 							}
 						} elseif ( 'is_date' === $current_page_type ) {
 							$meta_args .= " OR pm.meta_value LIKE '%\"special-date\"%'";
@@ -1559,29 +1593,47 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 						$meta_args .= " OR pm.meta_value LIKE '%\"special-blog\"%'";
 						break;
 					case 'is_front_page':
-						$current_id      = esc_sql( get_the_id() );
+						$current_id      = absint( get_the_id() );
 						$current_post_id = $current_id;
 						$meta_args      .= " OR pm.meta_value LIKE '%\"special-front\"%'";
 						$meta_args      .= " OR pm.meta_value LIKE '%\"{$current_post_type}|all\"%'";
 						$meta_args      .= " OR pm.meta_value LIKE '%\"post-{$current_id}\"%'";
 						break;
 					case 'is_singular':
-						$current_id = esc_sql( get_the_id() );
+						$current_id = absint( get_the_id() );
 
 						if ( $check_wpml ) {
-							$current_id = icl_object_id( $current_id, $current_post_type, true, $current_language );
+							$current_id = icl_object_id( $current_id, $raw_post_type, true, $current_language );
 						}
 
 						$current_post_id = $current_id;
 						$meta_args      .= " OR pm.meta_value LIKE '%\"basic-singulars\"%'";
 						$meta_args      .= " OR pm.meta_value LIKE '%\"{$current_post_type}|all\"%'";
 						$meta_args      .= " OR pm.meta_value LIKE '%\"post-{$current_id}\"%'";
+
+						$current_post_obj = get_post( $current_id );
+						if ( $current_post_obj && $current_post_obj->post_parent ) {
+							$parent_ids = array();
+							$parent_id  = $current_post_obj->post_parent;
+							while ( $parent_id ) {
+								$parent_ids[] = $parent_id;
+								$parent_obj   = get_post( $parent_id );
+								$parent_id    = $parent_obj ? $parent_obj->post_parent : 0;
+							}
+
+							if ( ! empty( $parent_ids ) ) {
+								foreach ( $parent_ids as $pid ) {
+									$meta_args .= " OR (pm.meta_value LIKE '%\"specifics\"%' AND pm.meta_value LIKE '%\"apply_on_child\";b:1%' AND pm.meta_value LIKE '%\"post-" . absint( $pid ) . "\"%')";
+								}
+							}
+						}
+
 						if ( is_object( $q_obj ) ) {
 							$taxonomies = get_object_taxonomies( $q_obj->post_type );
 							$terms      = wp_get_post_terms( $q_obj->ID, $taxonomies );
 
 							foreach ( $terms as $term ) {
-								$meta_args .= " OR pm.meta_value LIKE '%\"tax-{$term->term_id}-single-{$term->taxonomy}\"%'";
+								$meta_args .= " OR pm.meta_value LIKE '%\"tax-" . absint( $term->term_id ) . '-single-' . esc_sql( $wpdb->esc_like( $term->taxonomy ) ) . "\"%'";
 							}
 						}
 
@@ -1594,10 +1646,8 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 						break;
 				}
 
-				$wpdb->ast_meta_args                      = $meta_args;
-				$wpdb->ast_wpml_translate_query           = $wpml_translate_query;
-				$wpdb->ast_wpml_translate_query_condition = $wpml_translate_query_condition;
-				$posts                                    = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, pm.meta_value FROM {$wpdb->postmeta} as pm INNER JOIN {$wpdb->posts} as p ON pm.post_id = p.ID {$wpdb->ast_wpml_translate_query} WHERE pm.meta_key = ('%1s') AND p.post_type = ('%2s') {$wpdb->ast_wpml_translate_query_condition} AND p.post_status = 'publish' AND ({$wpdb->ast_meta_args}) ORDER BY p.post_date DESC", $location, $post_type ) );
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $meta_args is built with esc_sql/esc_like/absint in this method and is filterable via 'astra_addon_meta_args_post_by_condition' (filter consumers are responsible for escaping). $wpml_translate_query and $wpml_translate_query_condition use esc_sql/trusted wpdb properties.
+				$posts = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID, pm.meta_value FROM {$wpdb->postmeta} as pm INNER JOIN {$wpdb->posts} as p ON pm.post_id = p.ID {$wpml_translate_query} WHERE pm.meta_key = %s AND p.post_type = %s {$wpml_translate_query_condition} AND p.post_status = 'publish' AND ({$meta_args}) ORDER BY p.post_date DESC", $location, $post_type ) );
 
 				$enabled = isset( $option['enabled'] ) ? $option['enabled'] : '';
 
@@ -1849,6 +1899,51 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 		}
 
 		/**
+		 * Check if a post/page is a child of another post/page (including descendants).
+		 *
+		 * This method checks both direct parent-child relationships and URL path patterns.
+		 *
+		 * @since  1.0.0
+		 * @param  int $current_post_id Current post/page ID.
+		 * @param  int $parent_post_id  Parent post/page ID to check against.
+		 *
+		 * @return bool True if current post is a child/descendant of parent post, false otherwise.
+		 */
+		private function is_child_of_post( $current_post_id, $parent_post_id ) {
+			if ( empty( $current_post_id ) || empty( $parent_post_id ) ) {
+				return false;
+			}
+
+			$current_post = get_post( $current_post_id );
+			if ( ! $current_post ) {
+				return false;
+			}
+
+			$post_parent = $current_post->post_parent;
+			while ( $post_parent ) {
+				if ( $post_parent == $parent_post_id ) {
+					return true;
+				}
+				$parent_post_obj = get_post( $post_parent );
+				$post_parent     = $parent_post_obj ? $parent_post_obj->post_parent : 0;
+			}
+
+			$current_url = get_permalink( $current_post_id );
+			$parent_url  = get_permalink( $parent_post_id );
+
+			if ( $current_url && $parent_url ) {
+				$current_path = rtrim( parse_url( $current_url, PHP_URL_PATH ), '/' );
+				$parent_path  = rtrim( parse_url( $parent_url, PHP_URL_PATH ), '/' );
+
+				if ( 0 === strpos( $current_path, $parent_path . '/' ) ) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		/**
 		 * Formated rule meta value to save.
 		 *
 		 * @since  1.0.0
@@ -1882,7 +1977,9 @@ if ( ! class_exists( 'Astra_Target_Rules_Fields' ) ) {
 				}
 
 				foreach ( $save_data[ $key ] as $meta_key => $value ) {
-					if ( ! empty( $value ) ) {
+					if ( 'apply_on_child' === $meta_key ) {
+						$meta_value[ $meta_key ] = ! empty( $value ) ? true : false;
+					} elseif ( ! empty( $value ) ) {
 						$meta_value[ $meta_key ] = array_map( 'esc_attr', $value );
 					}
 				}

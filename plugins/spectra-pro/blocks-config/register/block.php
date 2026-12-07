@@ -336,6 +336,24 @@ class Block {
 			wp_send_json_error( esc_html__( 'Sorry, the site admin has disabled new user registration', 'spectra-pro' ) );
 		}
 
+		// Reject oversized field payloads up-front to prevent application-level DoS
+		// (e.g. a multi-MB password forcing expensive sanitization / hashing work).
+		// Limits mirror WordPress core column widths where applicable; password is
+		// capped well above any realistic value but below memory-bomb territory.
+		$field_max_lengths = array(
+			'password'         => 4096,
+			'reenter_password' => 4096,
+			'username'         => 60,
+			'email'            => 100,
+			'first_name'       => 50,
+			'last_name'        => 50,
+		);
+		foreach ( $field_max_lengths as $field_key => $max_length ) {
+			if ( isset( $_POST[ $field_key ] ) && strlen( (string) $_POST[ $field_key ] ) > $max_length ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Intentional: raw length is checked before sanitization. Sanitizing a multi-MB payload first would itself be the expensive operation we are guarding against; sanitization occurs after this early-exit guard passes.
+				wp_send_json_error( esc_html__( 'One or more fields exceeded the allowed length.', 'spectra-pro' ) );
+			}
+		}
+
 		$error      = [];
 		$post_id    = ( isset( $_POST['post_id'] ) ? sanitize_text_field( $_POST['post_id'] ) : '' );
 		$block_id   = ( isset( $_POST['block_id'] ) ? sanitize_text_field( $_POST['block_id'] ) : '' );
@@ -343,7 +361,7 @@ class Block {
 		$last_name  = isset( $_POST['last_name'] ) ? sanitize_text_field( $_POST['last_name'] ) : '';
 		$username   = isset( $_POST['username'] ) ? sanitize_user( $_POST['username'], true ) : '';
 		$email      = isset( $_POST['email'] ) ? sanitize_text_field( $_POST['email'] ) : '';
-		$password   = isset( $_POST['password'] ) ? sanitize_text_field( $_POST['password'] ) : '';
+		$password   = isset( $_POST['password'] ) ? $_POST['password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Passwords must not be modified to match WordPress core password handling.
 
 		$content_post = get_post( intval( $post_id ) );
 		if ( ! $content_post instanceof \WP_Post ) {
@@ -381,7 +399,7 @@ class Block {
 		// Password.
 		if ( empty( $password ) ) {
 			$password = wp_generate_password();
-		} elseif ( isset( $_POST['reenter_password'] ) && $password !== $_POST['reenter_password'] ) {
+		} elseif ( isset( $_POST['reenter_password'] ) && $_POST['reenter_password'] !== $password ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Password comparison must match raw POST handling.
 			$error['password'] = isset( $this->saved_attributes[ $this->block_name ]['messagePasswordConfirmError'] ) ? $this->saved_attributes[ $this->block_name ]['messagePasswordConfirmError'] : $default_attributes['messagePasswordConfirmError']['default'];
 		} elseif ( false !== strpos( wp_unslash( $password ), '\\' ) ) {
 			$error['password'] = __( 'Password may not contain the character "\\"', 'spectra-pro' );
@@ -480,6 +498,10 @@ class Block {
 
 		$result = wp_insert_user( $user_args );
 
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( $result );
+		}
+
 		wp_set_auth_cookie( $result );  // Ensures there is seamless experience while navigating to WP Dashboard (without reauth=1).
 
 		/**
@@ -492,10 +514,6 @@ class Block {
 		 *                        for more information on possible values.
 		 */
 		do_action( 'edit_user_created_user', $result, 'both' );
-
-		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( $result );
-		}
 
 		$message      = isset( $this->saved_attributes[ $this->block_name ]['messageSuccessRegistration'] ) ? $this->saved_attributes[ $this->block_name ]['messageSuccessRegistration'] : $default_attributes['messageSuccessRegistration']['default'];
 		$redirect_url = isset( $this->saved_attributes[ $this->block_name ]['autoLoginRedirectURL']['url'] ) && $this->saved_attributes[ $this->block_name ]['autoLoginRedirectURL']['url'] ? esc_url( $this->saved_attributes[ $this->block_name ]['autoLoginRedirectURL']['url'] ) : esc_url( home_url( '/' ) );
@@ -536,6 +554,18 @@ class Block {
 	 */
 	public function unique_username_and_email() {
 		check_ajax_referer( 'spectra-pro-register-nonce', 'security' );
+
+		// Rate limit: max 10 checks per minute per IP to prevent automated enumeration.
+		$remote_addr   = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP );
+		$remote_addr   = is_string( $remote_addr ) ? $remote_addr : 'unknown';
+		$transient_key = 'spectra_enum_' . md5( $remote_addr );
+		$attempts_raw  = get_transient( $transient_key );
+		$attempts      = is_numeric( $attempts_raw ) ? (int) $attempts_raw : 0;
+		if ( $attempts >= 10 ) {
+			wp_send_json_error( __( 'Too many requests. Please try again later.', 'spectra-pro' ) );
+		}
+		set_transient( $transient_key, $attempts + 1, 60 );
+
 		$field_name  = ( isset( $_POST['field_name'] ) ? sanitize_key( $_POST['field_name'] ) : '' );
 		$field_value = ( isset( $_POST['field_value'] ) ? sanitize_text_field( $_POST['field_value'] ) : '' );
 		if ( 'username' === $field_name ) {

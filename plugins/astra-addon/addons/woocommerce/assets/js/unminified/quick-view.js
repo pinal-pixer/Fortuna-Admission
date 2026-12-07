@@ -85,6 +85,21 @@
 
 			document.addEventListener( 'keyup', AstraProQuickView._close_quick_view_on_esc_keypress );
 
+			// ----------------------------------------------------------------------------
+			// TEMPORARY WORKAROUND — CartFlows Variation Swatches compatibility.
+			// CartFlows binds resetSwatches() directly to .reset_variations on DOMContentLoaded,
+			// so dynamically loaded Quick View content is never covered.
+			// This handler replicates that reset, scoped to the Quick View modal.
+			// Coupling: .cfvsw-swatches-option, .cfvsw-selected-swatch, .cfvsw-selected-label
+			// TODO: Remove once CartFlows exposes a public reinit API or listens to a
+			//       standard WooCommerce dynamic-content event (e.g. wc_variation_form_init).
+			// ----------------------------------------------------------------------------
+			jQuery( '#ast-quick-view-modal' ).on( 'click', '.reset_variations', function() {
+				const $modal = jQuery( '#ast-quick-view-modal' );
+				$modal.find( '.cfvsw-swatches-option' ).removeClass( 'cfvsw-selected-swatch' );
+				$modal.find( '.cfvsw-selected-label' ).remove();
+			} );
+
 		},
 
 		/**
@@ -123,14 +138,12 @@
 			let xhrRequest = new XMLHttpRequest();
 			xhrRequest.open('POST', astra.ajax_url, true);
 			xhrRequest.setRequestHeader( 'Content-Type', 'application/x-www-form-urlencoded; charset=UTF-8' );
-			xhrRequest.send( 'action=ast_load_product_quick_view&product_id= ' + product_id );
+			xhrRequest.send( 'action=ast_load_product_quick_view&nonce=' + ( astra.quick_view_nonce || '' ) + '&product_id=' + product_id );
 			xhrRequest.responseType = 'text';
 			xhrRequest.onreadystatechange = function () {
-				const string = DOMPurify.sanitize( xhrRequest.responseText );
-
 				if ( xhrRequest.readyState == XMLHttpRequest.DONE ) {   // XMLHttpRequest.DONE == 4
-					if ( 200 <= xhrRequest.status || 400 <= xhrRequest.status ) {
-
+					if ( 200 <= xhrRequest.status && xhrRequest.status < 400 ) {
+						const string = DOMPurify.sanitize( xhrRequest.responseText );
 						const quickViewMarkup = document.querySelector('#ast-quick-view-modal');
 						quickViewMarkup.querySelector('#ast-quick-view-content').innerHTML = string;
 						// Added for compatibility with Astra Quick View for Spectra Modal.
@@ -197,13 +210,29 @@
 				// Initialize variable form.
 				if ( quick_view_box.length > 0 ) {
 
-					// Trigger variation form actions.
-					quick_view_box.find('.variations_form').trigger( 'check_variations' );
-					quick_view_box.find('.variations_form').trigger( 'reset_image' );
+					const variationsForm = quick_view_box.find('.variations_form');
+					if ( variationsForm.length > 0 ) {
+						// Only reset the matched variation ID, not the attribute selects.
+						// WooCommerce already renders default attribute values in the
+						// AJAX HTML — clearing the selects discards those defaults.
+						variationsForm.find('input[name="variation_id"]').val('');
 
-					// Trigger variation form.
-					quick_view_box.find('.variations_form').wc_variation_form();
-					quick_view_box.find('.variations_form select').change();
+						// Trigger variation form actions.
+						variationsForm.trigger( 'check_variations' );
+						variationsForm.trigger( 'reset_image' );
+
+						// Trigger variation form.
+						variationsForm.wc_variation_form();
+						variationsForm.find('select').change();
+					} else {
+						// Trigger variation form actions.
+						quick_view_box.find('.variations_form').trigger( 'check_variations' );
+						quick_view_box.find('.variations_form').trigger( 'reset_image' );
+
+						// Trigger variation form.
+						quick_view_box.find('.variations_form').wc_variation_form();
+						quick_view_box.find('.variations_form select').change();
+					}
 
 					// Initialize flex slider.
 					const image_slider_wrap = quick_view_box.find('.ast-qv-image-slider');
@@ -233,6 +262,25 @@
 				quick_view.classList.remove('loading');
 				quick_view.classList.add('open');
 				document.querySelector('.ast-quick-view-bg').classList.add('open');
+
+				// ----------------------------------------------------------------------------
+				// TEMPORARY WORKAROUND — CartFlows Variation Swatches compatibility.
+				// CartFlows' setSwatchesSelection() runs once on DOMContentLoaded and reads
+				// select values to apply cfvsw-selected-swatch to matching swatches.
+				// It never re-runs for dynamically loaded content, so we replicate the same
+				// logic here, scoped to the Quick View modal.
+				// Coupling: .cfvsw-hidden-select, .cfvsw-swatches-option, [data-slug]
+				// TODO: Remove once CartFlows exposes a public reinit API or listens to a
+				//       standard WooCommerce dynamic-content event.
+				// ----------------------------------------------------------------------------
+				quick_view_box.find('.cfvsw-hidden-select select').each(function() {
+					const val = jQuery(this).val();
+					if ( val ) {
+						jQuery(this).parent().next()
+							.find('[data-slug="' + val + '"]')
+							.trigger('click');
+					}
+				});
 			}, 100);
 
 			// stop loader
@@ -249,8 +297,15 @@
 			imagesLoaded( document.querySelector('#ast-quick-view-modal'), function() {
 
 				let quick_view 		   = document.getElementById('ast-quick-view-modal');
-				let image_height = quick_view.querySelector('.woocommerce-product-gallery__image img').getBoundingClientRect().height,
-					summary = quick_view.querySelector('.product .summary.entry-summary');
+				let summary = quick_view.querySelector('.product .summary.entry-summary');
+
+				// Non-product responses such as the password form have no summary; skip auto-height.
+				if ( ! summary ) {
+					return;
+				}
+
+				let gallery_image = quick_view.querySelector('.woocommerce-product-gallery__image img');
+				let image_height = gallery_image ? gallery_image.getBoundingClientRect().height : 0;
 
 				// No Image.
 				let featured_image = quick_view.querySelectorAll('.woocommerce-product-gallery__image img, .ast-qv-slides img');

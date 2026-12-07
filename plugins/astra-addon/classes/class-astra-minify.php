@@ -185,7 +185,11 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 					}
 				}
 
-				wp_localize_script( 'astra-addon-js', 'astraAddon', apply_filters( 'astra_addon_js_localize', array() ) );
+				$localize_data = array(
+					'is_elementor_active' => defined( 'ELEMENTOR_VERSION' ),
+				);
+
+				wp_localize_script( 'astra-addon-js', 'astraAddon', apply_filters( 'astra_addon_js_localize', $localize_data ) );
 			}
 		}
 
@@ -202,7 +206,16 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 				global $wp_filesystem;
 				if ( empty( $wp_filesystem ) ) {
 					require_once ABSPATH . '/wp-admin/includes/file.php';
-					WP_Filesystem();
+					// WP_Filesystem() returns true only when fully connected.
+					if ( true !== WP_Filesystem() ) {
+						return;
+					}
+				}
+
+				// Secondary guard: reject a pre-set broken FTP object left behind by a
+				// previously-failed WP_Filesystem() call (e.g. from get_filesystem()).
+				if ( ! $wp_filesystem || $wp_filesystem->errors->has_errors() ) {
+					return;
 				}
 
 				self::$astra_addon_filesystem = $wp_filesystem;
@@ -251,6 +264,10 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 		 * @return void
 		 */
 		public static function add_dependent_js( $handle, $src = null ) {
+			if ( ! is_array( self::$dependent_js_files ) ) {
+				self::$dependent_js_files = array();
+			}
+
 			self::$dependent_js_files[ $handle ] = $src;
 		}
 
@@ -269,7 +286,9 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 			// No css files, recompile the files.
 			if ( ! $css_files ) {
 				self::render_http2_css();
-				return self::get_http2_css_files();
+
+				// Re-read instead of recursing; render_http2_css() stores an empty set as-is.
+				$css_files = get_option( self::$css_key . '-files-' . $css_slug, array() );
 			}
 
 			// Return the url.
@@ -308,7 +327,9 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 			// No js files, recompile the js files.
 			if ( ! $js_files ) {
 				self::render_http2_js();
-				return self::get_http2_js_files();
+
+				// Re-read instead of recursing; see get_http2_css_files().
+				$js_files = get_option( self::$js_key . '-files-' . $js_slug, array() );
 			}
 
 			// Return the files array().
@@ -462,6 +483,10 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 			delete_option( self::$js_key . '-files-' . $asset_slug );
 			delete_option( self::$js_key . '-dep-' . $asset_slug );
 
+			if ( null === self::$astra_addon_filesystem ) {
+				return false;
+			}
+
 			if ( ! empty( $cache_dir['path'] ) && stristr( $cache_dir['path'], $dir_name ) ) {
 				$directory     = trailingslashit( $cache_dir['path'] );
 				$filelist      = (array) self::$astra_addon_filesystem->dirlist( $directory, true );
@@ -535,13 +560,21 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 				$cache_dir = self::get_cache_dir();
 				$css_slug  = self::_asset_slug();
 				$css_key   = get_option( self::$css_key . '-' . $css_slug );
-				$css_path  = $cache_dir['path'] . $css_slug . '-' . $css_key . '.css';
-				$css_url   = $cache_dir['url'] . $css_slug . '-' . $css_key . '.css';
 
 				if ( ! $css_key ) {
 					self::render_css();
-					return self::get_css_url();
+
+					// Re-read instead of recursing; render_css() writes no key when the filesystem is unavailable.
+					$css_key = get_option( self::$css_key . '-' . $css_slug );
+
+					if ( ! $css_key || get_option( 'ast-theme-css-status' ) ) {
+						self::render_fallback_css();
+						return false;
+					}
 				}
+
+				$css_path = $cache_dir['path'] . $css_slug . '-' . $css_key . '.css';
+				$css_url  = $cache_dir['url'] . $css_slug . '-' . $css_key . '.css';
 
 				// Check to see if the file exists.
 				if ( ! file_exists( $css_path ) ) {
@@ -555,40 +588,6 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 
 			self::render_fallback_css();
 			return false;
-		}
-
-		/**
-		 * Returns a HTTP/2 Dynamic CSS data.
-		 *
-		 * @since 1.0
-		 * @return string
-		 */
-		public static function get_http2_dynamic_css() {
-			// No css data, recompile the css.
-			if ( ! $css_data ) {
-				self::render_http2_css();
-				return self::get_http2_dynamic_css();
-			}
-
-			// Return the url.
-			return $css_data;
-		}
-
-		/**
-		 * Returns a Dynamic CSS data.
-		 *
-		 * @since 1.0
-		 * @return string
-		 */
-		public static function get_dynamic_css() {
-			// No css data, recompile the css.
-			if ( ! $css_data ) {
-				self::render_css();
-				return self::get_dynamic_css();
-			}
-
-			// Return the url.
-			return $css_data;
 		}
 
 		/**
@@ -609,14 +608,22 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 				$cache_dir = self::get_cache_dir();
 				$js_slug   = self::_asset_slug();
 
-				$js_key  = get_option( self::$js_key . '-' . $js_slug );
-				$js_path = $cache_dir['path'] . $js_slug . '-' . $js_key . '.js';
-				$js_url  = $cache_dir['url'] . $js_slug . '-' . $js_key . '.js';
+				$js_key = get_option( self::$js_key . '-' . $js_slug );
 
 				if ( ! $js_key ) {
 					self::render_js();
-					return self::get_js_url();
+
+					// Re-read instead of recursing; see get_css_url().
+					$js_key = get_option( self::$js_key . '-' . $js_slug );
+
+					if ( ! $js_key || get_option( 'astra-addon-js-status' ) ) {
+						self::render_fallback_js();
+						return false;
+					}
 				}
+
+				$js_path = $cache_dir['path'] . $js_slug . '-' . $js_key . '.js';
+				$js_url  = $cache_dir['url'] . $js_slug . '-' . $js_key . '.js';
 
 				// Get dependent js added from addon modules.
 				self::$dependent_js_files = get_option( self::$js_key . '-dep-' . $js_slug );
@@ -649,10 +656,14 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 
 				foreach ( $dependent_js_files as $handle => $src ) {
 
-					if ( '' != $src ) {
+					if ( ! empty( $src ) ) {
 						wp_enqueue_script( $handle, $src, array(), ASTRA_EXT_VER, true );
 					} else {
-						wp_enqueue_script( $handle );
+						// Only enqueue handles already registered by this hook priority.
+						// Handles like 'flexslider' require WooCommerce to be active; skip silently if not registered.
+						if ( wp_script_is( $handle, 'registered' ) ) {
+							wp_enqueue_script( $handle );
+						}
 					}
 				}
 			}
@@ -673,11 +684,15 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 
 				foreach ( $dependent_js_files as $handle => $src ) {
 
-					if ( '' != $src ) {
+					if ( ! empty( $src ) ) {
 						wp_register_script( $handle, $src, array(), ASTRA_EXT_VER, true );
 						$js_files_arr[] = $handle;
 					} else {
-						$js_files_arr[] = $handle;
+						// Only add handles already registered by this hook priority.
+						// Handles like 'flexslider' require WooCommerce to be active; skip silently if not registered.
+						if ( wp_script_is( $handle, 'registered' ) ) {
+							$js_files_arr[] = $handle;
+						}
 					}
 				}
 			}
@@ -723,6 +738,10 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 		private static function render_css() {
 
 			self::load_filesystem();
+
+			if ( null === self::$astra_addon_filesystem ) {
+				return false;
+			}
 
 			if ( ! defined( 'FS_CHMOD_FILE' ) ) {
 				define( 'FS_CHMOD_FILE', ( fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
@@ -873,6 +892,10 @@ if ( ! class_exists( 'Astra_Minify' ) ) {
 		public static function render_js() {
 
 			self::load_filesystem();
+
+			if ( null === self::$astra_addon_filesystem ) {
+				return false;
+			}
 
 			if ( ! defined( 'FS_CHMOD_FILE' ) ) {
 				define( 'FS_CHMOD_FILE', ( fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound

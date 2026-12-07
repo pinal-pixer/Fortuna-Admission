@@ -42,6 +42,9 @@ class Posts {
 				return Helper::get_post_date( $post_id, $type, $format, $custom_format );
 			case 'post_excerpt':
 				$excerpt = '';
+				if ( post_password_required( $post_id ) ) {
+					return __( 'There is no excerpt because this is a protected post.', 'spectra-pro' );
+				}
 				if ( ! empty( $char_length ) ) {
 					$field_data = get_post_field( 'post_excerpt', $post_id );
 					$word_count = Helper::get_word_count_from_char_length( $field_data, $char_length );

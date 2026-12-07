@@ -92,15 +92,18 @@ function astraRgbaToHex( string ) {
  */
 function astra_color_responsive_css( addon, control, css_property, selector ) {
 
+	const tablet_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.tabletBreakPoint : 768;
+	const mobile_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.mobileBreakPoint : 544;
+
 	wp.customize( control, function( value ) {
 		value.bind( function( value ) {
-			if ( value.desktop || value.mobile || value.tablet ) {
-				// Remove <style> first!
-				control = control.replace( '[', '-' );
-				control = control.replace( ']', '' );
-				jQuery( 'style#' + control + '-' + addon ).remove();
 
-				var DeskVal = '',
+			control = control.replace( '[', '-' );
+			control = control.replace( ']', '' );
+
+			if ( value.desktop || value.mobile || value.tablet ) {
+
+				let DeskVal = '',
 					TabletFontVal = '',
 					MobileVal = '';
 
@@ -114,17 +117,15 @@ function astra_color_responsive_css( addon, control, css_property, selector ) {
 					MobileVal = css_property + ': ' + value.mobile;
 				}
 
-				// Concat and append new <style>.
-				jQuery( 'head' ).append(
-					'<style id="' + control + '-' + addon + '">'
-					+ selector + '	{ ' + DeskVal + ' }'
-					+ '@media (max-width: 768px) {' + selector + '	{ ' + TabletFontVal + ' } }'
-					+ '@media (max-width: 544px) {' + selector + '	{ ' + MobileVal + ' } }'
-					+ '</style>'
-				);
+				const dynamicStyle = selector + '	{ ' + DeskVal + ' }'
+					+ '@media (max-width: ' + tablet_break_point + 'px) {' + selector + '	{ ' + TabletFontVal + ' } }'
+					+ '@media (max-width: ' + mobile_break_point + 'px) {' + selector + '	{ ' + MobileVal + ' } }';
+
+
+				astra_add_dynamic_css( control + '-' + addon, dynamicStyle );
 
 			} else {
-				jQuery( 'style#' + control + '-' + addon ).remove();
+				astra_add_dynamic_css( control + '-' + addon, '' );
 			}
 
 		} );
@@ -135,6 +136,10 @@ function astra_color_responsive_css( addon, control, css_property, selector ) {
  * Apply CSS for the element
  */
 function astra_apply_responsive_background_css( control, selector, device, singleColorSelector, addon ) {
+
+	const tablet_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.tabletBreakPoint : 768;
+	const mobile_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.mobileBreakPoint : 544;
+
 	wp.customize( control, function( value ) {
 		value.bind( function( bg_obj ) {
 
@@ -147,6 +152,7 @@ function astra_apply_responsive_background_css( control, selector, device, singl
 			control = control.replace( ']', '' );
 
 			if( '' === bg_obj[device] || undefined === bg_obj[device] ){
+				astra_add_dynamic_css( control + '-' + device + '-' + addon, '' );
 				return;
 			}
 
@@ -229,30 +235,19 @@ function astra_apply_responsive_background_css( control, selector, device, singl
 				gen_bg_css += 'background-attachment: ' + bg_obj[device]['background-attachment'] + ';';
 			}
 
-			// Remove old.
-			jQuery( 'style#' + control + '-' + device + '-' + addon ).remove();
-
+			let dynamicStyle = '';
 
 			if ( 'desktop' == device ) {
-				var dynamicStyle = '<style id="' + control + '-' + device + '-' + addon + '">'
-					+ selector + '	{ ' + gen_bg_css + ' }'
-				+ '</style>'
+				dynamicStyle = selector + '	{ ' + gen_bg_css + ' }';
 			}
 			if ( 'tablet' == device ) {
-				var dynamicStyle = '<style id="' + control + '-' + device + '-' + addon + '">'
-					+ '@media (max-width: 768px) {' + selector + '	{ ' + gen_bg_css + ' } }'
-				+ '</style>'
+				dynamicStyle = '@media (max-width: ' + tablet_break_point + 'px) {' + selector + '	{ ' + gen_bg_css + ' } }';
 			}
 			if ( 'mobile' == device ) {
-				var dynamicStyle = '<style id="' + control + '-' + device + '-' + addon + '">'
-					+ '@media (max-width: 544px) {' + selector + '	{ ' + gen_bg_css + ' } }'
-				+ '</style>'
+				dynamicStyle = '@media (max-width: ' + mobile_break_point + 'px) {' + selector + '	{ ' + gen_bg_css + ' } }';
 			}
 
-			// Concat and append new <style>.
-			jQuery( 'head' ).append(
-				dynamicStyle
-			);
+			astra_add_dynamic_css( control + '-' + device + '-' + addon, dynamicStyle );
 		});
 	});
 }
@@ -262,6 +257,9 @@ function astra_apply_responsive_background_css( control, selector, device, singl
  * Generate responsive background_obj CSS
  */
 function astra_responsive_background_obj_css( wp_customize, bg_obj, ctrl_name, style, device ) {
+
+	const tablet_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.tabletBreakPoint : 768;
+	const mobile_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.mobileBreakPoint : 544;
 
 	if( '' === bg_obj[device] || undefined === bg_obj[device] ){
 		return;
@@ -296,10 +294,10 @@ function astra_responsive_background_obj_css( wp_customize, bg_obj, ctrl_name, s
 			var dynamicStyle = style.replace( "{{css}}", gen_bg_css );
 		}
 		if ( 'tablet' == device ) {
-			var dynamicStyle = '@media (max-width: 768px) {' + style.replace( "{{css}}", gen_bg_css ) + '};';
+			var dynamicStyle = '@media (max-width: ' + tablet_break_point + 'px) {' + style.replace( "{{css}}", gen_bg_css ) + '};';
 		}
 		if ( 'mobile' == device ) {
-			var dynamicStyle = '@media (max-width: 544px) {' + style.replace( "{{css}}", gen_bg_css ) + '};';
+			var dynamicStyle = '@media (max-width: ' + mobile_break_point + 'px) {' + style.replace( "{{css}}", gen_bg_css ) + '};';
 		}
 
 		astra_add_dynamic_css( ctrl_name +'-'+ device, dynamicStyle );

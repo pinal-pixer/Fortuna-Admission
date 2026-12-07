@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * BSF Rollback Version manager.
  */
 class BSF_Rollback_Version_Manager {
+
 	/**
 	 * This is set for page reload cache.
 	 *
@@ -47,7 +48,7 @@ class BSF_Rollback_Version_Manager {
 		$sorted_versions = BSF_Rollback_Version::sort_product_versions( $product_versions, $installed_version );
 
 		if ( empty( $sorted_versions ) ) {
-			echo esc_html__( 'No Versions Found! ', 'bsf-core' );
+			echo esc_html__( 'No Versions Found! ', 'astra-addon' );
 			return;
 		}
 
@@ -65,8 +66,8 @@ class BSF_Rollback_Version_Manager {
 			}
 			?>
 			</select>
-			<a data-placeholder-text=" <?php echo esc_html__( 'Rollback', 'bsf-core' ); ?>" href="<?php echo esc_url( add_query_arg( 'version_no', $sorted_versions[0], wp_nonce_url( admin_url( 'index.php?action=bsf_rollback&product_id=' . $product_id ), 'bsf_rollback' ) ) ); ?>"
-			data-placeholder-url="<?php echo esc_url( wp_nonce_url( admin_url( 'index.php?action=bsf_rollback&version_no=VERSION&product_id=' . $product_id ), 'bsf_rollback' ) ); ?>" class="button bsf-rollback-button"><?php echo esc_html__( 'Rollback', 'bsf-core' ); ?> </a>
+			<a data-placeholder-text=" <?php echo esc_html__( 'Rollback', 'astra-addon' ); ?>" href="<?php echo esc_url( add_query_arg( 'version_no', $sorted_versions[0], wp_nonce_url( admin_url( 'index.php?action=bsf_rollback&product_id=' . $product_id ), 'bsf_rollback' ) ) ); ?>"
+			data-placeholder-url="<?php echo esc_url( wp_nonce_url( admin_url( 'index.php?action=bsf_rollback&version_no=VERSION&product_id=' . $product_id ), 'bsf_rollback' ) ); ?>" class="button bsf-rollback-button"><?php echo esc_html__( 'Rollback', 'astra-addon' ); ?> </a>
 		</div>
 		<?php
 	}
@@ -150,17 +151,16 @@ class BSF_Rollback_Version_Manager {
 		<div class="bsf-confirm-rollback-popup" style="display:none;">
 			<div class="bsf-core-rollback-overlay"></div>
 			<div class="bsf-confirm-rollback-popup-content">
-				<h3 class="bsf-rollback-heading bsf-confirm-heading" data-text="<?php esc_html_e( 'Rollback #PRODUCT_NAME# Version', 'bsf-core' ); ?>"></h3>
-				<p class="bsf-confirm-text bsf-rollback-text" data-text="<?php esc_html_e( 'Are you sure you want to rollback #PRODUCT_NAME# to version #VERSION#?', 'bsf-core' ); ?>" ></p>
+				<h3 class="bsf-rollback-heading bsf-confirm-heading" data-text="<?php esc_html_e( 'Rollback #PRODUCT_NAME# Version', 'astra-addon' ); ?>"></h3>
+				<p class="bsf-confirm-text bsf-rollback-text" data-text="<?php esc_html_e( 'Are you sure you want to rollback #PRODUCT_NAME# to version #VERSION#?', 'astra-addon' ); ?>" ></p>
 				<div class="bsf-confirm-rollback-popup-buttons-wrapper">
-					<button class="button bsf-product-license button-default bsf-confirm-cancel"><?php esc_html_e( 'Cancel', 'bsf-core' ); ?></button>
-					<button class="button button-primary  bsf-confirm-ok"><?php esc_html_e( 'Continue', 'bsf-core' ); ?></button>
+					<button class="button bsf-product-license button-default bsf-confirm-cancel"><?php esc_html_e( 'Cancel', 'astra-addon' ); ?></button>
+					<button class="button button-primary  bsf-confirm-ok"><?php esc_html_e( 'Continue', 'astra-addon' ); ?></button>
 				</div>
 			</div>
 		</div>
 		<?php
 	}
-
 }
 
 new BSF_Rollback_Version_Manager();

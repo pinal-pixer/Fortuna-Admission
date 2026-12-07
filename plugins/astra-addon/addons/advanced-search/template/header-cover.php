@@ -6,7 +6,7 @@
  */
 
 ?>
-<div class="ast-search-box header-cover" id="ast-search-form">
+<div class="ast-search-box header-cover">
 	<div class="ast-search-wrapper">
 		<div class="ast-container">
 			<form class="search-form" action="<?php echo esc_url( home_url() ); ?>/" method="get">

@@ -67,7 +67,9 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 
 			add_filter( 'woocommerce_sale_flash', array( $this, 'sale_flash' ), 10, 3 );
 
-			add_action( 'wp', array( $this, 'single_product_quantity_ajax_cart' ) );
+			// On `init` (not `wp`) so the mini cart quantity input filter also applies to fragments rendered over admin-ajax.
+			add_action( 'init', array( $this, 'single_product_quantity_ajax_cart' ) );
+
 			add_action( 'wp', array( $this, 'single_product_customization' ) );
 			add_action( 'wp', array( $this, 'customization_checkout_page' ) );
 			add_action( 'wp', array( $this, 'customization_cart_page' ) );
@@ -83,13 +85,20 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			add_action( 'wp', array( $this, 'common_actions' ), 999 );
 			add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_scripts' ) );
 			add_filter( 'astra_theme_js_localize', array( $this, 'shop_js_localize' ) );    // if user not logged in.
+			add_filter( 'astra_cart_flyout_required', array( $this, 'cart_flyout_required' ) );
 
 			// quick view ajax.
 			add_action( 'wp_ajax_ast_load_product_quick_view', array( $this, 'ast_load_product_quick_view_ajax' ) );
 			add_action( 'wp_ajax_nopriv_ast_load_product_quick_view', array( $this, 'ast_load_product_quick_view_ajax' ) );
+
+			// WPML Multi-Currency compatibility for Quick View.
+			add_filter( 'wcml_multi_currency_ajax_actions', array( $this, 'add_wpml_multi_currency_ajax_action' ) );
+
 			// Custom Template Quick View.
 			$this->quick_view_content_actions();
 
+			// Single product AJAX add to cart. The JS uses the wc_ajax endpoint, where is_admin() is false unlike admin-ajax.php, so plugins that skip admin requests (e.g. YITH Pre-Order) still apply their cart rules.
+			add_action( 'wc_ajax_astra_add_cart_single_product', array( $this, 'astra_add_cart_single_product_ajax' ) );
 			add_action( 'wp_ajax_astra_add_cart_single_product', array( $this, 'astra_add_cart_single_product_ajax' ) );
 			add_action( 'wp_ajax_nopriv_astra_add_cart_single_product', array( $this, 'astra_add_cart_single_product_ajax' ) );
 
@@ -188,8 +197,24 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 */
 		public function modern_my_account_template() {
 			if ( true === astra_get_option( 'modern-woo-account-view', false ) && is_account_page() ) {
-				remove_action( 'woocommerce_account_navigation', 'woocommerce_account_navigation' );
-				add_action( 'woocommerce_account_navigation', array( $this, 'woocommerce_account_navigation' ) );
+				// Memberships swaps in its own members area navigation there - checked per view, not per plugin.
+				$has_vendor_navigation = function_exists( 'wc_memberships_is_members_area_section' ) && wc_memberships_is_members_area_section();
+
+				/**
+				 * Filters whether Astra's modern my-account navigation replaces WooCommerce's default.
+				 *
+				 * Defaults to false while another plugin renders its own navigation for the current
+				 * view - return true to force Astra's navigation regardless.
+				 *
+				 * @param bool $use_modern_navigation Whether to render Astra's modern navigation.
+				 * @since 4.13.8
+				 */
+				$use_modern_navigation = apply_filters( 'astra_addon_woo_account_navigation_override', ! $has_vendor_navigation );
+
+				if ( $use_modern_navigation ) {
+					remove_action( 'woocommerce_account_navigation', 'woocommerce_account_navigation' );
+					add_action( 'woocommerce_account_navigation', array( $this, 'woocommerce_account_navigation' ) );
+				}
 
 				// Add custom CTA to switch between Login & registration form on WooCommerce my account page.
 				if ( 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) {
@@ -222,7 +247,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			printf(
 				'<p class="ast-woo-form-actions">
 					%1$s
-					<a href="#create-account" data-type="do-register" class="ast-woo-account-form-link">
+					<a href="#createaccount" data-type="do-register" class="ast-woo-account-form-link">
 						%2$s
 					</a>
 				</p>',
@@ -486,6 +511,21 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		}
 
 		/**
+		 * Require the cart flyout on single product when its Add To Cart action is "Slide In Cart".
+		 *
+		 * @since 4.13.11
+		 * @param bool $flyout_required Whether the page requires the cart flyout.
+		 * @return bool
+		 */
+		public function cart_flyout_required( $flyout_required ) {
+			if ( is_product() && 'slide_in_cart' === astra_get_option( 'single-product-add-to-cart-action' ) ) {
+				return true;
+			}
+
+			return $flyout_required;
+		}
+
+		/**
 		 * Infinite Products Show on scroll
 		 *
 		 * @since 1.1.0
@@ -509,13 +549,27 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			$shop_pagination            = astra_get_option( 'shop-pagination' );
 			$shop_infinite_scroll_event = astra_get_option( 'shop-infinite-scroll-event' );
 
-			$localize['edit_post_url']              = admin_url( 'post.php?post={{id}}&action=edit' );
+			// Add edit post url for logged in users.
+			if ( is_user_logged_in() ) {
+				$localize['edit_post_url'] = admin_url( 'post.php?post={{id}}&action=edit' );
+			}
+
 			$localize['ajax_url']                   = admin_url( 'admin-ajax.php' );
 			$localize['shop_infinite_count']        = 2;
 			$localize['shop_infinite_total']        = $wp_query->max_num_pages;
+			$localize['shop_total_products']        = $wp_query->found_posts;
 			$localize['shop_pagination']            = $shop_pagination;
 			$localize['shop_infinite_scroll_event'] = $shop_infinite_scroll_event;
 			$localize['shop_no_more_post_message']  = apply_filters( 'astra_shop_no_more_product_text', __( 'No more products to show.', 'astra-addon' ) );
+			$localize['shop_result_count_format']   = apply_filters(
+				'astra_shop_result_count_format',
+				sprintf(
+					/* translators: 1: current count, 2: total results */
+					__( 'Showing 1–%1$s of %2$s results', 'astra-addon' ),
+					'{count}',
+					'{total}'
+				)
+			);
 
 			$localize['checkout_prev_text'] = __( 'Back to my details', 'astra-addon' );
 			$localize['checkout_next_text'] = __( 'Proceed to payment', 'astra-addon' );
@@ -527,7 +581,9 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			$localize['shop_quick_view_auto_height']     = true;
 			$localize['woo_cart_empty_featured_product'] = astra_get_option( 'woo-cart-empty-featured-product' );
 			$localize['single_product_qty_ajax_nonce']   = wp_create_nonce( 'single_product_qty_ajax_nonce' );
+			$localize['quick_view_nonce']                = wp_create_nonce( 'ast_quick_view_nonce' );
 			$localize['single_product_ajax_add_to_cart'] = $single_ajax_add_to_cart;
+			$localize['single_product_ajax_url']         = WC_AJAX::get_endpoint( 'astra_add_cart_single_product' );
 			$localize['is_cart']                         = is_cart();
 			$localize['is_single_product']               = is_product();
 			$localize['view_cart']                       = esc_attr__( 'View cart', 'astra-addon' );
@@ -572,8 +628,10 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			$localize['woocommerce_login_nonce']      = wp_create_nonce( 'woocommerce-login' );
 			$localize['is_logged_in']                 = is_user_logged_in();
 			$localize['user_validation_msgs']         = array(
-				'error_msg'   => __( 'Entered user detail is not a valid.', 'astra-addon' ),
-				'success_msg' => __( 'This user is already registered. Please enter the password to continue.', 'astra-addon' ),
+				'error_msg'         => __( 'Entered user detail is not a valid.', 'astra-addon' ),
+				'success_msg'       => __( 'This user is already registered. Please enter the password to continue.', 'astra-addon' ),
+				'login_failed_msg'  => __( 'Login failed. Please reload the page and try again.', 'astra-addon' ),
+				'invalid_email_msg' => __( 'Please enter a valid email address.', 'astra-addon' ),
 			);
 			$localize['checkout_order_review_sticky'] = astra_get_option( 'checkout-order-review-sticky' );
 			$localize['cartflows_version']            = defined( 'CARTFLOWS_VER' );
@@ -623,6 +681,29 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 */
 		public static function astra_is_shop_page_modern_style() {
 			return 'shop-page-modern-style' === astra_get_option( 'shop-style' ) ? true : false;
+		}
+
+		/**
+		 * Whether the Modern Checkout layout is in use on this site.
+		 *
+		 * The option checks of modern_checkout() without the request-bound is_checkout() test, so AJAX
+		 * handlers can tell whether the Modern Checkout markup that calls them can render at all.
+		 *
+		 * @return bool
+		 * @since 4.13.11
+		 */
+		public static function is_modern_checkout_enabled() {
+			/**
+			 * Filters whether the Modern Checkout layout is enabled.
+			 *
+			 * Astra Pro itself only uses this to turn Modern Checkout off on pages built with Elementor's
+			 * checkout widget. It also runs during admin-ajax (the account-check and login handlers call it),
+			 * where page conditionals such as is_checkout() are false, so callbacks must not depend on them.
+			 *
+			 * @since 4.8.0
+			 * @param bool $is_enabled True when CartFlows is inactive and the checkout layout option is 'modern'.
+			 */
+			return (bool) apply_filters( 'astra_addon_enable_modern_checkout', ! defined( 'CARTFLOWS_VER' ) && 'modern' === astra_get_option( 'checkout-layout-type' ) );
 		}
 
 		/**
@@ -727,7 +808,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			if ( is_checkout() && ! is_wc_endpoint_url( 'order-received' ) ) {
 				$two_step_checkout = astra_get_option( 'two-step-checkout' );
 				if ( $two_step_checkout && 'default' === astra_get_option( 'checkout-layout-type' ) ) {
-					wp_enqueue_script( 'astra-two-step-checkout', $js_gen_path . 'two-step-checkout' . $file_prefix . '.js', array( 'jquery', 'astra-addon-js', 'flexslider' ), ASTRA_EXT_VER, true );
+					wp_enqueue_script( 'astra-two-step-checkout', $js_gen_path . 'two-step-checkout' . $file_prefix . '.js', array( 'jquery', 'astra-addon-js' ), ASTRA_EXT_VER, true );
 				}
 
 				$checkout_placeholder_forms = astra_get_option( 'checkout-labels-as-placeholders' );
@@ -739,6 +820,13 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 				if ( $checkout_persistence_form_data ) {
 					wp_enqueue_script( 'astra-checkout-persistence-form-data', $js_gen_path . 'checkout-persistence-form-data' . $file_prefix . '.js', array( 'jquery', 'astra-addon-js' ), ASTRA_EXT_VER, true );
 				}
+			}
+
+			if ( is_checkout() && is_wc_endpoint_url( 'order-received' ) && astra_get_option( 'checkout-persistence-form-data' ) ) {
+				// The persistence script is not enqueued on the order-received endpoint, so the stored checkout data must be cleared here once the order is placed.
+				wp_register_script( 'astra-checkout-persistence-cleanup', false, array(), ASTRA_EXT_VER, true );
+				wp_enqueue_script( 'astra-checkout-persistence-cleanup' );
+				wp_add_inline_script( 'astra-checkout-persistence-cleanup', "try { localStorage.removeItem( 'ast_checkout_form' ); } catch ( e ) {}" );
 			}
 
 			if (
@@ -763,7 +851,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 							return;
 						}
 					}
-					wp_enqueue_script( 'astra-single-product-ajax-cart', $js_gen_path . 'single-product-ajax-cart' . $file_prefix . '.js', array( 'jquery', 'astra-addon-js' ), ASTRA_EXT_VER, true );
+					wp_enqueue_script( 'astra-single-product-ajax-cart', $js_gen_path . 'single-product-ajax-cart' . $file_prefix . '.js', array( 'jquery', 'astra-addon-js', 'wc-add-to-cart' ), ASTRA_EXT_VER, true );
 				}
 			}
 		}
@@ -824,7 +912,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 				$product       = wc_get_product( $post->ID );
 				$image_size    = apply_filters( 'astra_product_navigation_image_size', array( 100, 100 ) );
 				$image_markup  = '<div class="ast-navigation-product-preview" data-direction="previous"><div class="ast-navigation-wrapper">' . get_the_post_thumbnail( $post->ID, $image_size );
-				$image_markup .= '<div class="ast-navigation-content"><div class="ast-navigation-product-title">' . get_the_title( $post->ID ) . '</div><div class="ast-navigation-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div></div></div></a>';
+				$image_markup .= '<div class="ast-navigation-content"><div class="ast-navigation-product-title">' . esc_html( get_the_title( $post->ID ) ) . '</div><div class="ast-navigation-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div></div></div></a>';
 				$output        = str_replace( '</a>', $image_markup, $output );
 			}
 			return $output;
@@ -848,7 +936,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 				$product       = wc_get_product( $post->ID );
 				$image_size    = apply_filters( 'astra_product_navigation_image_size', array( 100, 100 ) );
 				$image_markup  = '<div class="ast-navigation-product-preview" data-direction="next"><div class="ast-navigation-wrapper">' . get_the_post_thumbnail( $post->ID, $image_size );
-				$image_markup .= '<div class="ast-navigation-content"><div class="ast-navigation-product-title">' . get_the_title( $post->ID ) . '</div><div class="ast-navigation-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div></div></div></a>';
+				$image_markup .= '<div class="ast-navigation-content"><div class="ast-navigation-product-title">' . esc_html( get_the_title( $post->ID ) ) . '</div><div class="ast-navigation-price">' . wp_kses_post( $product->get_price_html() ) . '</div></div></div></div></a>';
 				$output        = str_replace( '</a>', $image_markup, $output );
 			}
 			return $output;
@@ -1367,7 +1455,8 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 						$sale_price = $product->get_sale_price();
 
 						if ( $sale_price ) {
-							$regular_price      = $product->get_regular_price();
+							$regular_price      = wc_format_decimal( $product->get_regular_price() );
+							$sale_price         = wc_format_decimal( $sale_price );
 							$percent_sale       = round( ( $regular_price - $sale_price ) / $regular_price * 100, 0 );
 							$sale_percent_value = $sale_percent_value ? $sale_percent_value : '-[value]%';
 							$text               = str_replace( '[value]', $percent_sale, $sale_percent_value );
@@ -1381,7 +1470,8 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 								// Checking in case if the wc_get_product exists or is not false.
 								$sale_price = $variation->get_sale_price();
 								if ( $sale_price ) {
-									$regular_price                     = $variation->get_regular_price();
+									$regular_price                     = wc_format_decimal( $variation->get_regular_price() );
+									$sale_price                        = wc_format_decimal( $sale_price );
 									$percent_sale                      = round( ( $regular_price - $sale_price ) / $regular_price * 100, 0 );
 									$sale_percent_value                = $sale_percent_value ? $sale_percent_value : '-[value]%';
 									$text                              = str_replace( '[value]', $percent_sale, $sale_percent_value );
@@ -2093,11 +2183,19 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 */
 		public function ast_load_product_quick_view_ajax() {
 
-			if ( ! isset( $_REQUEST['product_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verification is not required for this simple check.
+			check_ajax_referer( 'ast_quick_view_nonce', 'nonce' );
+
+			if ( ! isset( $_REQUEST['product_id'] ) ) {
 				die;
 			}
 
-			$product_id = intval( $_REQUEST['product_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Nonce verification is not required for this simple parameter retrieval.
+			$product_id = intval( $_REQUEST['product_id'] );
+
+			// WooCommerce withholds password-protected products on the single product page; do the same here.
+			if ( post_password_required( $product_id ) ) {
+				echo get_the_password_form( $product_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core-generated, escaped markup.
+				die;
+			}
 
 			// added action to call function before quick view functinality.
 			do_action( 'astra_addon_woo_quick_view_before', $product_id );
@@ -2120,6 +2218,24 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 			echo do_shortcode( ob_get_clean() );
 
 			die;
+		}
+
+		/**
+		 * Add Astra Quick View Ajax action to WPML Multi-Currency Ajax actions
+		 *
+		 * @param array $ajax_actions Array of Ajax action names that WPML should handle.
+		 * @return array Modified array with Astra Quick View Ajax action added.
+		 * @since 4.12.1
+		 */
+		public function add_wpml_multi_currency_ajax_action( $ajax_actions ) {
+
+			if ( ! is_array( $ajax_actions ) ) {
+				$ajax_actions = array();
+			}
+
+			$ajax_actions[] = 'ast_load_product_quick_view';
+
+			return $ajax_actions;
 		}
 
 		/**
@@ -2430,6 +2546,12 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 					);
 
 					add_filter( 'woocommerce_single_product_carousel_options', array( $this, 'filter_single_product_carousel_options' ) );
+
+					// WooCommerce 10.8+ swaps the whole gallery for variations with their own images, so serve the Astra gallery there too.
+					// Skipped for AJAX: Quick View re-runs this hook through wp() and has its own gallery markup.
+					if ( ! wp_doing_ajax() ) {
+						add_filter( 'wc_get_template', array( $this, 'replace_product_image_template' ), 10, 2 );
+					}
 				}
 
 				// First image large gallery.
@@ -2454,7 +2576,41 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @since 3.9.0
 		 */
 		public function woo_single_product_gallery_output() {
-			include_once ASTRA_ADDON_EXT_WOOCOMMERCE_DIR . '/templates/single-product-gallery.php';
+			// The template can run more than once per request, e.g. when WooCommerce renders a variation gallery.
+			include $this->get_single_product_gallery_template_path();
+		}
+
+		/**
+		 * Get the single product gallery template path.
+		 *
+		 * @since 4.13.12
+		 * @return string
+		 */
+		public function get_single_product_gallery_template_path() {
+			/**
+			 * Filter to allow child themes or plugins to override the single product gallery template.
+			 *
+			 * @param string $template_path Path to the single product gallery template.
+			 * @return string The template path to use.
+			 * @since 4.11.12
+			 */
+			return apply_filters( 'astra_addon_single_product_gallery_template', ASTRA_ADDON_EXT_WOOCOMMERCE_DIR . '/templates/single-product-gallery.php' );
+		}
+
+		/**
+		 * Serve the Astra gallery whenever WooCommerce renders its product image template, so variation galleries keep the slider markup.
+		 *
+		 * @since 4.13.12
+		 * @param string $template      Located template path.
+		 * @param string $template_name Template name.
+		 * @return string
+		 */
+		public function replace_product_image_template( $template, $template_name ) {
+			if ( 'single-product/product-image.php' === $template_name ) {
+				return $this->get_single_product_gallery_template_path();
+			}
+
+			return $template;
 		}
 
 		/**
@@ -2519,7 +2675,15 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @since 3.9.0
 		 */
 		public function woo_product_tabs_layout_output() {
-			include_once ASTRA_ADDON_EXT_WOOCOMMERCE_DIR . '/templates/single-product-tab-layout.php';
+			/**
+			 * Filter to allow child themes or plugins to override the single product tabs template.
+			 *
+			 * @param string $template_path Path to the single product tabs template.
+			 * @return string The template path to use.
+			 * @since 4.11.12
+			 */
+			$template_path = apply_filters( 'astra_addon_single_product_tabs_template', ASTRA_ADDON_EXT_WOOCOMMERCE_DIR . '/templates/single-product-tab-layout.php' );
+			include_once $template_path;
 		}
 
 		/**
@@ -2850,7 +3014,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 
 			$check_wc_germanized_plugin = class_exists( 'WooCommerce_Germanized' ) ? true : false;
 
-			if ( apply_filters( 'astra_addon_enable_modern_checkout', ! defined( 'CARTFLOWS_VER' ) && is_checkout() && ! is_wc_endpoint_url( 'order-received' ) && 'modern' === astra_get_option( 'checkout-layout-type' ) ) ) {
+			if ( self::is_modern_checkout_enabled() && is_checkout() && ! is_wc_endpoint_url( 'order-received' ) ) {
 
 				// Modern input layout.
 				add_filter( 'woocommerce_checkout_fields', array( $this, 'checkout_column_layout_fields' ) );
@@ -2865,8 +3029,16 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 
 				if ( ! astra_get_option( 'two-step-checkout' ) ) {
 
-					// Adds collapsible order review for modern layout mobile.
-					add_action( 'woocommerce_before_checkout_form', array( $this, 'checkout_collapsible_order_review' ), 8 );
+					/**
+					 * Adds collapsible order review for modern layout mobile.
+					 *
+					 * Skipped when Germanized is active: the dynamic CSS already hides this summary at every
+					 * width, and Germanized keeps the payment section on 'woocommerce_checkout_order_review',
+					 * so rendering it would print a second, hidden set of payment_method radios outside the form.
+					 */
+					if ( false === $check_wc_germanized_plugin ) {
+						add_action( 'woocommerce_before_checkout_form', array( $this, 'checkout_collapsible_order_review' ), 8 );
+					}
 
 					if ( 'two-column-checkout' === astra_get_option( 'checkout-modern-layout-type' ) ) {
 						if ( false === $check_wc_germanized_plugin ) {
@@ -2970,22 +3142,34 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 
 			check_ajax_referer( 'check-user-exist', 'security' );
 
-			$user_name_email = isset( $_POST['user_name_email'] ) ? sanitize_text_field( wp_unslash( $_POST['user_name_email'] ) ) : false;
-			$is_exist        = '';
+			$user_name_email   = isset( $_POST['user_name_email'] ) ? sanitize_text_field( wp_unslash( $_POST['user_name_email'] ) ) : false;
+			$is_exist          = false;
+			$is_login_allowed  = 'yes' === get_option( 'woocommerce_enable_checkout_login_reminder' );
+			$is_signup_allowed = 'yes' === get_option( 'woocommerce_enable_signup_and_login_from_checkout' );
 
-			if ( filter_var( $user_name_email, FILTER_VALIDATE_EMAIL ) ) {
-				$is_exist = email_exists( sanitize_email( $user_name_email ) );
-			} else {
-				$is_exist = username_exists( $user_name_email );
+			// The answer only drives the Modern Checkout login box and create-account section, so look up nothing when neither can render.
+			$is_lookup_allowed = ASTRA_WITH_EXTENDED_FUNCTIONALITY && self::is_modern_checkout_enabled() && ( $is_login_allowed || $is_signup_allowed );
+
+			/**
+			 * Whether the Modern Checkout email field may report that an account exists.
+			 *
+			 * Lets login-hardening plugins switch the inline check off (the shopper then sees the create-account section
+			 * and can still open the login box manually).
+			 *
+			 * @since 4.13.11
+			 * @param bool   $is_lookup_allowed Whether the account lookup runs.
+			 * @param string $user_name_email   Username or email address entered by the shopper.
+			 */
+			if ( apply_filters( 'astra_addon_modern_checkout_check_user_exist', $is_lookup_allowed, $user_name_email ) ) {
+				$is_exist = filter_var( $user_name_email, FILTER_VALIDATE_EMAIL ) ? email_exists( sanitize_email( $user_name_email ) ) : username_exists( $user_name_email );
 			}
 
-			$response = array(
-				'success'          => $is_exist,
-				'is_login_allowed' => 'yes' === get_option( 'woocommerce_enable_checkout_login_reminder' ),
-				'msg'              => $is_exist ? __( 'Exist.', 'astra-addon' ) : __( 'Not exist', 'astra-addon' ),
+			wp_send_json_success(
+				array(
+					'success'          => (bool) $is_exist,
+					'is_login_allowed' => $is_login_allowed,
+				)
 			);
-
-			wp_send_json_success( $response );
 		}
 
 		/**
@@ -3068,7 +3252,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 									<?php if ( 'yes' === get_option( 'woocommerce_enable_guest_checkout' ) ) { ?>
 											<p class="form-row form-row-wide create-account">
 												<label class="woocommerce-form__label woocommerce-form__label-for-checkbox checkbox">
-													<input class="woocommerce-form__input woocommerce-form__input-checkbox input-checkbox" id="create-account" type="checkbox" name="createaccount" value="1" /> <span><?php esc_html_e( 'Create an account?', 'astra-addon' ); ?></span>
+													<input class="woocommerce-form__input woocommerce-form__input-checkbox input-checkbox" id="createaccount" type="checkbox" name="createaccount" value="1" /> <span><?php esc_html_e( 'Create an account?', 'astra-addon' ); ?></span>
 												</label>
 											</p>
 									<?php } ?>
@@ -3416,7 +3600,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 						foreach ( $fields[ $type ] as $key => $field ) {
 							// Add label as placeholder if the placeholder value is empty.
 							if ( empty( $fields[ $type ][ $key ]['placeholder'] ) ) {
-								$fields[ $type ][ $key ]['placeholder'] = $fields[ $type ][ $key ]['label'];
+								$fields[ $type ][ $key ]['placeholder'] = empty( $fields[ $type ][ $key ]['label'] ) ? '' : $fields[ $type ][ $key ]['label'];
 							}
 
 							// Remove screen-reader-text class from labels.
@@ -3474,13 +3658,23 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return array
 		 */
 		public function checkout_form_fields_args_customization( $args, $key, $value ) {
-			if ( is_checkout() && ! is_wc_endpoint_url( 'order-received' ) && 'yes' === get_option( 'woocommerce_checkout_highlight_required_fields' ) && ( astra_get_option( 'checkout-labels-as-placeholders' ) || 'default' === astra_get_option( 'woo-input-style-type' ) ) ) {
+			$input_style = astra_get_option( 'woo-input-style-type' );
+			if ( is_checkout() && ! is_wc_endpoint_url( 'order-received' ) && 'yes' === get_option( 'woocommerce_checkout_highlight_required_fields' ) && ( astra_get_option( 'checkout-labels-as-placeholders' ) || in_array( $input_style, array( 'default', 'modern' ), true ) ) ) {
 				if ( 'country' === $args['type'] && 'billing_country' === $key ) {
-					$args['placeholder'] = $args['placeholder'] ? $args['placeholder'] . ' *' : esc_attr__( 'Select a country / region&hellip; *', 'astra-addon' );
+					if ( 'modern' === $input_style ) {
+						// Modern style shows the placeholder inside the empty dropdown in place of the field label.
+						$args['placeholder'] = ! empty( $args['label'] ) ? $args['label'] . ' *' : esc_attr__( 'Country / Region *', 'astra-addon' );
+					} else {
+						$args['placeholder'] = $args['placeholder'] ? $args['placeholder'] . ' *' : esc_attr__( 'Select a country / region&hellip; *', 'astra-addon' );
+					}
 				}
 
 				if ( 'state' === $args['type'] && 'billing_state' === $key ) {
-					$args['placeholder'] = $args['placeholder'] ? $args['placeholder'] . ' *' : esc_attr__( 'Select an option&hellip; *', 'astra-addon' );
+					if ( 'modern' === $input_style ) {
+						$args['placeholder'] = ! empty( $args['label'] ) ? $args['label'] . ' *' : esc_attr__( 'State *', 'astra-addon' );
+					} else {
+						$args['placeholder'] = $args['placeholder'] ? $args['placeholder'] . ' *' : esc_attr__( 'Select an option&hellip; *', 'astra-addon' );
+					}
 				}
 			}
 
@@ -3742,7 +3936,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_step_one_title() {
-			return astra_get_option( 'two-step-checkout-modern-step-1-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-step-1-text', _x( '%astra%', 'WooCommerce Checkout: Step One Title', 'astra-addon' ) );
 		}
 
 		/**
@@ -3752,7 +3946,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_step_one_sub_title() {
-			return astra_get_option( 'two-step-checkout-modern-step-1-sub-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-step-1-sub-text', _x( '%astra%', 'WooCommerce Checkout: Step One Sub Title', 'astra-addon' ) );
 		}
 
 		/**
@@ -3762,7 +3956,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_step_two_title() {
-			return astra_get_option( 'two-step-checkout-modern-step-2-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-step-2-text', _x( '%astra%', 'WooCommerce Checkout: Step Two Title', 'astra-addon' ) );
 		}
 
 		/**
@@ -3772,7 +3966,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_step_two_sub_title() {
-			return astra_get_option( 'two-step-checkout-modern-step-2-sub-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-step-2-sub-text', _x( '%astra%', 'WooCommerce Checkout: Step Two Sub Title', 'astra-addon' ) );
 		}
 
 		/**
@@ -3782,7 +3976,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_step_two_button_text() {
-			return astra_get_option( 'two-step-checkout-modern-button-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-button-text', _x( '%astra%', 'WooCommerce Checkout: Offer Button Title', 'astra-addon' ) );
 		}
 
 		/**
@@ -3792,7 +3986,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_step_two_button_sub_text() {
-			return astra_get_option( 'two-step-checkout-modern-button-sub-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-button-sub-text', _x( '%astra%', 'WooCommerce Checkout: Offer Button Sub Title', 'astra-addon' ) );
 		}
 
 		/**
@@ -3811,7 +4005,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 				$cart_total_with_symbol = ' ' . get_woocommerce_currency_symbol() . $cart_total;
 			}
 
-			return astra_get_option( 'checkout-place-order-text' ) . $cart_total_with_symbol;
+			return astra_get_i18n_option( 'checkout-place-order-text', _x( '%astra%', 'WooCommerce Checkout: Button Text (Place Order)', 'astra-addon' ) ) . $cart_total_with_symbol;
 		}
 
 		/**
@@ -3821,7 +4015,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_two_step_form_note() {
-			return astra_get_option( 'two-step-checkout-modern-note-text' );
+			return astra_get_i18n_option( 'two-step-checkout-modern-note-text', _x( '%astra%', 'WooCommerce Checkout: Note Text', 'astra-addon' ) );
 		}
 
 		/**
@@ -3831,7 +4025,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_payment_text() {
-			return astra_get_option( 'checkout-payment-text' );
+			return astra_get_i18n_option( 'checkout-payment-text', _x( '%astra%', 'WooCommerce Checkout: Payment Text', 'astra-addon' ) );
 		}
 
 		/**
@@ -3841,7 +4035,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_customer_information_text() {
-			return astra_get_option( 'checkout-customer-information-text' );
+			return astra_get_i18n_option( 'checkout-customer-information-text', _x( '%astra%', 'WooCommerce Checkout: Customer information Text', 'astra-addon' ) );
 		}
 
 		/**
@@ -3851,7 +4045,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_show_summary_text() {
-			return astra_get_option( 'checkout-show-summary-text' );
+			return astra_get_i18n_option( 'checkout-show-summary-text', _x( '%astra%', 'WooCommerce Checkout: Show Summary Text', 'astra-addon' ) );
 		}
 
 		/**
@@ -3861,7 +4055,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_checkout_hide_summary_text() {
-			return astra_get_option( 'checkout-hide-summary-text' );
+			return astra_get_i18n_option( 'checkout-hide-summary-text', _x( '%astra%', 'WooCommerce Checkout: Hide Summary Text', 'astra-addon' ) );
 		}
 
 		/**
@@ -3871,7 +4065,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_coupon_text() {
-			return astra_get_option( 'woo-coupon-text' );
+			return astra_get_i18n_option( 'woo-coupon-text', _x( '%astra%', 'WooCommerce Misc: Coupon Text', 'astra-addon' ) );
 		}
 
 		/**
@@ -3881,7 +4075,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 		 * @return string
 		 */
 		public function render_coupon_apply_text() {
-			return astra_get_option( 'woo-coupon-apply-text' );
+			return astra_get_i18n_option( 'woo-coupon-apply-text', _x( '%astra%', 'WooCommerce Misc: Coupon Apply Text', 'astra-addon' ) );
 		}
 
 		/**

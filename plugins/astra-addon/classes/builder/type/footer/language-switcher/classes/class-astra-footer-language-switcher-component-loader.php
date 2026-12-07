@@ -27,7 +27,6 @@ class Astra_Footer_Language_Switcher_Component_Loader {
 	 */
 	public function __construct() {
 		add_filter( 'astra_theme_defaults', array( $this, 'theme_defaults' ) );
-		add_action( 'customize_preview_init', array( $this, 'preview_scripts' ), 110 );
 	}
 
 	/**
@@ -75,17 +74,6 @@ class Astra_Footer_Language_Switcher_Component_Loader {
 		return $defaults;
 	}
 
-	/**
-	 * Customizer Preview
-	 *
-	 * @since 3.1.0
-	 */
-	public function preview_scripts() {
-		/**
-		 * Load unminified if SCRIPT_DEBUG is true.
-		 */
-		wp_enqueue_script( 'astra-footer-language-switcher-customizer-preview-js', ASTRA_ADDON_FOOTER_LANGUAGE_SWITCHER_URI . '/assets/js/customizer-preview.js', array( 'customize-preview', 'ahfb-addon-base-customizer-preview' ), ASTRA_EXT_VER, true );
-	}
 }
 
 /**

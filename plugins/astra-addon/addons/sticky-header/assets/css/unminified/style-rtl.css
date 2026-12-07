@@ -43,7 +43,6 @@
   right: 0;
   width: 100%;
 }
-
 #ast-fixed-header .main-header-bar {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
@@ -66,7 +65,6 @@
 .ast-sticky-custom-logo .ast-header-sticked .custom-mobile-logo-link {
   display: none;
 }
-
 .ast-sticky-custom-logo .ast-header-sticked .sticky-custom-logo {
   display: inline-block;
 }
@@ -81,45 +79,49 @@
   display: inline-block;
 }
 
-.ast-sticky-main-shrink {
-  /* Mobile Header */
+/* Numeric shrunk width (set by sticky-header.js) so the logo width transition can animate. */
+.ast-sticky-main-shrink #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo,
+.ast-sticky-above-shrink #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo,
+.ast-sticky-below-shrink #masthead .ast-sticky-shrunk .site-logo-img img.ast-sticky-shrink-logo {
+  max-height: none !important;
+  width: var(--ast-sticky-shrink-logo-width, var(--ast-sticky-shrink-logo-auto-width));
+}
+
+.ast-sticky-shrink-logo-static #masthead .site-logo-img img.ast-sticky-shrink-logo {
+  transition: none;
 }
 
 .ast-sticky-main-shrink .ast-sticky-shrunk.main-header-bar,
 .ast-sticky-main-shrink .ast-sticky-shrunk .main-header-bar {
   line-height: 55px;
 }
-
 .ast-sticky-main-shrink .ast-sticky-shrunk.main-header-bar .ast-site-identity,
 .ast-sticky-main-shrink .ast-sticky-shrunk .main-header-bar .ast-site-identity {
   padding-top: 0.5em;
   padding-bottom: 0.5em;
 }
-
 .ast-sticky-main-shrink .ast-sticky-shrunk .site-navigation {
   line-height: 3;
 }
-
-.ast-sticky-main-shrink .ast-sticky-shrunk .site-logo-img img {
+.ast-sticky-main-shrink #masthead .ast-sticky-shrunk .site-logo-img img {
   max-height: 55px !important;
   width: auto;
 }
-
+.ast-sticky-main-shrink #masthead .ast-sticky-shrunk .site-logo-img img.astra-logo-svg {
+  width: 100%;
+}
+.ast-sticky-main-shrink {
+  /* Mobile Header */
+}
 .ast-sticky-main-shrink.ast-header-break-point .ast-sticky-shrunk .main-header-bar, .ast-sticky-main-shrink.ast-header-break-point .ast-sticky-shrunk.main-header-bar {
   padding-bottom: 0;
 }
-
 .ast-sticky-main-shrink.ast-header-break-point .ast-sticky-shrunk .ast-mobile-menu-buttons {
   line-height: 0;
   padding-bottom: 0.5em;
 }
-
 .ast-sticky-main-shrink.ast-header-break-point .ast-sticky-shrunk .site-branding {
   padding-bottom: 0.5em;
-}
-
-.ast-sticky-above-shrink {
-  /* Mobile Header */
 }
 
 .ast-sticky-above-shrink .ast-sticky-shrunk.ast-above-header-bar .ast-site-identity,
@@ -127,31 +129,25 @@
   padding-top: 0.5em;
   padding-bottom: 0.5em;
 }
-
 .ast-sticky-above-shrink .ast-sticky-shrunk .site-navigation {
   line-height: 3;
 }
-
 .ast-sticky-above-shrink .ast-sticky-shrunk .site-logo-img img {
   max-height: 55px;
   width: auto;
 }
-
+.ast-sticky-above-shrink {
+  /* Mobile Header */
+}
 .ast-sticky-above-shrink.ast-header-break-point .ast-sticky-shrunk .ast-above-header-bar, .ast-sticky-above-shrink.ast-header-break-point .ast-sticky-shrunk.ast-above-header-bar {
   padding-bottom: 0;
 }
-
 .ast-sticky-above-shrink.ast-header-break-point .ast-sticky-shrunk .ast-mobile-menu-buttons {
   line-height: 0;
   padding-bottom: 0.5em;
 }
-
 .ast-sticky-above-shrink.ast-header-break-point .ast-sticky-shrunk .site-branding {
   padding-bottom: 0.5em;
-}
-
-.ast-sticky-below-shrink {
-  /* Mobile Header */
 }
 
 .ast-sticky-below-shrink .ast-sticky-shrunk.ast-below-header-bar .ast-site-identity,
@@ -159,25 +155,23 @@
   padding-top: 0.5em;
   padding-bottom: 0.5em;
 }
-
 .ast-sticky-below-shrink .ast-sticky-shrunk .site-navigation {
   line-height: 3;
 }
-
 .ast-sticky-below-shrink .ast-sticky-shrunk .site-logo-img img {
   max-height: 55px;
   width: auto;
 }
-
+.ast-sticky-below-shrink {
+  /* Mobile Header */
+}
 .ast-sticky-below-shrink.ast-header-break-point .ast-sticky-shrunk .ast-below-header-bar, .ast-sticky-below-shrink.ast-header-break-point .ast-sticky-shrunk.ast-below-header-bar {
   padding-bottom: 0;
 }
-
 .ast-sticky-below-shrink.ast-header-break-point .ast-sticky-shrunk .ast-mobile-menu-buttons {
   line-height: 0;
   padding-bottom: 0.5em;
 }
-
 .ast-sticky-below-shrink.ast-header-break-point .ast-sticky-shrunk .site-branding {
   padding-bottom: 0.5em;
 }
@@ -189,19 +183,15 @@
 .ast-header-break-point .ast-has-mobile-header-logo .ast-header-sticked .sticky-custom-logo img {
   display: block;
 }
-
 .ast-header-break-point .ast-has-mobile-header-logo .ast-header-sticked .ast-mobile-header-logo {
   display: none;
 }
-
 .ast-header-break-point .ast-header-sticked .sticky-custom-logo img {
   display: block;
 }
-
 .ast-header-break-point.ast-inherit-site-logo-sticky .ast-has-mobile-header-logo .ast-header-sticked .custom-logo-link img {
   display: none;
 }
-
 .ast-header-break-point.ast-inherit-site-logo-sticky .ast-has-mobile-header-logo .ast-header-sticked .custom-mobile-logo-link img {
   display: inline-block;
 }
@@ -213,15 +203,12 @@
 .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-mobile-header-wrap .ast-mobile-header-content {
   display: none;
 }
-
 .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content {
   display: none;
 }
-
 .ast-main-header-nav-open.ast-hfb-header .ast-mobile-header-wrap .ast-mobile-header-content {
   display: block;
 }
-
 .ast-main-header-nav-open.ast-hfb-header .ast-desktop-header-content {
   display: block;
 }
@@ -231,19 +218,16 @@
 .ast-header-stick-scroll-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-mobile-header-wrap .ast-mobile-header-content {
   display: block;
 }
-
 .ast-header-stick-slide-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content,
 .ast-header-stick-fade-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content,
 .ast-header-stick-scroll-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content {
   display: block;
 }
-
 .ast-header-stick-slide-active .ast-main-header-nav-open.ast-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content,
 .ast-header-stick-fade-active .ast-main-header-nav-open.ast-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content,
 .ast-header-stick-scroll-active .ast-main-header-nav-open.ast-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content {
   display: none;
 }
-
 .ast-header-stick-slide-active .ast-main-header-nav-open.ast-hfb-header #masthead > .ast-desktop-header-content,
 .ast-header-stick-fade-active .ast-main-header-nav-open.ast-hfb-header #masthead > .ast-desktop-header-content,
 .ast-header-stick-scroll-active .ast-main-header-nav-open.ast-hfb-header #masthead > .ast-desktop-header-content {
@@ -255,17 +239,13 @@
 .ast-header-stick-scroll-active.ast-off-canvas-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-mobile-header-wrap .ast-mobile-header-content {
   display: none;
 }
-
 .ast-header-stick-slide-active.ast-off-canvas-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content,
 .ast-header-stick-fade-active.ast-off-canvas-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content,
 .ast-header-stick-scroll-active.ast-off-canvas-active .ast-main-header-nav-open.ast-hfb-header #ast-fixed-header .ast-desktop-header-content {
   display: none;
 }
 
-.ast-primary-sticky-header-active.ast-main-header-nav-open.ast-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content,
-.ast-primary-sticky-header-active.ast-main-header-nav-open.astra-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content,
-.ast-primary-sticky-header-active.ast-main-header-nav-open.astra-hfb-header #masthead > #ast-desktop-header .ast-desktop-header-content,
-.ast-primary-sticky-header-active.ast-main-header-nav-open.ast-hfb-header #masthead > #ast-desktop-header .ast-desktop-header-content,
+.ast-primary-sticky-header-active.ast-main-header-nav-open.ast-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content, .ast-primary-sticky-header-active.ast-main-header-nav-open.astra-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content, .ast-primary-sticky-header-active.ast-main-header-nav-open.astra-hfb-header #masthead > #ast-desktop-header .ast-desktop-header-content, .ast-primary-sticky-header-active.ast-main-header-nav-open.ast-hfb-header #masthead > #ast-desktop-header .ast-desktop-header-content,
 .ast-above-sticky-header-active.ast-main-header-nav-open.ast-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content,
 .ast-above-sticky-header-active.ast-main-header-nav-open.astra-hfb-header #masthead > .ast-mobile-header-wrap .ast-mobile-header-content,
 .ast-above-sticky-header-active.ast-main-header-nav-open.astra-hfb-header #masthead > #ast-desktop-header .ast-desktop-header-content,

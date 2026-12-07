@@ -40,6 +40,13 @@ class WPCode_Error {
 	private $previous_exception_handler;
 
 	/**
+	 * The snippets already counted in wpcode_errors_caught in this request.
+	 *
+	 * @var int[]
+	 */
+	private $counted_snippets = array();
+
+	/**
 	 * WPCode_Error constructor.
 	 */
 	public function __construct() {
@@ -134,7 +141,13 @@ class WPCode_Error {
 		// Log to snippet specific log.
 		wpcode()->logger->handle( time(), $this->get_error_message( $error ), $handle );
 		// Store the error details in the snippet meta.
-		$snippet->set_last_error( $error );
+		$stored = $snippet->set_last_error( $error );
+
+		// Count each caught error once for usage tracking: only a newly stored record, once per snippet per request.
+		if ( $stored && empty( $last_error ) && ! in_array( $snippet->get_id(), $this->counted_snippets, true ) ) {
+			$this->counted_snippets[] = $snippet->get_id();
+			update_option( 'wpcode_errors_caught', absint( get_option( 'wpcode_errors_caught', 0 ) ) + 1, false );
+		}
 
 		do_action( 'wpcode_snippet_error_tracked', $error, $snippet );
 

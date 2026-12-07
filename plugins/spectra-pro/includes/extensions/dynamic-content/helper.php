@@ -507,6 +507,10 @@ class Helper {
 	 * @return string $excerpt for specific post.
 	 */
 	public static function get_excerpt( $post_id, $content, $length_fallback, $char_length ) {
+		if ( post_password_required( $post_id ) ) {
+			return __( 'There is no excerpt because this is a protected post.', 'spectra-pro' );
+		}
+
 		// If there's an excerpt provided from meta, use it.
 		$excerpt = get_post_field( 'post_excerpt', $post_id );
 

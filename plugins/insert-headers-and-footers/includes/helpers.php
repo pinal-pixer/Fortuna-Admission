@@ -358,6 +358,26 @@ function wpcode_testing_mode_enabled() {
 }
 
 /**
+ * Save an existing snippet built from slashed values, as save() expects them.
+ *
+ * With testing mode on, the snippet is staged as slashed, like the snippet editor does, instead of
+ * through save(), which would stage the values as they come.
+ *
+ * @param WPCode_Snippet $snippet The snippet to save.
+ *
+ * @return int|false The snippet id, or false if saving failed.
+ */
+function wpcode_save_slashed_snippet( $snippet ) {
+	if ( wpcode_testing_mode_enabled() && $snippet->get_id() ) {
+		WPCode_Testing_Mode::get_instance()->update_snippet( $snippet, true );
+
+		return $snippet->get_id();
+	}
+
+	return $snippet->save();
+}
+
+/**
  * Get the user's IP address.
  *
  * @return string

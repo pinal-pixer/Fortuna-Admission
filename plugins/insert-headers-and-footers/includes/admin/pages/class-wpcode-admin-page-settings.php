@@ -156,7 +156,7 @@ class WPCode_Admin_Page_Settings extends WPCode_Admin_Page {
 			$this->get_checkbox_toggle(
 				$usage_tracking,
 				'usage_tracking',
-				esc_html__( 'By allowing us to track usage data, we can better help you, as we will know which WordPress configurations, themes, and plugins we should test.', 'insert-headers-and-footers' )
+				esc_html__( 'By allowing us to track usage data, we can better help you, as we will know which WordPress configurations, themes, and plugins we should test.', 'insert-headers-and-footers' ) . ' ' . esc_html__( 'It also includes counts of your snippets and scripts, the features they use, and the WordPress hooks and known services your custom code uses, never the code itself.', 'insert-headers-and-footers' )
 			),
 			'usage_tracking'
 		);

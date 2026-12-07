@@ -25,7 +25,6 @@ class Astra_Addon_Offcanvas_Component_Loader {
 	public function __construct() {
 		add_filter( 'astra_theme_defaults', array( $this, 'theme_defaults' ) );
 		add_filter( 'astra_theme_dynamic_css', array( $this, 'dynamic_css' ) );
-		add_action( 'customize_preview_init', array( $this, 'preview_scripts' ), 110 );
 	}
 
 	/**
@@ -471,20 +470,6 @@ class Astra_Addon_Offcanvas_Component_Loader {
 		return $toggle_for_desktop_static_css;
 	}
 
-	/**
-	 * Customizer Preview
-	 *
-	 * @since 3.3.0
-	 */
-	public function preview_scripts() {
-		/**
-		 * Load unminified if SCRIPT_DEBUG is true.
-		 */
-		/* Directory and Extension */
-		$dir_name    = SCRIPT_DEBUG ? 'unminified' : 'minified';
-		$file_prefix = SCRIPT_DEBUG ? '' : '.min';
-		wp_enqueue_script( 'astra-addon-offcanvas-customizer-preview-js', ASTRA_ADDON_OFFCANVAS_URI . '/assets/js/' . $dir_name . '/customizer-preview' . $file_prefix . '.js', array( 'customize-preview', 'ahfb-addon-base-customizer-preview' ), ASTRA_EXT_VER, true );
-	}
 }
 
 /**

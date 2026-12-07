@@ -1,4 +1,8 @@
-document.addEventListener( "DOMContentLoaded" , function () {
+/**
+ * Set up the vertical thumbnail slider, skipping a rail that is already set up.
+ * Runs on load and again whenever WooCommerce swaps the gallery for a variation.
+ */
+function initVerticalGallerySlider() {
 
   const savePreviousParent = document.querySelector( '#ast-vertical-slider-inner' );
   if( savePreviousParent ) {
@@ -9,10 +13,12 @@ document.addEventListener( "DOMContentLoaded" , function () {
   const currentThumbnailSelector = document.querySelector( '#ast-gallery-thumbnails' );
   const checkIfNoGallerySelector = document.querySelector( '.ast-product-gallery-layout-vertical-slider' );
 
-  // Checks if thumbnails are available.
-  if ( ! currentThumbnailSelector || checkIfNoGallerySelector.classList.contains( 'ast-product-gallery-with-no-image' ) ) {
+  // Checks if thumbnails are available, and that this rail is not set up already.
+  if ( ! currentThumbnailSelector || currentThumbnailSelector.hasAttribute( 'data-ast-slider-init' ) || checkIfNoGallerySelector.classList.contains( 'ast-product-gallery-with-no-image' ) ) {
     return false;
   }
+
+  currentThumbnailSelector.setAttribute( 'data-ast-slider-init', 'yes' );
 
   //Gets the current thumbnail image width.
   const currentThumbnailWidth = currentThumbnailSelector.clientWidth;
@@ -61,8 +67,23 @@ document.addEventListener( "DOMContentLoaded" , function () {
     }, 400 );
   }
 
-});
+}
 
+document.addEventListener( "DOMContentLoaded" , initVerticalGallerySlider );
+
+// Fix cross-browser width inconsistency in vertical-slider gallery layout.
+// FlexSlider's doMath() has a Firefox-specific override that reads the full gallery width
+// instead of the viewport width. This breaks the vertical-slider layout where .flex-viewport
+// is narrower than the gallery. Disabling the flag before WC's deferred resize corrects the width.
+// WooCommerce replaces the whole gallery when a variation has its own images, so the rail is set up again here too.
+jQuery( document ).on( 'wc-product-gallery-after-init', '.ast-product-gallery-layout-vertical-slider .woocommerce-product-gallery', function () {
+  const gallerySlider = jQuery( this ).data( 'flexslider' );
+  if ( gallerySlider && gallerySlider.isFirefox ) {
+    gallerySlider.isFirefox = false;
+  }
+
+  initVerticalGallerySlider();
+});
 
 // Adds dynamic heights for vertical slider.
 function dynamicImageResize( carouselInit, carousel ) {
@@ -201,12 +222,19 @@ function saleBadgeAlignment() {
   }
 }
 
+let variationSlideObserver = null;
+
 function scrollToSlideVariableProduct( prevButton, nextButton ) {
+  // Drop the observer bound to a gallery that has been replaced.
+  if (variationSlideObserver) {
+    variationSlideObserver.disconnect();
+  }
+
   const img = document.querySelector(".woocommerce-product-gallery .woocommerce-product-gallery__image");
   const thumbnail_images = document.querySelectorAll('.woocommerce-product-gallery .ast-woocommerce-product-gallery__image img');
   
   if (img && thumbnail_images) {
-    observer = new MutationObserver((changes) => {
+    variationSlideObserver = new MutationObserver((changes) => {
       changes.forEach(change => {
         if (change.attributeName && change.attributeName.includes('data-thumb')) {
           thumbnail_images.forEach(element => {
@@ -241,7 +269,7 @@ function scrollToSlideVariableProduct( prevButton, nextButton ) {
         }
       });
     });
-    observer.observe(img, {attributes: true});
+    variationSlideObserver.observe(img, {attributes: true});
   }
 }
 

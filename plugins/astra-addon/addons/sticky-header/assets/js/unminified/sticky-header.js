@@ -17,7 +17,7 @@
 
 	var pluginName    = 'astExtSticky',
 		document      = window.document,
-		windowWidth   = jQuery( window ).outerWidth(),
+		windowWidth   = window.innerWidth,
 		viewPortWidth = jQuery( window ).width(),
 		header_builder_active = astraAddon.header_builder_active,
 		defaults      = {
@@ -91,7 +91,7 @@
 	astExtSticky.prototype.stick_me = function( self, type ) {
 
 		var selector      	  = jQuery( self.element ),
-			windowWidth       = jQuery( window ).outerWidth();
+			windowWidth       = window.innerWidth;
 			stick_upto_scroll = parseInt( self.options.stick_upto_scroll ),
 			max_width         = parseInt( selector.parent().attr( 'data-stick-maxwidth' ) ), // parseInt( self.options.max_width ),
 			gutter            = parseInt( selector.parent().attr( 'data-stick-gutter' ) ), // parseInt( self.options.gutter ).
@@ -172,11 +172,19 @@
 							'top': gutter,
 						});
 					}
-					selector.addClass( 'ast-sticky-active' ).stop().css({
+					var sticky_active_css = {
 						'max-width'      : max_width,
 						'padding-top'    : self.options.shrink.padding_top,
 						'padding-bottom' : self.options.shrink.padding_bottom,
-					});
+					};
+
+					// Box layout: margin design options override the auto margins on .ast-sticky-active, pinning the capped bar to the left edge. Only above the box width — below it max-width never binds and the design margins must stay as the visible inset.
+					if ( 'ast-box-layout' === self.options.site_layout && $( window ).width() > parseInt( max_width ) ) {
+						sticky_active_css['margin-left']  = 'auto';
+						sticky_active_css['margin-right'] = 'auto';
+					}
+
+					selector.addClass( 'ast-sticky-active' ).stop().css( sticky_active_css );
 					if ( ( selector.hasClass( 'ast-stick-primary-below-wrapper' ) || selector.hasClass( 'ast-primary-header' ) ) && 1 == astraAddon.header_above_stick && 70 > selector.closest('#ast-desktop-header').find('.ast-above-header-bar').outerHeight() ) {
 						selector.parent().css("min-height", selector.outerHeight());
 					}
@@ -329,7 +337,7 @@
 				.attr( 'data-stick-gutter', parseInt( gutter ) )
 				.attr( 'data-stick-maxwidth', parseInt( max_width ) );
 
-			if ( 'ast-padded-layout' === self.options.site_layout ) {
+			if ( 'ast-padded-layout' === self.options.site_layout || 'ast-box-layout' === self.options.site_layout ) {
 				selector.css( 'max-width', parseInt( max_width ) );
 			}
 		}
@@ -397,9 +405,11 @@
 		}else{
 			if ( 'none' == self.options.header_style ) {
 				selector.removeClass( 'ast-sticky-active' ).stop().css({
-					'max-width' : '',
-					'top'		: '',
-					'padding'	: '',
+					'max-width'    : '',
+					'top'          : '',
+					'padding'      : '',
+					'margin-left'  : '',
+					'margin-right' : '',
 				});
 				selector.parent().css( 'min-height', '' );
 				$( document ).trigger( "removeStickyClass" );
@@ -558,6 +568,91 @@
 		$("head").append( output );
 	}
 
+	// Shrunk raster logo width matching the old 55px max-height, as a px value so the width transition can animate.
+	if ( $body.is( '.ast-sticky-main-shrink, .ast-sticky-above-shrink, .ast-sticky-below-shrink' ) ) {
+		const setShrinkLogoWidth = function( img, width, height ) {
+			if ( width > 0 && height > 0 ) {
+				img.style.setProperty( '--ast-sticky-shrink-logo-auto-width', Math.min( width, 55 * width / height ) + 'px' );
+				img.classList.add( 'ast-sticky-shrink-logo' );
+			}
+		};
+
+		const setupShrinkLogos = function() {
+			$( '#masthead .site-logo-img img' ).not( '.astra-logo-svg, [src*=".svg"], .sticky-custom-logo img' ).each( function() {
+				if ( this.astShrinkLogo ) {
+					return;
+				}
+				this.astShrinkLogo = true;
+
+				const attrWidth  = Number( this.getAttribute( 'width' ) ),
+					attrHeight = Number( this.getAttribute( 'height' ) );
+
+				// Attributes first; the loaded size only when it's a different shape (e.g. a swapped dark-mode logo), since naturalHeight is rounded. Placeholders are skipped.
+				const onLoad = function() {
+					const width  = this.naturalWidth,
+						height = this.naturalHeight;
+
+					if ( width > 1 && 0 !== ( this.currentSrc || this.src ).indexOf( 'data:' ) && ! ( attrWidth > 0 && attrHeight > 0 && Math.abs( ( width / height ) / ( attrWidth / attrHeight ) - 1 ) < 0.02 ) ) {
+						setShrinkLogoWidth( this, width, height );
+					}
+				};
+
+				setShrinkLogoWidth( this, attrWidth, attrHeight );
+				this.addEventListener( 'load', onLoad );
+
+				if ( this.complete ) {
+					onLoad.call( this );
+				}
+			} );
+		};
+
+		setupShrinkLogos();
+
+		// The Customizer re-renders the logo on a selective refresh, without the class.
+		$( function() {
+			if ( window.wp && wp.customize && wp.customize.selectiveRefresh ) {
+				wp.customize.selectiveRefresh.bind( 'partial-content-rendered', setupShrinkLogos );
+			}
+		} );
+
+		// A reload, back/forward or #hash load restores the scroll position without user input; hold the logo transition until the visitor interacts so it doesn't animate from full size.
+		const navigation = window.performance && performance.getEntriesByType ? performance.getEntriesByType( 'navigation' )[0] : null;
+
+		if ( window.location.hash || ! navigation || 'navigate' !== navigation.type ) {
+			const interactionEvents = [ 'wheel', 'pointerdown', 'keydown' ];
+			const enableShrinkLogoTransition = function() {
+				document.body.classList.remove( 'ast-sticky-shrink-logo-static' );
+				interactionEvents.forEach( function( eventName ) {
+					window.removeEventListener( eventName, enableShrinkLogoTransition );
+				} );
+				window.removeEventListener( 'scroll', enableAfterScroll );
+			};
+			// A scroll after load releases it too (a scrollbar drag sends no pointerdown in some browsers), two frames later so a late restore or #hash jump settles first.
+			const enableAfterScroll = function() {
+				window.removeEventListener( 'scroll', enableAfterScroll );
+				requestAnimationFrame( function() {
+					requestAnimationFrame( enableShrinkLogoTransition );
+				} );
+			};
+			const listenForScroll = function() {
+				setTimeout( function() {
+					window.addEventListener( 'scroll', enableAfterScroll, { passive: true } );
+				}, 0 );
+			};
+
+			document.body.classList.add( 'ast-sticky-shrink-logo-static' );
+			interactionEvents.forEach( function( eventName ) {
+				window.addEventListener( eventName, enableShrinkLogoTransition, { passive: true } );
+			} );
+
+			if ( 'complete' === document.readyState ) {
+				listenForScroll();
+			} else {
+				window.addEventListener( 'load', listenForScroll );
+			}
+		}
+	}
+
 	// Any stick header is enabled?
 	if ( stick_main || stick_above || stick_below ) {
 
@@ -599,20 +694,7 @@
 			break;
 		}
 
-		jQuery( document ).on('ready astLayoutWidthChanged', function( e ) {
-
-			if( 'astLayoutWidthChanged' === e.type ) {
-
-				// return if sticky not enabled.
-				if (!(parseInt( stick_main ) || parseInt( stick_below ) || parseInt( stick_above ))) {
-					return;
-				}
-
-				// Unwrapping sticky to reapply again.
-				jQuery('div.ast-stick-primary-below-wrapper').children().unwrap();
-				jQuery('div[data-stick-support="on"]').children().unwrap();
-
-			}
+		function astStickyHeaderInit() {
 
 
 
@@ -975,37 +1057,23 @@
 				});
 			}
 
-	    });
-	}
+		} // end astStickyHeaderInit
 
-	/**
-	 * Handle mobile menu close behavior for fade/slide header animations
-	 * This code ensures that when a user clicks on an anchor link (#) in the mobile menu:
-	 * 1. The mobile menu is properly closed
-	 * 2. The toggle button state is reset
-	 * 3. The body class for open navigation is removed
-	 */
-	if ( astraAddon.header_animation_effect == 'fade' || astraAddon.header_animation_effect == 'slide' ){
-	document.querySelectorAll('#ast-hf-mobile-menu a[href^="#"]').forEach(link => {
-		link.addEventListener('click', function (e) {
-		  const mobileMenu = document.querySelector('.ast-main-header-bar-navigation.toggle-on');
-		  const toggleButtons = document.querySelectorAll('.ast-mobile-menu-trigger-minimal');
-	  
-		  setTimeout(() => {
-				if (mobileMenu) {
-					mobileMenu.style.display = "none";
-					mobileMenu.classList.remove("toggle-on");
-				}
-
-				toggleButtons.forEach((btn) => {
-					btn.classList.remove("toggled");
-					btn.setAttribute("aria-expanded", "false");
-				});
-
-				document.body.classList.remove("ast-main-header-nav-open");
-			}, 50);
+		// DOM ready — works in jQuery 3.7.1 AND 4.0
+		jQuery(function($) {
+			astStickyHeaderInit();
 		});
-	  });
+
+		// Custom event — .on() with custom events still works in jQuery 4.0
+		jQuery(document).on( 'astLayoutWidthChanged', function(e) {
+			if ( !(parseInt( stick_main ) || parseInt( stick_below ) || parseInt( stick_above )) ) {
+				return;
+			}
+			jQuery('div.ast-stick-primary-below-wrapper').children().unwrap();
+			jQuery('div[data-stick-support="on"]').children().unwrap();
+			astStickyHeaderInit();
+		});
+
 	}
 
 }(jQuery, window));

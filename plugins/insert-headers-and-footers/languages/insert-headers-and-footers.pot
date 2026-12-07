@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPCode Lite 2.4.2\n"
+"Project-Id-Version: WPCode Lite 2.4.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/insert-headers-and-footers\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-12T09:30:43+00:00\n"
+"POT-Creation-Date: 2026-12-03T10:05:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insert-headers-and-footers\n"
@@ -33,7 +33,7 @@ msgstr ""
 #. Author of the plugin
 #: ihaf.php
 #: includes/admin/pages/class-wpcode-admin-page-live-preview.php:138
-#: includes/class-wpcode-library.php:623
+#: includes/class-wpcode-library.php:619
 msgid "WPCode"
 msgstr ""
 
@@ -186,7 +186,7 @@ msgid "Whether the snippet is active"
 msgstr ""
 
 #: includes/abilities/class-wpcode-abilities-snippets.php:399
-#: includes/abilities/class-wpcode-abilities-snippets.php:489
+#: includes/abilities/class-wpcode-abilities-snippets.php:492
 msgid "You are not allowed to create snippets of this code type."
 msgstr ""
 
@@ -194,38 +194,38 @@ msgstr ""
 msgid "You are not allowed to activate snippets."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:482
+#: includes/abilities/class-wpcode-abilities-snippets.php:485
 msgid "This snippet could not be loaded from the WPCode Library. It may require connecting your site to the library or a WPCode Pro plan."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:517
-#: includes/abilities/class-wpcode-abilities-snippets.php:859
-#: includes/admin/admin-ajax-handlers.php:281
+#: includes/abilities/class-wpcode-abilities-snippets.php:520
+#: includes/abilities/class-wpcode-abilities-snippets.php:847
+#: includes/admin/admin-ajax-handlers.php:291
 #: includes/admin/admin-scripts.php:50
 msgid "The snippet could not be saved."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:550
+#: includes/abilities/class-wpcode-abilities-snippets.php:553
 msgid "Nothing to update. Send at least one snippet field."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:559
+#: includes/abilities/class-wpcode-abilities-snippets.php:562
 msgid "You are not allowed to edit snippets of this code type."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:613
+#: includes/abilities/class-wpcode-abilities-snippets.php:616
 msgid "You are not allowed to edit an active snippet or change its status."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:666
+#: includes/abilities/class-wpcode-abilities-snippets.php:668
 msgid "You are not allowed to change the snippet status."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:758
+#: includes/abilities/class-wpcode-abilities-snippets.php:759
 msgid "This location is not available for the snippet code type."
 msgstr ""
 
-#: includes/abilities/class-wpcode-abilities-snippets.php:771
+#: includes/abilities/class-wpcode-abilities-snippets.php:772
 msgid "A location is required to activate an auto-insert snippet."
 msgstr ""
 
@@ -234,7 +234,7 @@ msgid "WPCode Testing Mode is active. Publish or discard the test changes before
 msgstr ""
 
 #: includes/abilities/trait-wpcode-abilities-guards.php:48
-#: includes/admin/admin-ajax-handlers.php:578
+#: includes/admin/admin-ajax-handlers.php:592
 #: includes/admin/importers/class-wpcode-importer-header-footer-code-manager.php:92
 #: includes/admin/importers/class-wpcode-importer-post-snippets.php:99
 msgid "Snippet not found."
@@ -262,151 +262,155 @@ msgstr ""
 msgid "Cannot redeclare %s: it is already declared on this site."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:49
-#: includes/class-wpcode-snippet.php:516
+#: includes/admin/admin-ajax-handlers.php:51
+msgid "The snippet could not be found. Please reload the page and try again."
+msgstr ""
+
+#: includes/admin/admin-ajax-handlers.php:59
+#: includes/class-wpcode-snippet.php:527
 msgid "You are not allowed to change snippet status, please contact your webmaster."
 msgstr ""
 
 #. Translators: %2$s is the action that they were trying to perform, either activated or deactivated. %1$s is the error message why the action failed.
-#: includes/admin/admin-ajax-handlers.php:63
+#: includes/admin/admin-ajax-handlers.php:73
 #, php-format
 msgid "Snippet not %2$s, the following error was encountered: %1$s"
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:65
+#: includes/admin/admin-ajax-handlers.php:75
 msgctxt "Snippet status change"
 msgid "activated"
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:65
+#: includes/admin/admin-ajax-handlers.php:75
 msgctxt "Snippet status change"
 msgid "deactivated"
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:139
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:240
+#: includes/admin/admin-ajax-handlers.php:149
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:246
 #: includes/admin/pages/class-wpcode-admin-page.php:955
 msgid "Search Snippets"
 msgstr ""
 
 #. Translators: this an auto-generated title for when a snippet is saved from the generator.
-#: includes/admin/admin-ajax-handlers.php:251
+#: includes/admin/admin-ajax-handlers.php:261
 #, php-format
 msgid "Generated Snippet %s"
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:315
+#: includes/admin/admin-ajax-handlers.php:325
 msgid "Success! Your server can make SSL connections."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:322
+#: includes/admin/admin-ajax-handlers.php:332
 msgid "There was an error and the connection failed. Please contact your web host with the technical details below."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:469
+#: includes/admin/admin-ajax-handlers.php:479
 msgid "This shortcode is not used in any content yet."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:478
+#: includes/admin/admin-ajax-handlers.php:488
 #: includes/lite/conditional-logic/class-wpcode-conditional-snippet.php:48
 msgid "WPCode Snippet"
 msgstr ""
 
 #. Translators: %d is the post id.
-#: includes/admin/admin-ajax-handlers.php:489
+#: includes/admin/admin-ajax-handlers.php:499
 #, php-format
 msgid "Untitled (#%d)"
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:516
+#: includes/admin/admin-ajax-handlers.php:526
 msgid "Security check failed."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:521
-#: includes/admin/admin-ajax-handlers.php:679
+#: includes/admin/admin-ajax-handlers.php:531
+#: includes/admin/admin-ajax-handlers.php:687
 msgid "You do not have permission to edit snippets."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:528
-#: includes/admin/admin-ajax-handlers.php:648
-#: includes/admin/admin-ajax-handlers.php:688
+#: includes/admin/admin-ajax-handlers.php:538
+#: includes/admin/admin-ajax-handlers.php:656
+#: includes/admin/admin-ajax-handlers.php:696
 #: includes/admin/importers/class-wpcode-importer-header-footer-code-manager.php:79
 #: includes/admin/importers/class-wpcode-importer-post-snippets.php:86
 #: includes/admin/pages/class-wpcode-admin-page-live-preview.php:83
 msgid "Invalid snippet ID."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:534
+#: includes/admin/admin-ajax-handlers.php:544
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:2646
 msgid "Failed to update snippet from library."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:541
+#: includes/admin/admin-ajax-handlers.php:551
 msgid "Snippet successfully updated."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:561
+#: includes/admin/admin-ajax-handlers.php:571
 msgid "You do not have permission to edit this snippet."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:602
+#: includes/admin/admin-ajax-handlers.php:610
 msgid "Failed to save snippet."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:617
+#: includes/admin/admin-ajax-handlers.php:625
 msgid "Snippet saved successfully."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:642
+#: includes/admin/admin-ajax-handlers.php:650
 msgid "You do not have permission."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:662
+#: includes/admin/admin-ajax-handlers.php:670
 msgid "Preview cleared."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:708
+#: includes/admin/admin-ajax-handlers.php:716
 msgid "Preview CSS stored."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:720
-#: includes/admin/admin-ajax-handlers.php:773
-#: includes/admin/admin-ajax-handlers.php:808
-#: includes/admin/admin-ajax-handlers.php:841
+#: includes/admin/admin-ajax-handlers.php:728
+#: includes/admin/admin-ajax-handlers.php:781
+#: includes/admin/admin-ajax-handlers.php:816
+#: includes/admin/admin-ajax-handlers.php:849
 msgid "Insufficient permissions."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:726
+#: includes/admin/admin-ajax-handlers.php:734
 msgid "Please connect to the WPCode Library to install packs."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:735
-#: includes/admin/admin-ajax-handlers.php:813
+#: includes/admin/admin-ajax-handlers.php:743
+#: includes/admin/admin-ajax-handlers.php:821
 msgid "Pack slug is required."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:743
+#: includes/admin/admin-ajax-handlers.php:751
 msgid "Pack install failed."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:781
-#: includes/admin/admin-ajax-handlers.php:858
+#: includes/admin/admin-ajax-handlers.php:789
+#: includes/admin/admin-ajax-handlers.php:866
 msgid "Invalid request."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:786
+#: includes/admin/admin-ajax-handlers.php:794
 msgid "Option not found."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:847
+#: includes/admin/admin-ajax-handlers.php:855
 msgid "Please connect to the WPCode Library to add pack snippets."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:870
+#: includes/admin/admin-ajax-handlers.php:878
 msgid "This snippet is already installed."
 msgstr ""
 
-#: includes/admin/admin-ajax-handlers.php:876
+#: includes/admin/admin-ajax-handlers.php:884
 msgid "Could not add option."
 msgstr ""
 
@@ -460,7 +464,7 @@ msgstr ""
 #: includes/admin/admin-scripts.php:61
 #: includes/admin/admin-scripts.php:67
 #: includes/admin/admin-scripts.php:75
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:530
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:536
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:1968
 #: includes/lite/class-wpcode-smart-tags-lite.php:36
 msgid "Upgrade to PRO"
@@ -1087,18 +1091,18 @@ msgstr ""
 msgid "Confirm Snippet Installation"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:277
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:283
 #: includes/admin/pages/class-wpcode-admin-page.php:955
 msgid "All Snippets"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:365
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:371
 #: includes/generator/class-wpcode-generator-post-type.php:231
 msgid "Add New"
 msgstr ""
 
 #. Translators: %d - Trashed snippets count.
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:383
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:389
 #, php-format
 msgid "%d snippet was successfully moved to Trash."
 msgid_plural "%d snippets were successfully moved to Trash."
@@ -1106,7 +1110,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d - Restored from trash snippets count.
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:391
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:397
 #, php-format
 msgid "%d snippet was successfully restored."
 msgid_plural "%d snippet were successfully restored."
@@ -1114,7 +1118,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d - Deleted snippets count.
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:399
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:405
 #, php-format
 msgid "%d snippet was successfully permanently deleted."
 msgid_plural "%d snippets were successfully permanently deleted."
@@ -1122,7 +1126,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d - Activated snippets count.
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:409
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:415
 #, php-format
 msgid "%d snippet was successfully activated."
 msgid_plural "%d snippets were successfully activated."
@@ -1130,7 +1134,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d - Failed to activate snippets count.
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:418
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:424
 #, php-format
 msgid "%d snippet was not activated due to an error."
 msgid_plural "%d snippets were not activated due to errors."
@@ -1138,64 +1142,64 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d - Deactivated snippets count.
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:427
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:433
 #, php-format
 msgid "%d snippet was successfully deactivated."
 msgid_plural "%d snippets were successfully deactivated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:452
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:458
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:2525
 msgid "Enable Error Logging"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:464
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:470
 msgid "This view lists your snippets that threw errors. Some of the snippets may have also been automatically disabled due to potentially preventing you from accessing the admin."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:466
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:472
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:2616
 msgid "Learn More"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:473
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:479
 msgid "In order to get more info about the errors please consider enabling error logging."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:494
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:500
 msgid "Number of snippets per page:"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:527
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:533
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:1925
 msgid "Blocks snippets is a Pro Feature"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:528
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:534
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:1926
 msgid "Upgrade to PRO today and unlock building snippets using the Gutenberg Block Editor. Create templates using blocks and use the full power of WPCode to insert them in your site."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:531
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:537
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:1929
 msgid "SCSS snippets is a Pro Feature"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:532
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:538
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:1930
 msgid "Upgrade to PRO today and unlock editing snippets using SCSS code with optimized compiling directly in the WordPress admin."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:557
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:563
 msgid "Order Snippets By"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:559
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:565
 msgid "Order snippets by"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:563
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:569
 #: includes/admin/pages/class-wpcode-code-snippets-table.php:788
 #: includes/generator/class-wpcode-generator-post-status.php:128
 #: includes/generator/class-wpcode-generator-post-type.php:136
@@ -1204,28 +1208,28 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:564
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:570
 #: includes/admin/pages/class-wpcode-code-snippets-table.php:791
 msgid "Created"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:565
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:571
 #: includes/admin/pages/class-wpcode-code-snippets-table.php:792
 msgid "Last Updated"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:566
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:572
 #: includes/admin/pages/class-wpcode-admin-page-snippet-manager.php:1121
 #: includes/admin/pages/class-wpcode-code-snippets-table.php:796
 #: includes/generator/class-wpcode-generator-hooks.php:1360
 msgid "Priority"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:572
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:578
 msgid "Ascending"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:573
+#: includes/admin/pages/class-wpcode-admin-page-code-snippets.php:579
 msgid "Descending"
 msgstr ""
 
@@ -2232,6 +2236,10 @@ msgstr ""
 msgid "By allowing us to track usage data, we can better help you, as we will know which WordPress configurations, themes, and plugins we should test."
 msgstr ""
 
+#: includes/admin/pages/class-wpcode-admin-page-settings.php:159
+msgid "It also includes counts of your snippets and scripts, the features they use, and the WordPress hooks and known services your custom code uses, never the code itself."
+msgstr ""
+
 #: includes/admin/pages/class-wpcode-admin-page-settings.php:181
 msgid "Remove ALL WPCode data upon plugin deletion."
 msgstr ""
@@ -3235,46 +3243,46 @@ msgstr ""
 msgid "Snippets data cannot be imported."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:693
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:696
 #: includes/admin/pages/class-wpcode-code-snippets-table.php:488
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:709
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:712
 msgid "Testing"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:981
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:984
 msgid "You do not have sufficient permissions to view logs."
 msgstr ""
 
 #. translators: %1$s: opening anchor tag, %2$s: closing anchor tag.
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:992
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:995
 #, php-format
 msgid "No logs found. You can enable logging from the %1$ssettings panel%2$s."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:1030
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:1033
 msgid "Delete log"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:1040
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:1043
 msgid "View"
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:1048
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:1051
 msgid "Log is empty."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:1068
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:1071
 msgid "Link expired. Please refresh the page and retry."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:1072
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:1075
 msgid "You do not have sufficient permissions to delete logs."
 msgstr ""
 
-#: includes/admin/pages/class-wpcode-admin-page-tools.php:1091
+#: includes/admin/pages/class-wpcode-admin-page-tools.php:1094
 msgid "Are you sure you want to delete this log?"
 msgstr ""
 
@@ -3911,99 +3919,99 @@ msgstr ""
 msgid "This enables users to use the file editor."
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:84
+#: includes/class-wpcode-abilities-api.php:102
 msgid "WPCode Diagnostics"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:85
+#: includes/class-wpcode-abilities-api.php:103
 msgid "Abilities for checking snippet health"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:93
+#: includes/class-wpcode-abilities-api.php:111
 msgid "WPCode Library"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:94
+#: includes/class-wpcode-abilities-api.php:112
 msgid "Abilities for searching pre-built templates"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:102
+#: includes/class-wpcode-abilities-api.php:120
 msgid "WPCode Insights"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:103
+#: includes/class-wpcode-abilities-api.php:121
 msgid "Abilities for reading current snippet configurations"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:112
+#: includes/class-wpcode-abilities-api.php:130
 msgid "WPCode Management"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:113
+#: includes/class-wpcode-abilities-api.php:131
 msgid "Abilities for creating and changing snippets and site-wide code"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:163
+#: includes/class-wpcode-abilities-api.php:185
 msgid "List Code Snippets"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:164
+#: includes/class-wpcode-abilities-api.php:186
 msgid "Provides a summary of all snippets and their active/inactive status"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:180
+#: includes/class-wpcode-abilities-api.php:202
 msgid "Filter by snippet status"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:186
+#: includes/class-wpcode-abilities-api.php:208
 msgid "Filter by code type"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:190
+#: includes/class-wpcode-abilities-api.php:212
 msgid "Filter by tag"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:225
+#: includes/class-wpcode-abilities-api.php:247
 msgid "Detect Snippet Errors"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:226
+#: includes/class-wpcode-abilities-api.php:248
 msgid "Checks if WPCode's error handler has flagged any active snippets"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:241
+#: includes/class-wpcode-abilities-api.php:263
 msgid "Snippet ID to check"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:271
+#: includes/class-wpcode-abilities-api.php:293
 msgid "Get Error Logs"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:272
+#: includes/class-wpcode-abilities-api.php:294
 msgid "Provides the stack trace of recent snippet-related failures"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:304
+#: includes/class-wpcode-abilities-api.php:326
 msgid "Search WPCode Library"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:305
+#: includes/class-wpcode-abilities-api.php:327
 msgid "Queries the WPCode Cloud Library for snippets matching a keyword"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:320
+#: includes/class-wpcode-abilities-api.php:342
 msgid "Search keyword"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:353
+#: includes/class-wpcode-abilities-api.php:375
 msgid "Get WPCode Settings"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:354
+#: includes/class-wpcode-abilities-api.php:376
 msgid "Reads global settings (e.g., \"Safe Mode\" status)"
 msgstr ""
 
-#: includes/class-wpcode-abilities-api.php:483
+#: includes/class-wpcode-abilities-api.php:510
 msgid "Snippet not found"
 msgstr ""
 
@@ -4516,16 +4524,16 @@ msgstr ""
 msgid "Enable error logging"
 msgstr ""
 
-#: includes/class-wpcode-snippet.php:497
+#: includes/class-wpcode-snippet.php:508
 msgid "You are not allowed to edit an active snippet. Please ask a user who can activate snippets to make the change."
 msgstr ""
 
-#: includes/class-wpcode-snippet.php:750
+#: includes/class-wpcode-snippet.php:764
 msgid "Untitled Snippet"
 msgstr ""
 
 #. translators: %s: Snippet title and ID used in the error log for clarity.
-#: includes/class-wpcode-snippet.php:799
+#: includes/class-wpcode-snippet.php:813
 #, php-format
 msgid "Snippet %s was automatically deactivated due to a fatal error."
 msgstr ""

@@ -99,7 +99,7 @@ if ( ! class_exists( 'Astra_Sticky_Header_Configs' ) ) {
 					'type'     => 'control',
 					'control'  => 'ast-multiselect-checkbox-group',
 					'section'  => 'section-sticky-header',
-					'title'    => __( 'Stick', 'astra', 'astra-addon' ),
+					'title'    => __( 'Stick', 'astra-addon' ),
 					'options'  => array(
 						'showAllButton' => true,
 					),
@@ -217,6 +217,7 @@ if ( ! class_exists( 'Astra_Sticky_Header_Configs' ) ) {
 					'section'           => 'section-sticky-header',
 					'priority'          => 25,
 					'suffix'            => 'px',
+					'allow_empty'       => true,
 					'title'             => __( 'Sticky Logo Width', 'astra-addon' ),
 					'input_attrs'       => array(
 						'min'  => 50,
@@ -227,9 +228,17 @@ if ( ! class_exists( 'Astra_Sticky_Header_Configs' ) ) {
 						'relation' => 'AND',
 						astra_addon_builder_helper()->general_tab_config,
 						array(
-							'setting'  => ASTRA_THEME_SETTINGS . '[different-sticky-logo]',
-							'operator' => '==',
-							'value'    => 1,
+							'relation' => 'OR',
+							array(
+								'setting'  => ASTRA_THEME_SETTINGS . '[different-sticky-logo]',
+								'operator' => '==',
+								'value'    => 1,
+							),
+							array(
+								'setting'  => ASTRA_THEME_SETTINGS . '[header-main-shrink]',
+								'operator' => '==',
+								'value'    => 1,
+							),
 						),
 					),
 					'divider'           => array( 'ast_class' => 'ast-top-dotted-divider' ),

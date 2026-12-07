@@ -1,4 +1,20 @@
+let galleryImageObserver = null;
+let observedMainImage = null;
+
 document.addEventListener("DOMContentLoaded", function () {
+	triggerGalleryImageMutation();
+	makeGalleryAccessible();
+});
+
+// WooCommerce replaces the whole gallery when a variation has its own images, so bind the new one again.
+jQuery( document ).on( 'wc-product-gallery-after-init', '.woocommerce-product-gallery', function () {
+	const mainImage = document.querySelector( ".woocommerce-product-gallery__wrapper .woocommerce-product-gallery__image img" );
+
+	// Same image as before means this is the first load, which DOMContentLoaded already handled.
+	if ( ! mainImage || mainImage === observedMainImage ) {
+		return;
+	}
+
 	triggerGalleryImageMutation();
 	makeGalleryAccessible();
 });
@@ -18,6 +34,12 @@ function makeGalleryAccessible() {
 
     // Make each gallery image focusable and keyboard accessible
     galleryImages.forEach((imageWrapper, index) => {
+        // Skip wrappers that are already bound.
+        if (imageWrapper.hasAttribute('data-ast-a11y')) {
+            return;
+        }
+        imageWrapper.setAttribute('data-ast-a11y', 'yes');
+
         // Add tabindex to make the image wrapper focusable
         imageWrapper.setAttribute('tabindex', '0');
         
@@ -123,6 +145,12 @@ function triggerGalleryImageMutation() {
         return;
     }
 
+    // Drop the observer bound to a gallery that has been replaced.
+    if (galleryImageObserver) {
+        galleryImageObserver.disconnect();
+    }
+    observedMainImage = mainImageElement;
+
 	const defaultImageAttributes =
 		mainImageElement
 			?.getAttributeNames()
@@ -214,6 +242,8 @@ function triggerGalleryImageMutation() {
             }
         }
     });
+
+    galleryImageObserver = observer;
 
     // Start observing changes to the 'src' attribute of the main image element.
 	mainImageElement && observer.observe(mainImageElement, { attributes: true });

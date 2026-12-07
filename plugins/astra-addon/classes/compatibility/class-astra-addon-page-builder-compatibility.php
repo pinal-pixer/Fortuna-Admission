@@ -113,9 +113,47 @@ if ( ! class_exists( 'Astra_Addon_Page_Builder_Compatibility' ) ) {
 		 */
 		public function render_content( $post_id ) {
 			$current_post = get_post( $post_id, OBJECT );
-			ob_start();
+			// Expand author shortcodes once; never over rendered output (reflected request text would execute).
 			echo do_shortcode( $current_post->post_content );
-			echo do_shortcode( ob_get_clean() );
+		}
+
+		/**
+		 * Render a Custom Layout with comment-stored shortcodes escaped, so the double do_shortcode()
+		 * over its output cannot expand them. Call this, not render_content(), from render sites.
+		 *
+		 * @since 4.13.11
+		 * @param int $post_id Layout post id.
+		 * @return void
+		 */
+		public function render_layout_content( $post_id ) {
+			$filters = array( 'comment_text', 'get_comment_text', 'comment_author', 'get_comment_author' );
+
+			foreach ( $filters as $filter ) {
+				add_filter( $filter, array( self::class, 'escape_shortcode_brackets' ), 1 );
+			}
+
+			$this->render_content( $post_id );
+
+			foreach ( $filters as $filter ) {
+				remove_filter( $filter, array( self::class, 'escape_shortcode_brackets' ), 1 );
+			}
+		}
+
+		/**
+		 * Escape shortcode brackets so do_shortcode() cannot match them — nesting-safe, unlike strip_shortcodes().
+		 *
+		 * @since 4.13.11
+		 * @param mixed $text Comment-derived text passed by the filter.
+		 * @return mixed Escaped text, or the value unchanged when it is not a string.
+		 */
+		public static function escape_shortcode_brackets( $text ) {
+			return is_string( $text ) ? strtr(
+				$text,
+				array(
+					'[' => '&#91;',
+					']' => '&#93;',
+				)
+			) : $text;
 		}
 
 		/**

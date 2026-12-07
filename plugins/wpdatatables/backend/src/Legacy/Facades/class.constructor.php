@@ -683,7 +683,7 @@ class wpDataTableConstructor
                 array(
                     'table_id' => $wpdatatable_id,
                     'orig_header' => $column_header,
-                    'display_header' => sanitize_text_field($column['name']),
+                    'display_header' => sanitize_text_field($column['display_header'] ?? $column['name']),
                     'filter_type' => sanitize_text_field($columnProperties['filter_type']),
                     'column_type' => sanitize_text_field($columnProperties['column_type']),
                     'visible' => (int)$columnProperties['visible'],

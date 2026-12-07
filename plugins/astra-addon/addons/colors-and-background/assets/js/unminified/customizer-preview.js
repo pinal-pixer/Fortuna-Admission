@@ -14,6 +14,9 @@
 
 ( function( $ ) {
 
+	const tablet_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.tabletBreakPoint : 768;
+	const mobile_break_point = ( typeof astraPreviewHelper !== 'undefined' ) ? astraPreviewHelper.mobileBreakPoint : 544;
+
 	/**
 	 * Primary Header Responsive Background Image
 	 */
@@ -53,14 +56,14 @@
 
 
 				if( '' != TabletFontVal ) {
-					tablet_style  += '@media (max-width: 768px) { .main-header-menu, .main-header-menu .menu-link,.ast-header-break-point .main-header-menu .menu-link,.ast-masthead-custom-menu-items, .ast-masthead-custom-menu-items a, .ast-header-break-point .ast-header-sections-navigation a, .ast-header-sections-navigation, .ast-header-sections-navigation a{ color: ' + TabletFontVal + ';}';
+					tablet_style  += '@media (max-width: ' + tablet_break_point + 'px) { .main-header-menu, .main-header-menu .menu-link,.ast-header-break-point .main-header-menu .menu-link,.ast-masthead-custom-menu-items, .ast-masthead-custom-menu-items a, .ast-header-break-point .ast-header-sections-navigation a, .ast-header-sections-navigation, .ast-header-sections-navigation a{ color: ' + TabletFontVal + ';}';
 					// Sticky Header colors for Custom Menu.
 					tablet_style   += '#ast-fixed-header .main-header-menu, #ast-fixed-header .main-header-menu > .menu-item > .menu-link, #ast-fixed-header .ast-masthead-custom-menu-items, #ast-fixed-header .ast-masthead-custom-menu-items a, .main-header-bar.ast-sticky-active, .main-header-bar.ast-sticky-active .main-header-menu > .menu-item > .menu-link, .main-header-bar.ast-sticky-active .ast-masthead-custom-menu-items, .main-header-bar.ast-sticky-active .ast-masthead-custom-menu-items a{ color: ' + TabletFontVal + ';}';
 
 				}
 
 				if( '' != MobileVal ) {
-					mobile_style  += '@media (max-width: 544px ) { .main-header-menu, .main-header-menu .menu-link,.ast-header-break-point .main-header-menu .menu-link,.ast-masthead-custom-menu-items, .ast-masthead-custom-menu-items a, .ast-header-break-point .ast-header-sections-navigation a, .ast-header-sections-navigation, .ast-header-sections-navigation a{ color: ' + MobileVal + ';}';
+					mobile_style  += '@media (max-width: ' + mobile_break_point + 'px ) { .main-header-menu, .main-header-menu .menu-link,.ast-header-break-point .main-header-menu .menu-link,.ast-masthead-custom-menu-items, .ast-masthead-custom-menu-items a, .ast-header-break-point .ast-header-sections-navigation a, .ast-header-sections-navigation, .ast-header-sections-navigation a{ color: ' + MobileVal + ';}';
 					// Sticky Header colors for Custom Menu.
 					mobile_style   += '#ast-fixed-header .main-header-menu, #ast-fixed-header .main-header-menu > .menu-item > .menu-link, #ast-fixed-header .ast-masthead-custom-menu-items, #ast-fixed-header .ast-masthead-custom-menu-items a, .main-header-bar.ast-sticky-active, .main-header-bar.ast-sticky-active .main-header-menu > .menu-item > .menu-link, .main-header-bar.ast-sticky-active .ast-masthead-custom-menu-items, .main-header-bar.ast-sticky-active .ast-masthead-custom-menu-items a{ color: ' + MobileVal + ';}';
 
@@ -170,7 +173,7 @@
 	 */
 	astra_css( 'astra-settings[post-meta-color]', 'color', '.entry-meta, .entry-meta *');
 	astra_css( 'astra-settings[post-meta-link-color]', 'color', '.entry-meta a, .entry-meta a *');
-	astra_css( 'astra-settings[post-meta-link-h-color]', 'color', '.entry-meta a:hover, .entry-meta a:hover *');
+	astra_css( 'astra-settings[post-meta-link-h-color]', 'color', '.read-more a:not(.ast-button):hover, .entry-meta a:hover, .post-content .ast-blog-single-element .entry-meta a:hover *');
 
 
 	/**
@@ -188,8 +191,8 @@
 	/**
 	 * Blog / Archive Tax Border Color
 	 */
-	astra_css( 'astra-settings[blog-tax-border-color]', 'border-color', '.ast-blog-single-element.ast-taxonomy-container a');
-	astra_css( 'astra-settings[blog-tax-border-h-color]', 'border-color', '.ast-blog-single-element.ast-taxonomy-container a:hover');
+	astra_css( 'astra-settings[blog-tax-border-color]', 'border-color', '.ast-blog-single-element.ast-taxonomy-container a', '', false, 'border: 1px solid;');
+	astra_css( 'astra-settings[blog-tax-border-h-color]', 'border-color', '.ast-blog-single-element.ast-taxonomy-container a:hover', '', false, 'border: 1px solid;');
 
 
 	/**
@@ -208,6 +211,18 @@
 	 * Blog / Archive Content Color
 	 */
 	astra_css( 'astra-settings[blog-content-color]', 'color', 'div.ast-blog-layout-6-grid .blog-layout-6 .ast-blog-single-element *');
+
+	/**
+	 * Blog / Archive: Cover Layout: Text Content Background Color
+	 */
+	astra_css(
+		'astra-settings[post-card-content-text-background]',
+		'background-color',
+		'div.ast-blog-layout-6-grid .blog-layout-6 .ast-blog-single-element *',
+		undefined,
+		false,
+		'display: inline;'
+	);
 
 	/**
 	 * Blog / Archive Background Color
@@ -566,11 +581,11 @@
 				var dynamicStyle = '.ast-header-search .ast-search-menu-icon form.search-form .search-field {';
 					dynamicStyle += 'height:'  + height['desktop'] + 'px;';
 					dynamicStyle += '} ';
-					dynamicStyle += '@media( max-width: 768px ) {';
+					dynamicStyle += '@media( max-width: ' + tablet_break_point + 'px ) {';
 					dynamicStyle += '.ast-header-search .ast-search-menu-icon form.search-form .search-field {';
 					dynamicStyle += 'height:'  + height['tablet'] + 'px;';
 					dynamicStyle += '} }';
-					dynamicStyle += '@media( max-width: 544px ) {';
+					dynamicStyle += '@media( max-width: ' + mobile_break_point + 'px ) {';
 					dynamicStyle += '.ast-header-search .ast-search-menu-icon form.search-form .search-field {';
 					dynamicStyle += 'height:'  + height['mobile'] + 'px;';
 					dynamicStyle += '} }';

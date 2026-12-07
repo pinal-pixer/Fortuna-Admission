@@ -115,7 +115,7 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 				add_action(
 					'admin_enqueue_scripts',
 					static function() {
-						wp_enqueue_script( 'astra-admin-dom-purify', ASTRA_EXT_URI . '/assets/js/minified/purify.min.js', array(), ASTRA_EXT_VER, true );
+						wp_enqueue_script( 'astra-admin-dom-purify', ASTRA_EXT_URI . 'assets/js/minified/purify.min.js', array(), ASTRA_EXT_VER, true );
 					}
 				);
 			}
@@ -136,7 +136,7 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 			add_action( 'wpml_loaded', array( $this, 'wpml_compatibility' ) );
 
 			// add compatibility for custom layouts with polylang plugin.
-			add_action( 'pll_init', array( $this, 'wpml_compatibility' ) );
+			add_action( 'pll_init', array( $this, 'polylang_compatibility' ) );
 
 			// Add the astra search shortcode function to the Polylang home URL whitelist filter.
 			add_filter( 'pll_home_url_white_list', array( $this, 'polylang_whitelist_search_form_shortcode' ) );
@@ -263,6 +263,16 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 			$action_links = array(
 				'settings' => '<a href="' . esc_url( admin_url( $admin_base . '?page=' . $slug ) ) . '" aria-label="' . esc_attr__( 'View Astra Pro settings', 'astra-addon' ) . '">' . esc_html__( 'Settings', 'astra-addon' ) . '</a>',
 			);
+
+			if ( ASTRA_ADDON_BSF_PACKAGE && is_callable( 'BSF_License_Manager::bsf_is_active_license' ) ) {
+				$product_id        = is_callable( 'bsf_extract_product_id' ) ? call_user_func( 'bsf_extract_product_id', ASTRA_EXT_DIR ) : '';
+				$is_license_active = call_user_func( 'BSF_License_Manager::bsf_is_active_license', $product_id );
+
+				if ( ! $is_license_active ) {
+					$license_url                      = esc_url( admin_url( $admin_base . '?page=' . $slug . '&path=settings' ) );
+					$action_links['activate_license'] = '<a href="' . $license_url . '" class="astra-addon-license-status-link" aria-label="' . esc_attr__( 'Activate Astra Pro license', 'astra-addon' ) . '" style="color: #851C45; font-weight: 600;">' . esc_html__( 'Activate License', 'astra-addon' ) . '</a>';
+				}
+			}
 
 			return array_merge( $action_links, $links );
 		}
@@ -473,7 +483,7 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 
 			$addons = Astra_Ext_Extension::get_enabled_addons();
 
-			wp_enqueue_script( 'astra-addon-customizer-preview-js', ASTRA_EXT_URI . $js_path, array( 'customize-preview', 'astra-customizer-preview-js' ), ASTRA_EXT_VER, true );
+			wp_enqueue_script( 'astra-addon-customizer-preview-js', ASTRA_EXT_URI . $js_path, array( 'customize-preview', 'astra-customizer-preview-js', 'astra-addon-customizer-preview-helper' ), ASTRA_EXT_VER, true );
 
 			wp_localize_script( 'astra-addon-customizer-preview-js', 'ast_enabled_addons', $addons );
 		}
@@ -491,8 +501,9 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 				return;
 			}
 
+			// Theme Customizer not loaded for this manager (e.g. one built in a REST request): skip instead of killing the request.
 			if ( ! class_exists( 'Astra_WP_Customize_Section' ) ) {
-				wp_die( 'You are using an older version of the Astra theme. Please update the Astra theme to the latest version.' );
+				return;
 			}
 
 			$addons = Astra_Ext_Extension::get_enabled_addons();
@@ -579,6 +590,20 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 		}
 
 		/**
+		 * Polylang Compatibility.
+		 *
+		 * @since 4.12.0
+		 */
+		public function polylang_compatibility() {
+
+			if ( ! class_exists( 'Polylang' ) ) {
+				return;
+			}
+
+			require_once ASTRA_EXT_DIR . 'compatibility/class-astra-polylang-compatibility.php';
+		}
+
+		/**
 		 * Method to modify the Polylang home_url whitelist.
 		 *
 		 * @param array $whitelist The current whitelist array.
@@ -645,8 +670,8 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 					update_user_meta( get_current_user_id(), 'theme-min-version-notice-min-ver', ASTRA_THEME_MIN_VER );
 				}
 
-				if ( class_exists( 'Astra_Notices' ) ) {
-					Astra_Notices::add_notice(
+				if ( class_exists( 'BSF_Admin_Notices' ) ) {
+					BSF_Admin_Notices::add_notice(
 						array(
 							'id'                         => 'theme-min-version-notice',
 							'type'                       => 'warning',
@@ -738,8 +763,8 @@ if ( ! class_exists( 'Astra_Theme_Extension' ) ) {
 				'display-with-other-notices' => false,
 			);
 
-			if ( class_exists( 'Astra_Notices' ) ) {
-				Astra_Notices::add_notice( $notice_args );
+			if ( class_exists( 'BSF_Admin_Notices' ) ) {
+				BSF_Admin_Notices::add_notice( $notice_args );
 			}
 		}
 

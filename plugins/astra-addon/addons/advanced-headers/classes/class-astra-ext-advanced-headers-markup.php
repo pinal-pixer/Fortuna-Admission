@@ -121,6 +121,8 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 				$page_header_url = get_edit_post_link( $id );
 				$custom_html     = '<a href="' . esc_url( $page_header_url ) . '">' . __( 'Add Custom HTML', 'astra-addon' ) . '</a>';
 			}
+			// Not sanitized: the theme's astra_get_custom_html() applies wp_kses_post() to this return value.
+			// A kses pass here would precede do_shortcode() and mangle `&` in shortcode attributes.
 			return html_entity_decode( $custom_html, ENT_COMPAT, 'UTF-8' );
 		}
 
@@ -299,7 +301,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 				$title = single_tag_title( '', false );
 			} elseif ( is_author() ) {
 				// Added author details with hCard if schema is enabled.
-				$title = '<span ' . astra_attr( 'archive-meta-author', array( 'class' => '' ) ) . '>' . get_the_author() . '</span>';
+				$title = '<span ' . astra_attr( 'archive-meta-author', array( 'class' => '' ) ) . '>' . esc_html( get_the_author() ) . '</span>';
 			} elseif ( is_tax() ) {
 				$title = single_term_title( '', false );
 			}
@@ -371,11 +373,31 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 			$full_screen = 'full-screen' === $advanced_header_bg_size ? ' ast-full-advanced-header' : '';
 			// Add advanced header wrapper classes.
 			printf(
-				'<div class="%1$s" %2$s %3$s>',
+				'<div class="%1$s" %2$s>',
 				esc_attr( $combined ) . esc_attr( $parallax ) . esc_attr( $full_screen ) . esc_attr( $vertical_center ),
-				! empty( $parallax ) ? 'data-parallax-speed="' . esc_attr( $parallax_speed ) . '" data-parallax-device="' . esc_attr( $parallax_device ) . '"' : '',
-				'aria-label="' . esc_attr( $this->get_header_background_image_alt_text() ) . '"'
+				! empty( $parallax ) ? 'data-parallax-speed="' . esc_attr( $parallax_speed ) . '" data-parallax-device="' . esc_attr( $parallax_device ) . '"' : ''
 			);
+		}
+
+		/**
+		 * Restrict the Page Header layout to templates that ship with the addon, else 'disable'.
+		 *
+		 * @since 4.13.9
+		 * @param  mixed $layout Raw layout value from post meta.
+		 * @return string Known layout slug, or 'disable'.
+		 */
+		public static function get_sanitized_layout( $layout ) {
+
+			$allowed_layouts = array(
+				'advanced-headers-layout-1',
+				'advanced-headers-layout-2',
+			);
+
+			if ( is_string( $layout ) && in_array( $layout, $allowed_layouts, true ) ) {
+				return $layout;
+			}
+
+			return 'disable';
 		}
 
 		/**
@@ -388,7 +410,7 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 		public function load_markup() {
 
 			// Get our options.
-			$advanced_headers_layout         = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_layout_option( 'layout' );
+			$advanced_headers_layout         = self::get_sanitized_layout( Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_layout_option( 'layout' ) );
 			$advanced_headers_merged         = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_layout_option( 'merged' );
 			$advanced_header_bg_size         = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'bg-size' );
 			$advanced_header_parallax_device = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'parallax-device' );
@@ -413,10 +435,9 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 
 				// Add advanced header wrapper classes.
 				printf(
-					'<div class="%1$s" %2$s %3$s>',
+					'<div class="%1$s" %2$s>',
 					esc_attr( $combined ) . esc_attr( $parallax ) . esc_attr( $full_screen ) . esc_attr( $vertical_center ),
-					! empty( $parallax ) ? 'data-parallax-speed="' . esc_attr( $parallax_speed ) . '" data-parallax-device="' . esc_attr( $parallax_device ) . '"' : '',
-					'aria-label="' . esc_attr( $this->get_header_background_image_alt_text() ) . '"'
+					! empty( $parallax ) ? 'data-parallax-speed="' . esc_attr( $parallax_speed ) . '" data-parallax-device="' . esc_attr( $parallax_device ) . '"' : ''
 				);
 			}
 
@@ -450,10 +471,21 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 			if ( ! ( self::advanced_header_enabled() || $transparent_header ) || ( is_front_page() && 'posts' === get_option( 'show_on_front' ) ) ) {
 				return $args;
 			}
-			$custom_menu = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'custom-menu' );
+			$custom_menu        = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'custom-menu' );
+			$custom_mobile_menu = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'custom-mobile-menu' );
+
 			if ( ( '' != $custom_menu || 0 != $custom_menu ) && 'primary' === $args['theme_location'] ) {
 				$args['menu'] = $custom_menu;
 			}
+
+			if ( 'mobile_menu' === $args['theme_location'] ) {
+				if ( 'same-as-primary' === $custom_mobile_menu && ! empty( $custom_menu ) ) {
+					$args['menu'] = $custom_menu;
+				} elseif ( ! empty( $custom_mobile_menu ) && 'same-as-primary' !== $custom_mobile_menu ) {
+					$args['menu'] = $custom_mobile_menu;
+				}
+			}
+
 			return $args;
 		}
 
@@ -604,50 +636,6 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Headers_Markup' ) ) {
 			// Update site Logo for Merge header.
 			add_filter( 'astra_has_custom_logo', '__return_true', 10 );
 			add_filter( 'get_custom_logo', array( $this, 'add_custom_logo' ), 10, 2 );
-		}
-
-		/**
-		 * Get Page Header Image Alt Text
-		 *
-		 * @since 2.2.0
-		 * @return string Alt text if provided for the image else post/archive title.
-		 */
-		public function get_header_background_image_alt_text() {
-			$page_post_featured = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'page-post-featured' );
-			$bg_image           = Astra_Ext_Advanced_Headers_Loader::astra_advanced_headers_design_option( 'bg-image' );
-
-			// If advanced header disabled.
-			$title_bar_bg_img = '';
-
-			if ( ( is_archive() || is_search() || is_404() || is_home() ) && $bg_image ) {
-				$title_bar_bg_img = $bg_image;
-			} else {
-				// If selected Post / Page Featured image.
-				if ( 'enabled' === $page_post_featured ) {
-
-					$src = wp_get_attachment_image_src( get_post_thumbnail_id( get_the_ID() ), 'thumbnail_size' );
-					if ( has_post_thumbnail( get_the_ID() ) && ! empty( $src ) ) {
-						$title_bar_bg_img = $src[0];
-					} else {
-						// Custom Background Image.
-						if ( $bg_image ) {
-							$title_bar_bg_img = $bg_image;
-						}
-					}
-				} else {
-					// Custom Background Image.
-					if ( $bg_image ) {
-						$title_bar_bg_img = $bg_image;
-					}
-				}
-			}
-
-			$img_alt_text = get_post_meta( attachment_url_to_postid( $title_bar_bg_img ), '_wp_attachment_image_alt', true );
-
-			if ( ! empty( $img_alt_text ) ) {
-				return esc_attr( $img_alt_text );
-			}
-			return __return_empty_string();
 		}
 	}
 }

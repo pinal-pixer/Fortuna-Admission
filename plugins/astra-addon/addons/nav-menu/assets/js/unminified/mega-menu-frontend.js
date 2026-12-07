@@ -8,71 +8,48 @@ document.addEventListener(
  * Remove "hidden" class after the page is fully loaded to fix the visibility issue of MegaMenu width.
  */
 function display_mega_menu_on_load() {
-	// For Content width.
 	var menu_content = document.querySelectorAll(".content-width-mega");
 	if (menu_content.length > 0) {
 		for (var i = 0; i < menu_content.length; i++) {
-			menu_content[i].addEventListener("mouseenter", function (event) {
-				var mega_menu_container = event.target.querySelector(
-					".astra-mega-menu-width-content"
-				);
-				if (null !== mega_menu_container) {
-					mega_menu_container.classList.remove("ast-hidden");
-				}
-			});
+			if ((menu_content[i].getAttribute('data-megamenu-trigger') || 'hover') === 'hover') {
+				menu_content[i].addEventListener("mouseenter", function (event) {
+					var mega_menu_container = event.target.querySelector(
+						".astra-mega-menu-width-content"
+					);
+					if (null !== mega_menu_container) {
+						mega_menu_container.classList.remove("ast-hidden");
+					}
+				});
+			}
 		}
 	}
 
-	// For Menu Container width.
 	var menu_container = document.querySelectorAll(".menu-container-width-mega");
 	if (menu_container.length > 0) {
 		for (var i = 0; i < menu_container.length; i++) {
-			menu_container[i].addEventListener("mouseenter", function (event) {
-				var mega_menu_container = event.target.querySelector(
-					".astra-mega-menu-width-menu-container"
-				);
-				if (null !== mega_menu_container) {
-					mega_menu_container.classList.remove("ast-hidden");
-				}
-			});
+			if ((menu_container[i].getAttribute('data-megamenu-trigger') || 'hover') === 'hover') {
+				menu_container[i].addEventListener("mouseenter", function (event) {
+					var mega_menu_container = event.target.querySelector(
+						".astra-mega-menu-width-menu-container"
+					);
+					if (null !== mega_menu_container) {
+						mega_menu_container.classList.remove("ast-hidden");
+					}
+				});
+			}
 		}
 	}
 
-	// For Full width.
 	var menu_full_width = document.querySelectorAll(".full-width-mega");
 	if (menu_full_width.length > 0) {
 		for (var i = 0; i < menu_full_width.length; i++) {
-			menu_full_width[i].addEventListener("mouseenter", function (event) {
-				var mega_menu_container = event.target.querySelector(
-					".astra-full-megamenu-wrapper"
-				);
-				var mega_menu_submenu = event.target.querySelector(
-					".astra-mega-menu-width-full"
-				);
-				if (null !== mega_menu_container) {
-					mega_menu_container.classList.remove("ast-hidden");
-				}
-				if (null !== mega_menu_submenu) {
-					mega_menu_submenu.classList.remove("ast-hidden");
-				}
-			});
-		}
-	}
-
-	// For Full width Stretched.
-	var menu_full_width_stretched = document.querySelectorAll(
-		".full-stretched-width-mega"
-	);
-	if (menu_full_width_stretched.length > 0) {
-		for (var i = 0; i < menu_full_width_stretched.length; i++) {
-			menu_full_width_stretched[i].addEventListener(
-				"mouseenter",
-				function (event) {
+			if ((menu_full_width[i].getAttribute('data-megamenu-trigger') || 'hover') === 'hover') {
+				menu_full_width[i].addEventListener("mouseenter", function (event) {
 					var mega_menu_container = event.target.querySelector(
 						".astra-full-megamenu-wrapper"
 					);
 					var mega_menu_submenu = event.target.querySelector(
-						".astra-mega-menu-width-full-stretched"
+						".astra-mega-menu-width-full"
 					);
 					if (null !== mega_menu_container) {
 						mega_menu_container.classList.remove("ast-hidden");
@@ -80,23 +57,51 @@ function display_mega_menu_on_load() {
 					if (null !== mega_menu_submenu) {
 						mega_menu_submenu.classList.remove("ast-hidden");
 					}
-				}
-			);
+				});
+			}
 		}
 	}
 
-	// For Custom Width MegaMenu.
+	var menu_full_width_stretched = document.querySelectorAll(
+		".full-stretched-width-mega"
+	);
+	if (menu_full_width_stretched.length > 0) {
+		for (var i = 0; i < menu_full_width_stretched.length; i++) {
+			if ((menu_full_width_stretched[i].getAttribute('data-megamenu-trigger') || 'hover') === 'hover') {
+				menu_full_width_stretched[i].addEventListener(
+					"mouseenter",
+					function (event) {
+						var mega_menu_container = event.target.querySelector(
+							".astra-full-megamenu-wrapper"
+						);
+						var mega_menu_submenu = event.target.querySelector(
+							".astra-mega-menu-width-full-stretched"
+						);
+						if (null !== mega_menu_container) {
+							mega_menu_container.classList.remove("ast-hidden");
+						}
+						if (null !== mega_menu_submenu) {
+							mega_menu_submenu.classList.remove("ast-hidden");
+						}
+					}
+				);
+			}
+		}
+	}
+
 	var customWidthStretched = document.querySelectorAll(".custom-width-mega");
 	if (customWidthStretched.length > 0) {
 		for (var i = 0; i < customWidthStretched.length; i++) {
-			customWidthStretched[i].addEventListener("mouseenter", function (event) {
-				var megaMenuSubmenu = event.target.querySelector(
-					".astra-mega-menu-width-custom"
-				);
-				if (null !== megaMenuSubmenu) {
-					megaMenuSubmenu.classList.remove("ast-hidden");
-				}
-			});
+			if ((customWidthStretched[i].getAttribute('data-megamenu-trigger') || 'hover') === 'hover') {
+				customWidthStretched[i].addEventListener("mouseenter", function (event) {
+					var megaMenuSubmenu = event.target.querySelector(
+						".astra-mega-menu-width-custom"
+					);
+					if (null !== megaMenuSubmenu) {
+						megaMenuSubmenu.classList.remove("ast-hidden");
+					}
+				});
+			}
 		}
 	}
 }
@@ -105,11 +110,11 @@ var items = document.getElementsByClassName("astra-megamenu-li");
 
 function apply_megamenu_width_styles() {
 	[].slice.call(items).forEach(container => {
-		jQuery(container).hover(function () {
+		var calculateMegamenuWidth = function () {
 			var ast_container = jQuery(container).parents(".ast-container"),
 				$main_container = ast_container.children(),
 				$full_width_main_container = ast_container.parent(),
-				$this = jQuery(this);
+				$this = jQuery(container);
 
 			// Full width mega menu
 			if (
@@ -120,6 +125,7 @@ function apply_megamenu_width_styles() {
 			}
 
 			if (
+				$main_container.length &&
 				parseInt(window.innerWidth) > parseInt(astra.break_point) &&
 				"ast-hf-mobile-menu" !== $this.parent().attr("id") &&
 				"ast-desktop-toggle-menu" !== $this.parent().attr("id")
@@ -267,13 +273,37 @@ function apply_megamenu_width_styles() {
 						.css({ left: "", width: "", "background-image": "" });
 				}
 			}
-		});
+		};
 
-		jQuery(container).mouseenter(function () {
-			document.dispatchEvent(
-				new CustomEvent("astra_mega_menu_on_hover", { detail: {} })
-			);
-		});
+		if ((jQuery(container).data('megamenu-trigger') || 'hover') === 'click') {
+			jQuery(container).find('> .menu-link').on('click', function (e) {
+				var $this = jQuery(container);
+				var isOpen = $this.hasClass('megamenu-active');
+
+				jQuery('.astra-megamenu-li.megamenu-active').removeClass('megamenu-active');
+
+				if (!isOpen) {
+					e.preventDefault();
+					$this.addClass('megamenu-active');
+					$this.find('.ast-hidden').removeClass('ast-hidden');
+					calculateMegamenuWidth();
+				}
+			});
+
+			jQuery(document).on('click', function (e) {
+				if (!jQuery(e.target).closest('.astra-megamenu-li').length) {
+					jQuery('.astra-megamenu-li.megamenu-active').removeClass('megamenu-active');
+				}
+			});
+		} else {
+			jQuery(container).hover(calculateMegamenuWidth);
+
+			jQuery(container).mouseenter(function () {
+				document.dispatchEvent(
+					new CustomEvent("astra_mega_menu_on_hover", { detail: {} })
+				);
+			});
+		}
 	});
 }
 
@@ -309,6 +339,7 @@ document.addEventListener("astMenuHoverStyleChanged", function () {
 
 		$this.find(".sub-menu").removeClass("ast-hidden");
 		if (
+			$main_container.length &&
 			parseInt(jQuery(window).width()) > parseInt(astra.break_point) &&
 			"ast-hf-mobile-menu" !== $this.parent().attr("id") &&
 			"ast-desktop-toggle-menu" !== $this.parent().attr("id")

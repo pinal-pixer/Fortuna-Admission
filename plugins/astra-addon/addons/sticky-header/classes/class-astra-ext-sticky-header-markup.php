@@ -428,13 +428,14 @@ if ( ! class_exists( 'Astra_Ext_Sticky_Header_Markup' ) ) {
 					}
 				}
 
-				$file_type      = wp_check_filetype( $attr['src'] );
-				$file_extension = $file_type['ext'];
+				// Detect the extension from the URL path directly, as wp_check_filetype() returns false when SVG is not in the site's allowed mime types.
+				$file_extension = strtolower( pathinfo( (string) wp_parse_url( $attr['src'], PHP_URL_PATH ), PATHINFO_EXTENSION ) );
 
 				if ( 'svg' === $file_extension ) {
-					$attr['width']  = '100%';
-					$attr['height'] = '100%';
-					$attr['class']  = 'astra-logo-svg';
+					$existing_classes = isset( $attr['class'] ) ? $attr['class'] : '';
+					if ( false === strpos( $existing_classes, 'astra-logo-svg' ) ) {
+						$attr['class'] = $existing_classes . ' astra-logo-svg';
+					}
 				}
 
 				$diff_retina_logo = astra_get_option( 'different-sticky-retina-logo' );
