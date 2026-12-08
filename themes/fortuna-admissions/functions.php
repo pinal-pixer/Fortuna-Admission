@@ -475,11 +475,17 @@ function mba_full_free_consultation_form_ab_shortcode() {
 }
 
 /**
- * Load Google reCAPTCHA v3
+ * Google reCAPTCHA v3
+ *
+ * Only REGISTERED here (not enqueued) so the ~700KB script doesn't load on
+ * every page. It is enqueued on demand by fa_maybe_enqueue_recaptcha() below,
+ * only when one of the consultation form shortcodes is actually rendered.
+ * It's a footer script, so enqueueing it while the page content renders still
+ * prints it in wp_footer.
  */
 function fa_enqueue_recaptcha() {
 
-    wp_enqueue_script(
+    wp_register_script(
         'google-recaptcha',
         'https://www.google.com/recaptcha/api.js?render=6LevnXYtAAAAAMJD8mj2aeDja_yK6R20db50KgpD',
         array(),
@@ -490,6 +496,30 @@ function fa_enqueue_recaptcha() {
 }
 
 add_action('wp_enqueue_scripts', 'fa_enqueue_recaptcha');
+
+/**
+ * Enqueue reCAPTCHA only when a form shortcode that needs it is rendered.
+ */
+function fa_maybe_enqueue_recaptcha( $output, $tag ) {
+
+    $recaptcha_shortcodes = array(
+        'law_free_consultation_form',
+        'ug_free_consultation_form',
+        'mim_free_consultation_form',
+        'mba_simple_free_consultation_form',
+        'mba_full_free_consultation_form',
+        'mba_simple_free_consultation_form_ab',
+        'mba_full_free_consultation_form_ab',
+    );
+
+    if ( in_array( $tag, $recaptcha_shortcodes, true ) ) {
+        wp_enqueue_script( 'google-recaptcha' );
+    }
+
+    return $output;
+}
+
+add_filter( 'do_shortcode_tag', 'fa_maybe_enqueue_recaptcha', 10, 2 );
 
 /**
  * Output the Ortto fortuna capture code in <head> on every front-end page.
