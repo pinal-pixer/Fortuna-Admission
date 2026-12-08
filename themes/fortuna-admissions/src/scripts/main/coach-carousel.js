@@ -1,6 +1,8 @@
-import { gsap } from 'gsap';
-
 const CARD_MARGIN = 24;
+
+// Longest frame gap (ms) counted as animation time. Stops the cards from
+// jumping forward after a long stall (similar to GSAP's lag smoothing).
+const MAX_FRAME_GAP = 100;
 
 const CoachCarousel = {
   init() {
@@ -24,6 +26,8 @@ const CoachCarousel = {
 
     let cards = Array.from(container.querySelectorAll(cardSelector));
 
+    if (!cards.length) return;
+
     // Clone cards until total width is at least 2x container width
     function ensureLoopFill() {
       const containerWidth = container.offsetWidth;
@@ -43,27 +47,51 @@ const CoachCarousel = {
 
     const totalWidth = ensureLoopFill();
 
-    // Set initial position of each card
-    gsap.set(cards, {
-      x: (i) => i * (cards[i].offsetWidth + CARD_MARGIN)
-    });
+    // Initial position of each card (same layout the GSAP version used)
+    const startX = cards.map((card, i) => i * (card.offsetWidth + CARD_MARGIN));
 
-    // Set movement direction
-    const movement = direction === 'left' ? `-=${totalWidth}` : `+=${totalWidth}`;
+    // One full loop moves every card by totalWidth in (cards * durationFactor) seconds
+    const duration = cards.length * durationFactor * 1000;
+    const sign = direction === 'left' ? -1 : 1;
 
-    // Animate with seamless loop — created PAUSED, only plays while on screen
-    const tween = gsap.to(cards, {
-      paused: true,
-      x: movement,
-      duration: cards.length * durationFactor,
-      ease: 'linear',
-      repeat: -1,
-      modifiers: {
-        x: gsap.utils.unitize(x =>
-          (parseFloat(x) % totalWidth + totalWidth) % totalWidth
-        )
+    let elapsed = 0;
+    let lastTime = null;
+    let rafId = null;
+
+    // Seamless loop: wrap each card's x back into [0, totalWidth)
+    const render = () => {
+      const offset = sign * totalWidth * ((elapsed % duration) / duration);
+
+      cards.forEach((card, i) => {
+        const x = ((startX[i] + offset) % totalWidth + totalWidth) % totalWidth;
+        card.style.transform = `translate3d(${x}px, 0px, 0px)`;
+      });
+    };
+
+    const tick = (now) => {
+      if (lastTime !== null) {
+        elapsed += Math.min(now - lastTime, MAX_FRAME_GAP);
       }
-    });
+      lastTime = now;
+      render();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const play = () => {
+      if (rafId === null) {
+        lastTime = null;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const pause = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    render();
 
     // Watch the .coach-carousel wrapper (NOT the slider: .coach-slider has
     // left:-100% in CSS, so it sits off-screen and would never be "visible").
@@ -75,11 +103,12 @@ const CoachCarousel = {
       return rect.bottom > 0 && rect.top < window.innerHeight;
     };
 
+    // Only animate while on screen and the tab is visible
     const update = () => {
       if (isOnScreen() && !document.hidden) {
-        tween.play();
+        play();
       } else {
-        tween.pause();
+        pause();
       }
     };
 
