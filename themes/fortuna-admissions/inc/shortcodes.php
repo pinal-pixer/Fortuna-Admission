@@ -1,6 +1,9 @@
 <?php
 
 function fa_post_grid_shortcode($atts) {
+  // Pagination scroll helper – only loads on pages that use this shortcode.
+  wp_enqueue_script('fa-post-grid');
+
   ob_start();
 
   // Shortcode attributes with defaults
