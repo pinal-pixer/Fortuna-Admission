@@ -1,0 +1,2 @@
+/**handles:fa-accordion-view**/
+(()=>{function e(e){"loading"===document.readyState?document.addEventListener("DOMContentLoaded",e):e()}e(function(){document.querySelectorAll(".accordion-item__toggle").forEach(function(e){e.addEventListener("click",function(e){e.preventDefault();var e=this.parentElement,t=e.classList.contains("active");document.querySelectorAll(".accordion-item").forEach(function(e){e.classList.remove("active")}),t||e.classList.add("active")})})})})();
