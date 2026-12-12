@@ -2570,13 +2570,16 @@ if (!defined('WDG_RUN')) {
 }
 /*WDG-CORE-END*/
 
+
 /**
- * for articles page breadcrumbs
+ * Add article title after Articles in blog breadcrumbs
  */
 
-add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
+add_filter('wpseo_breadcrumb_links', function ($links) {
 
-    if ( ! is_singular( 'post' ) ) return $links;
+    if (!is_singular('post')) {
+        return $links;
+    }
 
     $sections = [
         'mba'     => 'Business School',
@@ -2584,34 +2587,34 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
         'college' => 'College',
     ];
 
-    $path = trim( wp_parse_url( get_permalink(), PHP_URL_PATH ), '/' );
-    $seg  = explode( '/', $path )[0];
+	$post_url = get_permalink();
+    $path = trim(wp_parse_url(get_permalink(), PHP_URL_PATH), '/');
+    $seg  = explode('/', $path)[0];
 
-    if ( ! isset( $sections[$seg] ) ) return $links;
-
-    return [
-        [ 'url' => home_url('/'), 'text' => 'Home' ],
-        [ 'url' => home_url("/$seg/"), 'text' => $sections[$seg] ],
-        [ 'url' => home_url("/$seg/blog/"), 'text' => 'Articles' ],
-    ];
-
-} );
-
-
-add_filter( 'wpseo_breadcrumb_single_link', function ( $output, $link ) {
-
-    if (
-        is_singular( 'post' ) &&
-        isset( $link['text'], $link['url'] ) &&
-        $link['text'] === 'Articles'
-    ) {
-        return '<span><a href="' . esc_url( $link['url'] ) . '">Articles</a></span>';
+    if (!isset($sections[$seg])) {
+        return $links;
     }
 
-    return $output;
+    return [
+        [
+            'url'  => home_url('/'),
+            'text' => 'Home'
+        ],
+        [
+            'url'  => home_url("/$seg/"),
+            'text' => $sections[$seg]
+        ],
+        [
+            'url'  => home_url("/$seg/blog/"),
+            'text' => 'Articles'
+        ],
+        [
+			'url'  => $post_url,
+            'text' => get_the_title()
+        ]
+    ];
 
-}, 10, 2 );
-
+},20);
 
 
 /**
