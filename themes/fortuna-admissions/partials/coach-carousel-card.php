@@ -10,12 +10,12 @@
   ?>
     <div class="coach-card">
       <div class="coach-card__image">
-        <img <?php responsive_image($image); ?> alt="Coach Image">
+        <img <?php responsive_image($image, '80px'); ?> alt="Coach Image">
         <?php if ($related_organizations): 
           $org_logo = $related_organizations[0]['organization_logo'];
         ?>
           <div class="coach-card__logo">
-            <img <?php responsive_image($org_logo['ID']); ?> alt="Coach Logo">
+            <img <?php responsive_image($org_logo['ID'], '44px'); ?> alt="Coach Logo">
           </div>
         <?php endif; ?>
       </div>

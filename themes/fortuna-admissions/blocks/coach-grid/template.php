@@ -26,7 +26,7 @@ $coaches = get_field('coaches');
 
                 <?php if ($layout === 'simple'): ?>
                   <div class="coach-card__image">
-                    <img <?php responsive_image($image); ?> alt="Coach Image">
+                    <img <?php responsive_image($image, '126px'); ?> alt="Coach Image">
                   </div>
                   <div class="coach-card__main">
                     <p class="coach-card__title"><?= get_the_title($post) ?></p>
@@ -36,7 +36,7 @@ $coaches = get_field('coaches');
 
                 <?php if ($layout === 'detailed'): ?>
                   <div class="coach-card__image">
-                    <img <?php responsive_image($image); ?> alt="Coach Image">
+                    <img <?php responsive_image($image, '(min-width: 1200px) 280px, (min-width: 992px) 33vw, 50vw'); ?> alt="Coach Image">
                   </div>
 
                   <?php if (have_rows('related_organizations', $post)): ?>
@@ -47,7 +47,7 @@ $coaches = get_field('coaches');
                       ?>
                         <?php if ($logo): ?>
                           <div class="coach-card__logo">
-                            <img <?php responsive_image($logo['id']); ?> alt="Coach Logo">
+                            <img <?php responsive_image($logo['id'], '40px'); ?> alt="Coach Logo">
                           </div>
                         <?php endif; ?>
                       <?php endwhile; ?>
@@ -69,7 +69,7 @@ $coaches = get_field('coaches');
                       <div class="modal__content" id="modal-profile-<?= $slug ?>-<?= $i ?>-content">
                         <div class="coach-profile__left">
                           <div class="coach-profile__image">
-                            <img <?php responsive_image($image); ?> alt="Coach Image">
+                            <img <?php responsive_image($image, '(min-width: 768px) 40vw, 100vw'); ?> alt="Coach Image">
                           </div>
                           <?php if ($featured_testimonial && $featured_testimonial['testimonial']): ?>
                             <div class="coach-profile__testimonial">
@@ -97,7 +97,7 @@ $coaches = get_field('coaches');
                                 ?>
                                   <?php if ($logo): ?>
                                     <div class="coach-card__logo">
-                                      <img <?php responsive_image($logo['id']); ?> alt="Coach Logo">
+                                      <img <?php responsive_image($logo['id'], '40px'); ?> alt="Coach Logo">
                                     </div>
                                   <?php endif; ?>
                                 <?php endwhile; ?>

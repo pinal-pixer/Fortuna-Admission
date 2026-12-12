@@ -67,23 +67,42 @@ function theme_scripts()
 add_action('wp_enqueue_scripts', 'theme_scripts'); // Add Custom Scripts to wp_head
 
 // Serve responsive images for ACF images
-function responsive_image($image_id, $max_width = false)
+// $sizes: string for the sizes attribute (e.g. '80px'), or true to cap at the image's own width.
+// $lazy:  lazy-load by default; pass false for images visible above the fold.
+function responsive_image($image_id, $sizes = false, $lazy = true)
 {
-    if ($image_id != '') {
-
-        // Get image full width
-        $image_width = wp_get_attachment_image_src($image_id, 'full')[1];
-        $image_src = wp_get_attachment_image_url($image_id, 'full');
-        $image_srcset = wp_get_attachment_image_srcset($image_id);
-
-        // Include sizes attribute if image has max width
-        if ($max_width) {
-            $image_max_width = ' sizes="(max-width: ' . $image_width . 'px) 100vw, ' . $image_width . 'px"';
-        } else {
-            $image_max_width = '';
-        }
-        echo 'src="' . $image_src . '" srcset="' . $image_srcset . '"' . $image_max_width;
+    if ($image_id == '') {
+        return;
     }
+
+    $image = wp_get_attachment_image_src($image_id, 'full');
+    if (!$image) {
+        return;
+    }
+
+    list($image_src, $image_width, $image_height) = $image;
+    $image_srcset = wp_get_attachment_image_srcset($image_id, 'full');
+
+    if ($sizes === true) {
+        $sizes = '(max-width: ' . $image_width . 'px) 100vw, ' . $image_width . 'px';
+    }
+
+    $attrs = 'src="' . esc_url($image_src) . '"';
+    if ($image_srcset) {
+        $attrs .= ' srcset="' . esc_attr($image_srcset) . '"';
+        if ($sizes) {
+            $attrs .= ' sizes="' . esc_attr($sizes) . '"';
+        }
+    }
+    if ($image_width && $image_height) {
+        $attrs .= ' width="' . (int) $image_width . '" height="' . (int) $image_height . '"';
+    }
+    if ($lazy) {
+        $attrs .= ' loading="lazy"';
+    }
+    $attrs .= ' decoding="async"';
+
+    echo $attrs;
 }
 
 add_filter('author_link', 'custom_author_profile_link', 10, 3);
