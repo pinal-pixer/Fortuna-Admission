@@ -1875,14 +1875,25 @@ function wdtCreateCheckbox(oTable, aoColumn, columnIndex, sColumnLabel, th, serv
             orderCheckbox = orderCheckbox.filter(function (value) {
                 return value !== checkedValue;
             });
-        } else {
-            if (!orderCheckbox.includes(checkedValue)) {
-                orderCheckbox.push(checkedValue)
-            }
-            if (aoColumn.defaultValue[0] && !orderCheckbox.includes(aoColumn.defaultValue[0])) {
-                orderCheckbox.push(aoColumn.defaultValue[0]);
-            }
+        } else if (!orderCheckbox.includes(checkedValue)) {
+            orderCheckbox.push(checkedValue);
         }
+
+        // Search exactly the checked boxes, in click order. Boxes never clicked (predefined values
+        // are ticked in markup, and the box left over when orderCheckbox was reset) follow in page
+        // order. Filling the gaps by index instead searched one box twice and dropped another,
+        // and a cleared predefined value came back in place of the newest selection (WPDT-2338).
+        var checkedValues = checkedInputs.map(function () {
+            return jQuery(this).val().replace(/%0D%0A|%0A/gi, ' ');
+        }).get();
+        orderCheckbox = orderCheckbox.filter(function (value) {
+            return checkedValues.includes(value);
+        });
+        checkedValues.forEach(function (value) {
+            if (!orderCheckbox.includes(value)) {
+                orderCheckbox.push(value);
+            }
+        });
 
         var i = 0;
         jQuery.each(checkedInputs, function () {

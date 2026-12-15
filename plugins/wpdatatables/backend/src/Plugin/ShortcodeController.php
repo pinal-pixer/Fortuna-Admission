@@ -11,6 +11,7 @@ use Connection;
 use Exception;
 use WDTConfigController;
 use WDTPermissionsEnforcer;
+use WPDataTables\Services\Chart\ChartEngineService;
 use WPDataTables\Services\Tools\ToolsService;
 use WPDataChart;
 use WPDataTable;
@@ -70,6 +71,9 @@ class ShortcodeController
         $dbChartData = WPDataChart::getChartDataById($id);
         if (!$dbChartData) {
             return esc_html__('wpDataChart with provided ID not found!', 'wpdatatables');
+        }
+        if (!ChartEngineService::isEngineAvailable((string) $dbChartData->engine)) {
+            return esc_html(ChartEngineService::unavailableEngineMessage());
         }
         $chartData = [
             'id' => $id,

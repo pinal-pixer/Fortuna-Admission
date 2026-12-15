@@ -74,11 +74,11 @@ msgstr ""
 msgid "Grid View"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:764
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:796
 msgid "Columns"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:717
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:749
 msgid "Display Up Sells"
 msgstr ""
 
@@ -124,7 +124,7 @@ msgstr ""
 
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-configs.php:706
 #: addons/edd/classes/sections/class-astra-edd-general-configs.php:151
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1541
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1544
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-general-configs.php:716
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:146
 msgid "Style"
@@ -139,9 +139,9 @@ msgid "Bag"
 msgstr ""
 
 #: addons/edd/classes/sections/class-astra-edd-general-configs.php:55
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:794
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:804
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1322
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:797
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:807
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1325
 #: admin/bsf-analytics/modules/deactivation-survey/classes/class-deactivation-survey-feedback.php:105
 msgid "Icon"
 msgstr ""
@@ -518,16 +518,16 @@ msgstr "Menú"
 msgid "Title Color"
 msgstr "Color de título"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2184
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2167
 msgid "Add locations for where this Custom Layout should appear."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2160
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2143
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Priority"
 msgstr "Prioridad"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1970
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1953
 #: classes/modules/target-rule/class-astra-target-rules-fields.php:814
 #: classes/modules/target-rule/class-astra-target-rules-fields.php:965
 #: classes/modules/target-rule/class-astra-target-rules-fields.php:1291
@@ -536,7 +536,7 @@ msgstr "Prioridad"
 msgid "Select"
 msgstr "Seleccionar"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2101
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2084
 msgid "Action"
 msgstr "Acción"
 
@@ -666,7 +666,7 @@ msgstr "astra_content_before - Acción para añadir contenido o snippet antes de
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:152
 #: addons/colors-and-background/classes/class-astra-ext-colors-panels-and-sections.php:53
 #: addons/header-sections/classes/sections/class-astra-below-header-configs.php:768
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:725
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:728
 #: addons/sticky-header/classes/sections/class-astra-sticky-above-header-colors-bg-configs.php:397
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1526
 #: addons/advanced-hooks/theme-builder/build/index.js:1
@@ -775,12 +775,12 @@ msgid "Force Disable Transparency on Archives?"
 msgstr "¿Forzar desactivar transparencia en archivos?"
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2132
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2234
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2217
 msgid "Add User Rule"
 msgstr "Añadir regla de usuario"
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2129
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2231
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2214
 msgid "Users"
 msgstr "Usuarios"
 
@@ -789,13 +789,13 @@ msgid "Targer header based on user role."
 msgstr "Cabecera basada en perfil de usuario."
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2121
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2224
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2207
 msgid "User Roles"
 msgstr "Perfiles de usuario"
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2108
 #: addons/advanced-headers/includes/admin-edit-location-rules.php:28
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2211
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2194
 msgid "Exclude On"
 msgstr "Excluir en"
 
@@ -804,14 +804,14 @@ msgid "This Advanced Header will not appear at these locations."
 msgstr "Esta cabecera avanzada no aparecerá en estas ubicaciones."
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2099
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2204
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2187
 #: addons/advanced-hooks/react/build/index.js:1
 #: addons/advanced-hooks/theme-builder/build/index.js:1
 msgid "Do Not Display On"
 msgstr "No mostrar en"
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2090
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2195
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2178
 msgid "Add Display Rule"
 msgstr "Añadir regla de visualización"
 
@@ -821,7 +821,7 @@ msgstr "Añadir ubicaciones donde debería aparecer esta cabecera avanzada."
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2077
 #: addons/advanced-headers/includes/admin-edit-location-rules.php:13
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2184
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2167
 #: addons/advanced-hooks/react/build/index.js:1
 #: addons/advanced-hooks/theme-builder/build/index.js:1
 msgid "Display On"
@@ -842,9 +842,9 @@ msgstr "Cabecera fija"
 #: addons/edd/classes/sections/class-astra-edd-general-configs.php:59
 #: addons/header-sections/classes/sections/class-astra-above-header-configs.php:512
 #: addons/header-sections/classes/sections/class-astra-below-header-configs.php:484
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:219
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:944
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1341
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:273
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:947
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1344
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-checkout-configs.php:95
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-checkout-configs.php:145
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-general-configs.php:60
@@ -852,7 +852,7 @@ msgstr "Cabecera fija"
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-general-configs.php:354
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-general-configs.php:385
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:402
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:830
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:862
 #: classes/builder/type/header/account/class-astra-ext-header-account-component-configs.php:42
 #: classes/builder/type/header/account/class-astra-ext-header-account-component-configs.php:151
 #: classes/class-astra-theme-extension.php:1004
@@ -956,8 +956,8 @@ msgstr "Seleccionar imagen"
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:799
 #: addons/edd/classes/sections/class-astra-edd-shop-configs.php:81
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1140
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1163
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1143
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1166
 #: addons/nav-menu/react/build/index.js:1
 msgid "Image"
 msgstr "Imagen"
@@ -967,7 +967,7 @@ msgstr "Imagen"
 #: addons/colors-and-background/classes/sections/class-astra-customizer-colors-header-builder.php:750
 #: addons/edd/classes/sections/class-astra-edd-general-configs.php:170
 #: addons/edd/classes/sections/class-astra-edd-general-configs.php:193
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1117
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1120
 #: addons/nav-menu/classes/sections/class-astra-existing-nav-menu-above-header-colors.php:79
 #: addons/nav-menu/classes/sections/class-astra-existing-nav-menu-above-header-colors.php:93
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1744
@@ -1028,7 +1028,7 @@ msgstr "Mostar migas de pan"
 
 #: addons/advanced-footer/classes/sections/class-astra-advanced-footer-configs.php:50
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:642
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1966
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1949
 #: addons/edd/classes/sections/class-astra-edd-shop-configs.php:49
 #: addons/header-sections/classes/sections/class-astra-above-header-configs.php:66
 #: addons/header-sections/classes/sections/class-astra-above-header-configs.php:761
@@ -1044,7 +1044,7 @@ msgstr "Diseño"
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-loader.php:409
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:454
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2086
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2191
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2174
 msgid "Display Rules"
 msgstr "Reglas de visualización"
 
@@ -1198,7 +1198,7 @@ msgid "Content Width"
 msgstr "Ancho del contenido"
 
 #: addons/advanced-footer/classes/sections/class-astra-advanced-footer-configs.php:101
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:727
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:730
 #: addons/site-layouts/classes/sections/class-astra-site-layout-configuration.php:56
 msgid "Full Width"
 msgstr "Ancho completo"
@@ -1229,9 +1229,9 @@ msgstr "Ancho completo"
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-below-header-configs.php:255
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-header-configs.php:108
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-header-configs.php:130
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1462
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1739
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1766
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1465
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1742
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1769
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-above-header-layout.php:58
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-below-header-layout.php:58
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-primary-header-layout.php:59
@@ -1268,6 +1268,7 @@ msgstr "Ancho completo"
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-button-configs.php:283
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1697
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1727
+#: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1890
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:253
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:331
 #: classes/builder/type/base/configurations/class-astra-color-switcher-component-configs.php:394
@@ -1298,9 +1299,9 @@ msgstr "Izquierda"
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-above-header-configs.php:303
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-below-header-configs.php:254
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-header-configs.php:129
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1461
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1738
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1765
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1464
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1741
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1768
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-above-header-layout.php:57
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-below-header-layout.php:57
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-primary-header-layout.php:58
@@ -1372,9 +1373,9 @@ msgstr "Inferior"
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-below-header-configs.php:253
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-header-configs.php:109
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-header-configs.php:128
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1460
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1737
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1764
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1463
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1740
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1767
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-above-header-layout.php:56
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-below-header-layout.php:56
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-primary-header-layout.php:57
@@ -1411,6 +1412,7 @@ msgstr "Inferior"
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-button-configs.php:281
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1695
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1725
+#: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1889
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:251
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:329
 #: classes/builder/type/base/configurations/class-astra-color-switcher-component-configs.php:392
@@ -1441,9 +1443,9 @@ msgstr "Derecha"
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-above-header-configs.php:301
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-below-header-configs.php:252
 #: addons/mobile-header/classes/sections/class-astra-customizer-mobile-header-configs.php:127
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1459
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1736
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1763
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1462
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1739
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1766
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-above-header-layout.php:55
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-below-header-layout.php:55
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-primary-header-layout.php:56
@@ -1480,6 +1482,7 @@ msgstr "Derecha"
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-button-configs.php:280
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1694
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1724
+#: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1888
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:150
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:250
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:274
@@ -1562,7 +1565,7 @@ msgstr "Altura de línea"
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:2111
 #: addons/advanced-headers/includes/admin-edit-location-rules.php:22
 #: addons/advanced-headers/includes/admin-edit-location-rules.php:34
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2214
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2197
 #: classes/modules/target-rule/class-astra-target-rules-fields.php:1039
 msgid "Add Exclusion Rule"
 msgstr "Agregar regla de exclusión"
@@ -1719,7 +1722,7 @@ msgstr "Destino específico"
 #: addons/header-sections/classes/sections/class-astra-below-header-typo-configs.php:304
 #: addons/learndash/classes/sections/class-astra-customizer-learndash-typo-configs.php:123
 #: addons/learndash/classes/sections/class-astra-customizer-learndash-typo-configs.php:212
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1547
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1550
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-above-header-typography.php:146
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-below-header-typography.php:154
 #: addons/nav-menu/classes/sections/class-astra-nav-menu-primary-header-typography.php:133
@@ -1887,7 +1890,7 @@ msgstr "Blog / Página de entradas"
 msgid "Search Page"
 msgstr "Buscar encabezado de página"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1245
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1248
 #: addons/nav-menu/react/build/index.js:1
 msgid "Right Bottom"
 msgstr "Inferior derecha"
@@ -1901,7 +1904,7 @@ msgstr "Inferior derecha"
 msgid "404 Page"
 msgstr "Página 404"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1244
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1247
 #: addons/nav-menu/react/build/index.js:1
 msgid "Right Center"
 msgstr "Centrado a la derecha"
@@ -1910,7 +1913,7 @@ msgstr "Centrado a la derecha"
 msgid "Special Pages"
 msgstr "Páginas especiales"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1243
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1246
 #: addons/nav-menu/react/build/index.js:1
 msgid "Right Top"
 msgstr "Superior derecha"
@@ -1920,7 +1923,7 @@ msgstr "Superior derecha"
 msgid "All Archives"
 msgstr "Todos los archivos"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1248
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1251
 #: addons/nav-menu/react/build/index.js:1
 msgid "Center Bottom"
 msgstr "Centrado inferior"
@@ -1930,7 +1933,7 @@ msgstr "Centrado inferior"
 msgid "All Singulars"
 msgstr "Todos singulares"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1247
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1250
 #: addons/nav-menu/react/build/index.js:1
 msgid "Center Center"
 msgstr "Centro centro"
@@ -1941,7 +1944,7 @@ msgstr "Centro centro"
 msgid "Entire Website"
 msgstr "Sitio web entero"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1246
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1249
 #: addons/nav-menu/react/build/index.js:1
 msgid "Center Top"
 msgstr "Centrado superior"
@@ -1957,17 +1960,17 @@ msgstr "Básico"
 msgid "Add Rule"
 msgstr "Añadir regla"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1241
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1244
 #: addons/nav-menu/react/build/index.js:1
 msgid "Left Center"
 msgstr "Centrado a la izquierda"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1240
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1243
 #: addons/nav-menu/react/build/index.js:1
 msgid "Left Top"
 msgstr "Superior izquierda"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1339
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1342
 msgid "View"
 msgstr "Ver"
 
@@ -1977,12 +1980,12 @@ msgstr "Ver"
 msgid "Scroll"
 msgstr "Desplazar"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1215
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1218
 #: addons/nav-menu/react/build/index.js:1
 msgid "Cover"
 msgstr "Cubrir"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1216
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1219
 #: addons/nav-menu/react/build/index.js:1
 msgid "Contain"
 msgstr "Contener"
@@ -2012,17 +2015,17 @@ msgstr "Tamaño de fondo"
 msgid "Inherit"
 msgstr "Heredar"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1190
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1193
 #: addons/nav-menu/react/build/index.js:1
 msgid "Repeat Vertically"
 msgstr "Repetir verticalmente"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1188
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1191
 #: addons/nav-menu/react/build/index.js:1
 msgid "Repeat All"
 msgstr "Repetir todo"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1187
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1190
 #: addons/nav-menu/react/build/index.js:1
 msgid "No Repeat"
 msgstr "No repetir"
@@ -2189,8 +2192,8 @@ msgstr "El mismo ajuste de visibilidad ya existe en la/s entrada/s %s."
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:856
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:836
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2067
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2093
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2050
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2076
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:317
 msgid "Desktop + Mobile"
 msgstr "Escritorio (PC) + Móvil"
@@ -2198,9 +2201,9 @@ msgstr "Escritorio (PC) + Móvil"
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:858
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:835
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:1545
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2066
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2092
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2263
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2049
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2075
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2246
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:316
 #: classes/builder/type/base/configurations/class-astra-social-component-configs.php:61
 msgid "Mobile"
@@ -2209,9 +2212,9 @@ msgstr "Móvil"
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:857
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:834
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:1539
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2065
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2091
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2251
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2048
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2074
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2234
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:315
 #: classes/builder/type/base/configurations/class-astra-social-component-configs.php:59
 msgid "Desktop"
@@ -2246,7 +2249,7 @@ msgstr "Sección 1"
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-meta.php:1213
 #: addons/header-sections/classes/sections/class-astra-above-header-configs.php:47
 #: addons/header-sections/classes/sections/class-astra-below-header-configs.php:47
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:947
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:950
 msgid "Widget"
 msgstr "Widget"
 
@@ -2314,20 +2317,20 @@ msgstr "Asignar menú a sección sobre la cabecera"
 msgid "1-800-000-000 — hello@example.com"
 msgstr "1-800-000-000 — hola@ejemplo.com"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2177
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2160
 msgid "Bottom Spacing"
 msgstr "Espaciado inferior"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2173
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2156
 msgid "Top Spacing"
 msgstr "Espaciado superior"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2168
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2151
 msgid "Spacing can be given any positive number with or without units as &quot;5&quot; or &quot;5px&quot;. Default unit is &quot;px&quot;"
 msgstr "El tamaño de espaciado puede tener cualquier número positivo con o sin unidad como &quot;5&quot; o &quot;5px&quot;. La unidad predeterminada es &quot;px&quot;"
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2168
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1714
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2151
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1717
 #: addons/spacing/classes/sections/class-astra-customizer-header-builder-menu-configs.php:120
 #: addons/spacing/classes/sections/class-astra-customizer-header-builder-menu-configs.php:186
 #: addons/spacing/classes/sections/class-astra-customizer-site-identity-spacing-configs.php:54
@@ -2390,7 +2393,7 @@ msgstr "Encabezado de página: en línea"
 msgid "Page Header: Center Aligned"
 msgstr "Encabezado de página: alineado al centro"
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1824
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1827
 msgid "Save Changes"
 msgstr ""
 
@@ -2434,7 +2437,7 @@ msgid "Load More Text"
 msgstr ""
 
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-configs.php:534
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:778
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:781
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-configs.php:434
 #: classes/builder/type/header/account/class-astra-ext-header-account-component-configs.php:124
 msgid "Click"
@@ -2561,28 +2564,28 @@ msgstr ""
 msgid "No more posts to show."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2204
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2187
 msgid "This Custom Layout will not appear at these locations."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2060
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2086
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2043
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2069
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Stick On"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2050
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2033
 msgid "Shrink"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2040
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2076
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2023
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2059
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:102
 msgid "Stick"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1384
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1446
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1382
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1429
 msgid "Enable Code Editor"
 msgstr ""
 
@@ -3081,8 +3084,8 @@ msgstr ""
 
 #: addons/advanced-footer/classes/sections/class-astra-advanced-footer-configs.php:130
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-single-configs.php:1224
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1423
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1759
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1426
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1762
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1692
 #: classes/builder/type/base/configurations/class-astra-color-switcher-component-configs.php:444
 msgid "Padding"
@@ -3097,32 +3100,32 @@ msgid "Widget Content Font"
 msgstr ""
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-loader.php:296
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:217
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:271
 #: classes/class-astra-theme-extension.php:1002
 #: addons/nav-menu/react/build/index.js:1
 msgid "Clear"
 msgstr ""
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-loader.php:297
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:218
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:272
 #: classes/class-astra-theme-extension.php:1003
 msgid "Clear color"
 msgstr ""
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-loader.php:299
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:220
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:274
 #: classes/class-astra-theme-extension.php:1005
 msgid "Select default color"
 msgstr ""
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-loader.php:300
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:221
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:275
 #: classes/class-astra-theme-extension.php:1006
 msgid "Select Color"
 msgstr ""
 
 #: addons/advanced-headers/classes/class-astra-ext-advanced-headers-loader.php:301
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:222
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:276
 #: classes/class-astra-theme-extension.php:1007
 msgid "Color value"
 msgstr ""
@@ -4137,12 +4140,12 @@ msgid "New Layout Name"
 msgstr ""
 
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:847
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2008
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1991
 msgid "After certain number of blocks"
 msgstr ""
 
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:848
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2009
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1992
 msgid "Before certain number of Heading blocks"
 msgstr ""
 
@@ -4207,7 +4210,7 @@ msgid "No Conditions"
 msgstr ""
 
 #: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-loader.php:1542
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2257
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2240
 #: classes/builder/type/base/configurations/class-astra-social-component-configs.php:60
 msgid "Tablet"
 msgstr ""
@@ -4382,106 +4385,106 @@ msgstr ""
 msgid "Trigger your content or snippet on your custom action."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1447
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1430
 msgid "Enable WordPress Editor"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1977
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1960
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "This option will be applicable only for the posts/pages created with the block editor."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1984
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1967
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Disable Primary Header"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1994
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1977
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Disable Footer Bar"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2004
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1987
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Location on post/page"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2004
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1987
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Layout will be inserted at a selected location on page/post in the block editor."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2015
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1998
 msgid "Block Number"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2018
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2001
 msgid "Add layout after"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2020
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2003
 msgid "Block(s)"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2021
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2004
 msgid "Layout will be inserted after the selected number of blocks. Example - If you set it 3, the layout will be added after the first 3 blocks."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2026
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2009
 msgid "Heading Block Number"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2029
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2012
 msgid "Add content before"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2031
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2014
 msgid "Heading Block(s)"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2032
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2015
 msgid "Layout will be inserted before the selected number of Heading blocks. Example - If you set it 3, the layout will be added just before 3rd Heading block on page."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2224
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2207
 msgid "Target this Custom Layout based on user role."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2244
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2227
 msgid "Responsive Visibility"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2244
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2227
 msgid "Select Device for where this Custom Layout should appear."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2272
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2255
 msgid "Time Duration"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2272
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2255
 msgid "Select Time Duration in which this Custom Layout should appear."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2279
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2262
 #: addons/advanced-hooks/theme-builder/build/index.js:1
 msgid "Enable"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2283
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2266
 msgid "Start Date/Time"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2284
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2289
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2267
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2272
 msgid "Click to pick a date"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2288
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2271
 msgid "End Date/Time"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2293
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2276
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Timezone:"
 msgstr ""
@@ -4947,7 +4950,7 @@ msgstr ""
 #: addons/header-sections/classes/sections/class-astra-below-header-colors-bg-configs.php:225
 #: addons/header-sections/classes/sections/class-astra-below-header-colors-bg-configs.php:230
 #: addons/header-sections/classes/sections/class-astra-below-header-colors-bg-configs.php:321
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:777
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:780
 #: addons/nav-menu/classes/sections/class-astra-existing-nav-menu-above-header-colors.php:94
 #: addons/nav-menu/classes/sections/class-astra-existing-nav-menu-below-header-colors.php:98
 #: addons/nav-menu/classes/sections/class-astra-existing-nav-menu-below-header-colors.php:106
@@ -5077,9 +5080,10 @@ msgstr ""
 
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-configs.php:1195
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-single-configs.php:1249
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1732
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1735
 #: addons/spacing/classes/sections/class-astra-customizer-header-builder-menu-configs.php:163
 #: addons/spacing/classes/sections/class-astra-customizer-header-builder-menu-configs.php:229
+#: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1883
 #: classes/builder/type/base/configurations/class-astra-color-switcher-component-configs.php:421
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:252
 msgid "Margin"
@@ -5108,7 +5112,7 @@ msgstr ""
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-image-resizer-configs.php:112
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-image-resizer-configs.php:179
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-image-resizer-configs.php:201
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1214
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1217
 #: addons/nav-menu/react/build/index.js:1
 msgid "Auto"
 msgstr ""
@@ -5222,7 +5226,7 @@ msgid "Label Position"
 msgstr ""
 
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-single-configs.php:532
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:865
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:868
 msgid "Icon Position"
 msgstr ""
 
@@ -5278,7 +5282,7 @@ msgid "Heading Color"
 msgstr ""
 
 #: addons/blog-pro/classes/sections/class-astra-customizer-blog-pro-single-configs.php:911
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:907
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:910
 msgid "Icon Spacing"
 msgstr ""
 
@@ -5463,7 +5467,7 @@ msgstr ""
 #: addons/colors-and-background/classes/sections/class-astra-customizer-colors-header-builder.php:254
 #: addons/colors-and-background/classes/sections/class-astra-customizer-colors-sidebar.php:52
 #: addons/learndash/classes/sections/class-astra-customizer-learndash-color-configs.php:225
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1270
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1273
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:358
 msgid "Colors"
 msgstr ""
@@ -5519,7 +5523,7 @@ msgstr ""
 
 #: addons/colors-and-background/classes/sections/class-astra-customizer-colors-header.php:279
 #: addons/edd/classes/sections/class-astra-edd-general-configs.php:113
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1456
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1459
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-button-configs.php:206
 msgid "Border Width"
 msgstr ""
@@ -5583,8 +5587,8 @@ msgid "Checkout Options"
 msgstr ""
 
 #: addons/edd/classes/sections/class-astra-edd-checkout-configs.php:118
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:729
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:752
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:732
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:755
 #: addons/woocommerce/classes/sections/class-astra-woocommerce-checkout-configs.php:121
 msgid "Custom Width"
 msgstr ""
@@ -5738,7 +5742,7 @@ msgid "Container Animation"
 msgstr ""
 
 #: addons/learndash/classes/sections/class-astra-customizer-learndash-color-configs.php:99
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:549
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:552
 msgid "Separator Color"
 msgstr ""
 
@@ -5970,20 +5974,20 @@ msgstr ""
 msgid "Menu Toggle"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:238
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:292
 msgid "Search Pages/ Posts / Reusable Blocks"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:240
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:294
 msgid "Search Pages/ Posts"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:248
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:302
 msgid "Saving .."
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:249
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1826
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-loader.php:303
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1829
 msgid "Saved"
 msgstr ""
 
@@ -5993,44 +5997,44 @@ msgstr ""
 msgid "%1$s Menu Settings"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:511
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:514
 msgid "As Heading"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:532
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:603
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:535
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:606
 msgid "Mega Menu"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:565
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:568
 msgid "Hide Menu Label"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:583
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:586
 msgid "Disable Link"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:722
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:725
 msgid "Mega Menu Width"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:726
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:729
 msgid "Menu Container Width"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:728
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:731
 msgid "Full Width Stretched"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:867
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:870
 msgid "Before Menu Label"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:868
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:871
 msgid "After Menu Label"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:885
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:888
 #: classes/builder/type/base/configurations/class-astra-addon-button-component-configs.php:58
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:187
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:294
@@ -6039,145 +6043,145 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:928
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:940
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:931
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:943
 msgid "Content Source"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:945
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1005
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:948
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1008
 msgid "Custom Text"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:972
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:975
 msgid "Widget List"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1020
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1663
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1023
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1666
 msgid "Highlight Labels"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1031
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1034
 msgid "Menu Highlight Label"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1032
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1035
 msgid "Change menu highlight label text"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1057
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1074
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1060
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1077
 msgid "Background Type"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1189
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1192
 msgid "Repeat Horizontally\t"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1242
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1245
 msgid "Left Bottom\t"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1287
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1290
 msgid "Heading"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1306
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1309
 msgid "Text/Link"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1342
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1345
 msgid "Stacked"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1343
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1346
 msgid "Framed"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1379
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1382
 msgid "Primary Color"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1396
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1399
 msgid "Secondary Color"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1490
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1493
 msgid "Corner Radius"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1493
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1496
 msgid "Top left"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1494
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1497
 msgid "Top Right"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1495
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1498
 msgid "Bottom Left"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1496
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1499
 msgid "Bottom Right"
 msgstr ""
 
 #. translators: %s Index
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1524
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1527
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:85
 msgid "Divider"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1543
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1546
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:148
 msgid "Solid"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1544
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1547
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:150
 msgid "Dotted"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1545
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1548
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:149
 msgid "Dashed"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1546
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1549
 #: classes/builder/type/base/configurations/class-astra-divider-component-configs.php:151
 msgid "Double"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1564
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1567
 msgid "Top Border Width"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1586
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1589
 msgid "Column Width"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1608
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1611
 msgid "Row Width"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1630
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1633
 msgid "Top Border"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1647
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1650
 msgid "Column Divider"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1681
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1684
 msgid "Highlight Label Color"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1825
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1828
 msgid "Saving..."
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1827
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1830
 msgid "Error Saving"
 msgstr ""
 
@@ -6346,6 +6350,7 @@ msgstr ""
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:466
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:482
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:803
+#: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1865
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-divider-configs.php:57
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-html-configs.php:57
 #: addons/sticky-header/classes/sections/class-astra-sticky-header-language-switcher-configs.php:50
@@ -6513,7 +6518,7 @@ msgid "Widget Font Size "
 msgstr ""
 
 #: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:242
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:682
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:714
 msgid "Recently Viewed Products"
 msgstr ""
 
@@ -6533,98 +6538,98 @@ msgstr ""
 msgid "Secure Payments"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:302
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:303
 msgid "« Back to Cart"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:309
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:310
 msgid "Place Order"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:316
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:317
 msgid "Checkout Notes"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:317
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:318
 msgid "For Special Offer Click Here"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:318
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:319
 msgid "Yes! I want this offer!"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:319
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:320
 msgid "Shipping"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:320
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:321
 msgid "Where to ship it?"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:321
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:324
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:322
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:325
 msgid "Payment"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:322
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:323
 msgid "Of your order"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:325
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:326
 msgid "Have a coupon?"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:326
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:327
 msgid "Coupon code"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:327
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:328
 msgid "Apply"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:328
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:329
 msgid "Customer information"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:329
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:330
 msgid "Show Order Summary"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:330
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:331
 msgid "Hide Order Summary"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:528
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:529
 msgid "Downloads"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:529
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:530
 msgid "Downloads Remaining:"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:530
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:531
 msgid "Expires:"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:531
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:532
 msgid "Never"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:533
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:534
 msgid "Not a member?"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:534
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:535
 #: classes/builder/type/header/account/class-astra-ext-header-account-component-configs.php:63
 #: classes/builder/type/header/account/classes/class-astra-addon-header-account-markup.php:107
 msgid "Register"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:536
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:537
 msgid "Already a member?"
 msgstr ""
 
-#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:537
+#: addons/woocommerce/classes/class-astra-ext-woocommerce-loader.php:538
 #: addons/woocommerce/classes/class-astra-ext-woocommerce-markup.php:3236
 msgid "Login"
 msgstr ""
@@ -7459,43 +7464,43 @@ msgstr ""
 msgid "Accordion Inside Summary"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:653
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:685
 msgid "Related, Recent & Up Sell"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:669
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:701
 msgid "Display Related Products"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:695
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:727
 msgid "Recently Viewed Products Text"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:782
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:814
 msgid "No. of Products"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:824
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:856
 msgid "Add To Cart Action"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:831
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:863
 msgid "Real Time Add To Cart"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:832
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:864
 msgid "Slide In Cart"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:833
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:865
 msgid "Redirect To Cart Page"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:834
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:866
 msgid "Redirect To Checkout Page"
 msgstr ""
 
-#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:853
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:885
 msgid "Please save and see changes in frontend.<br />[Slide in cart requires Cart added inside Header Builder]"
 msgstr ""
 
@@ -8590,7 +8595,7 @@ msgstr ""
 msgid "Go to License Settings"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1698
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:1701
 msgid "Highlight Label Background Color"
 msgstr ""
 
@@ -8730,7 +8735,7 @@ msgstr ""
 msgid "License not active"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:774
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:777
 msgid "Open Mega Menu On"
 msgstr ""
 
@@ -8879,22 +8884,22 @@ msgid "An unexpected error occurred while regenerating assets."
 msgstr ""
 
 #. translators: %s: Learn more documentation link.
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:607
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:610
 #, php-format
 msgid "Turn a standard dropdown into a full-width, fully designed mega menu. %s"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:608
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:611
 #: classes/builder/type/header/menu/class-astra-addon-header-menu-component-configs.php:61
 msgid "Learn how"
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:941
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:944
 msgid "<strong>Custom Text:</strong> add your own text or HTML.<br><strong>Template / Custom Layout:</strong> display a saved Custom Layout.<br><strong>Widget:</strong> show widgets in the dropdown."
 msgstr ""
 
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:946
-#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:989
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:949
+#: addons/nav-menu/classes/class-astra-ext-nav-menu-markup.php:992
 msgid "Template / Custom Layout"
 msgstr ""
 
@@ -8930,27 +8935,27 @@ msgstr ""
 msgid "Enable the Site Builder module to create custom layouts, headers, and footers."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1546
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1529
 msgid "The user it is assigned to is no longer an administrator."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1547
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1530
 msgid "The user it was assigned to no longer exists."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1551
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1534
 msgid "This snippet is running."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1553
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1536
 msgid "Only administrators can create or edit these layouts, so this code is still trusted and runs. Review it below and clear it if it should no longer run."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1562
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1545
 msgid "This snippet is not running."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1563
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:1546
 msgid "PHP execution is disabled on this site, so the code is not executed and is stripped from the front end."
 msgstr ""
 
@@ -9010,12 +9015,12 @@ msgstr ""
 msgid "Spectra Blocks, a WordPress Gutenberg blocks plugin, can help you take full advantage of Custom Layouts."
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2120
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2103
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "Select one or more hooks"
 msgstr ""
 
-#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2140
+#: addons/advanced-hooks/classes/class-astra-ext-advanced-hooks-meta.php:2123
 #: addons/advanced-hooks/react/build/index.js:1
 msgid "e.g. hook_one, hook_two"
 msgstr ""
@@ -9276,4 +9281,16 @@ msgstr ""
 #: addons/woocommerce/templates/orders.php:72
 #, php-format
 msgid "Status - %s"
+msgstr ""
+
+#: addons/sticky-header/classes/sections/class-astra-sticky-header-configs.php:1884
+msgid "Leave empty to keep the header margin on the sticky header. Left and right do not apply to the Boxed and Padded layouts."
+msgstr ""
+
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:660
+msgid "Expand First Item"
+msgstr ""
+
+#: addons/woocommerce/classes/sections/class-astra-woocommerce-shop-single-configs.php:661
+msgid "Show the first accordion item open when the page loads. Turn off to keep all items collapsed."
 msgstr ""

@@ -71,6 +71,11 @@ public static function checkCurrentUsersActionsPermissions($tableData, $mySqlTab
         return DataImportHelper::detectCSVDelimiter($csv_url);
     }
 
+    public static function normalizeImportedNumber($value, $numberFormat, $isFloat = true)
+    {
+        return DataImportHelper::normalizeImportedNumber($value, $numberFormat, $isFloat);
+    }
+
     public static function detectColumnDataTypes($rawDataArr, $headerArr)
     {
         return DataImportHelper::detectColumnDataTypes($rawDataArr, $headerArr);

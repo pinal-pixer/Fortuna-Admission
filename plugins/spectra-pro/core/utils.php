@@ -202,6 +202,14 @@ class Utils {
 	public static function customize_block_query( $block ) {
 		$query = [];
 
+		// Security: always constrain the loop query to published posts, and set this
+		// guard *before* any early return below. A loop with no taxonomy filter returns
+		// early (see the taxQuery check further down), so if the guard lived only after
+		// that point the public (nopriv) AJAX route would skip it — and because
+		// is_admin() is true inside admin-ajax, WP_Query would then surface draft,
+		// pending and future posts to anonymous visitors.
+		$query['post_status'] = array( 'publish' );
+
 		if ( isset( $block->context['query']['include'] ) && ! empty( $block->context['query']['include'] && is_array( $block->context['query']['include'] ) ) ) {
 			$post_in = array_filter( array_map( 'intval', $block->context['query']['include'] ) );
 

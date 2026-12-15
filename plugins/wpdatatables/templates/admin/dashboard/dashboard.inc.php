@@ -344,27 +344,20 @@ $wdtRoleCharacter = static function ($role) {
                                  </span>
                         </p>
                         <p class="wpdt-text wpdt-font m-b-18">
-                            New update with new features and bug fixes:
+                            New update with bug fixes:
                         </p>
                         <div class="alert alert-info m-b-0" role="alert">
                             <i class="wpdt-icon-info-circle-full"></i>
                             <ul>
-                                <li><strong>Feature:</strong> Added Tabella AI, an assistant in the redesigned admin that creates and edits tables and charts from a conversation. Every change is shown for review and saved only after you approve it.</li>
-                                <li><strong>Feature:</strong> Added a redesigned admin interface on all plugin pages, with light and dark mode. It is used by default and the classic design stays available through the Switch to classic link.</li>
-                                <li><strong>Feature:</strong> Added the Prism, Aurora and Editorial table skins.</li>
-                                <li><strong>Improvement:</strong> Removed promotional banners from wpDataTables admin pages; only the license activation notice is shown.</li>
-                                <li><strong>Improvement:</strong> The wdt_column_filter[N] URL parameter also works with a column position.</li>
-                                <li><strong>Improvement:</strong> IvyForms entry creation date is shown and filtered in the site timezone.</li>
-                                <li><strong>Improvement:</strong> The chart wizard no longer lists Simple tables as a data source.</li>
-                                <li><strong>BugFix:</strong> Fixed a stored Cross-Site Scripting (XSS) vulnerability through IvyForms entry metadata and popovers, and updated the bundled Bootstrap JS to 3.4.1.</li>
-                                <li><strong>BugFix:</strong> Fixed Excel and CSV files from a URL being saved in the working directory; they are loaded through a private temporary file.</li>
-                                <li><strong>BugFix:</strong> Fixed missing nonce and permission checks in the WP Posts and WooCommerce table wizard handlers.</li>
-                                <li><strong>BugFix:</strong> Fixed a table shortcode initialising a lookalike table from the post content.</li>
-                                <li><strong>BugFix:</strong> Fixed zero values written incorrectly in the minified front-end styles.</li>
-                                <li><strong>BugFix:</strong> Fixed plugin uninstall not completing and leaving options and role capabilities behind, also on multisite networks.</li>
-                                <li><strong>BugFix:</strong> Fixed a JavaScript error on the Create a Chart page that opened a new chart in edit mode.</li>
-                                <li><strong>BugFix:</strong> Fixed the WP Posts wizard preview not showing the selected custom field columns.</li>
-                                <li><strong>BugFix:</strong> Fixed PHP 8.4 deprecation notices in the webhooks constructors.</li>
+                                <li><strong>BugFix:</strong> Fixed the checkbox filter so a cleared predefined value is not applied again after other values are selected.</li>
+                                <li><strong>BugFix:</strong> Fixed Auto Update Cache so the cron job and the Auto Update URL refresh a cached table again.</li>
+                                <li><strong>BugFix:</strong> Fixed CSV import of float values that use a thousands separator, so values such as 4.500 and 5.000 are stored correctly.</li>
+                                <li><strong>BugFix:</strong> Fixed alignment issues in the redesigned admin that were reported after the 9.0 release.</li>
+                                <li><strong>BugFix:</strong> Fixed Tabella AI draft preview icons and controls, named cell errors, and the chat opening on the latest message.</li>
+                                <li><strong>BugFix:</strong> Fixed a missing icon font in Folders, PHP 8.4 and 8.5 deprecation notices, and WooCommerce warnings on the Create a Table page.</li>
+                                <li><strong>BugFix:</strong> Fixed the Starter plan, which could not save Simple tables and broke on Highcharts charts.</li>
+                                <li><strong>BugFix:</strong> Fixed a column value conversion that continued after its database transaction could not start.</li>
+                                <li><strong>BugFix:</strong> Fixed PHP 8.5 deprecations and fatals in charts, and WP Query and WooCommerce filters that failed when include IDs were stored as a comma-separated list or a post had no tags.</li>
                             </ul>
                         </div>
 

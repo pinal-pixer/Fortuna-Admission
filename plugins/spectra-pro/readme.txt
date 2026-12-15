@@ -4,8 +4,8 @@ Donate link: https://www.paypal.me/BrainstormForce
 Tags: gutenberg, blocks, gutenberg blocks, editor, block
 Requires at least: 5.6
 Requires PHP: 7.4
-Tested up to: 7.0
-Stable tag: 1.3.2
+Tested up to: 7.2
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,12 @@ We take plugin security extremely seriously. If you discover a security vulnerab
 You can report the issue through our [Bug Bounty Program](https://brainstormforce.com/bug-bounty-program/).
 
 == Changelog ==
+
+= 1.3.4 - Friday, 11th December 2026 =
+* Fix: This update addresses multiple security bugs. Please make sure you are using the latest version on your website.
+
+= 1.3.3 - Tuesday, 8th December 2026 =
+* Improvement: Added compatibility with WordPress v7.2.
 
 = 1.3.2 - Friday, 31st July 2026 =
 * New: White Label - Added a White Label settings tab to the Spectra dashboard, allowing agencies to rebrand the plugin with a custom name, description, author, and logo.

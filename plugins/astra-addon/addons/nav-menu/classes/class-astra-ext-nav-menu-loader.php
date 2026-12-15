@@ -81,7 +81,7 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Loader' ) ) {
 		}
 
 		/**
-		 * Clear cached navigation menu transient on menu save.
+		 * Clear the cached mega menu templates on menu save and mega menu option save.
 		 *
 		 * @since 4.6.2
 		 * @return bool
@@ -91,32 +91,90 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Loader' ) ) {
 		}
 
 		/**
-		 * Returns cached navigation menu items.
+		 * Returns cached mega menu template IDs, stored as plain integers so object caches can prefetch them.
 		 *
-		 * @since 4.6.2
-		 * @return array
+		 * @since 4.13.14
+		 * @return array Menu ID => array( menu item ID => megamenu template ID ).
 		 */
-		private function get_cached_nav_menu_items() {
+		private function get_cached_megamenu_templates() {
 
-			$nav_items = get_transient( self::NAV_MENU_TRANSIENT_KEY );
+			// Customizer preview renders unsaved menu state, so bypass the saved cache entirely.
+			$is_customize_preview = is_customize_preview();
+			$megamenu_templates   = $is_customize_preview ? false : get_transient( self::NAV_MENU_TRANSIENT_KEY );
 
-			if ( ! $nav_items ) {
-				$nav_items = array();
+			if ( ! $this->is_valid_megamenu_templates_cache( $megamenu_templates ) ) {
+				$megamenu_templates = array();
 
 				$menu_locations = get_nav_menu_locations();
 
 				foreach ( $menu_locations as $menu_id ) {
-					$_nav_items = wp_get_nav_menu_items( $menu_id );
+					$nav_items = wp_get_nav_menu_items( $menu_id );
 
-					if ( $_nav_items ) {
-						$nav_items[ $menu_id ] = $_nav_items;
+					if ( ! $nav_items ) {
+						continue;
+					}
+
+					// Index every item first so parent lookups work regardless of menu order.
+					$items_by_id = array();
+					foreach ( $nav_items as $nav_item ) {
+						$items_by_id[ $nav_item->ID ] = $nav_item;
+					}
+
+					foreach ( $nav_items as $nav_item ) {
+						$template_id = isset( $nav_item->megamenu_template ) && is_numeric( $nav_item->megamenu_template ) ? absint( $nav_item->megamenu_template ) : 0;
+
+						if ( ! $template_id || ! isset( $nav_item->megamenu_content_src ) || 'template' !== $nav_item->megamenu_content_src ) {
+							continue;
+						}
+
+						// The walker renders child templates only when the top-level ancestor has Mega Menu enabled.
+						$top_level_item = $nav_item;
+						$visited_ids    = array();
+						while ( ! empty( $top_level_item->menu_item_parent ) && isset( $items_by_id[ $top_level_item->menu_item_parent ] ) && ! isset( $visited_ids[ $top_level_item->ID ] ) ) {
+							$visited_ids[ $top_level_item->ID ] = true;
+							$top_level_item                     = $items_by_id[ $top_level_item->menu_item_parent ];
+						}
+
+						if ( ! empty( $top_level_item->megamenu ) ) {
+							$megamenu_templates[ $menu_id ][ $nav_item->ID ] = $template_id;
+						}
 					}
 				}
 
-				set_transient( self::NAV_MENU_TRANSIENT_KEY, $nav_items, WEEK_IN_SECONDS );
+				if ( ! $is_customize_preview ) {
+					set_transient( self::NAV_MENU_TRANSIENT_KEY, $megamenu_templates, WEEK_IN_SECONDS );
+				}
 			}
 
-			return $nav_items;
+			return $megamenu_templates;
+		}
+
+		/**
+		 * Checks the cache holds template IDs only, so the legacy WP_Post format gets rebuilt.
+		 *
+		 * @since 4.13.14
+		 * @param mixed $cache Cached transient value.
+		 * @return bool
+		 */
+		private function is_valid_megamenu_templates_cache( $cache ) {
+
+			if ( ! is_array( $cache ) ) {
+				return false;
+			}
+
+			foreach ( $cache as $templates ) {
+				if ( ! is_array( $templates ) ) {
+					return false;
+				}
+
+				foreach ( $templates as $template_id ) {
+					if ( ! is_numeric( $template_id ) ) {
+						return false;
+					}
+				}
+			}
+
+			return true;
 		}
 
 		/**
@@ -126,19 +184,17 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Loader' ) ) {
 		 */
 		public function load_scripts() {
 
-			$nav_items = $this->get_cached_nav_menu_items();
+			$megamenu_templates = $this->get_cached_megamenu_templates();
 
-			if ( ! empty( $nav_items ) ) {
-				foreach ( $nav_items as $nav_item ) {
-					foreach ( $nav_item as $_nav_item ) {
-						if ( isset( $_nav_item->megamenu_template ) && '' != $_nav_item->megamenu_template ) {
+			if ( ! empty( $megamenu_templates ) ) {
+				foreach ( $megamenu_templates as $menu_templates ) {
+					foreach ( $menu_templates as $megamenu_template ) {
 
-							$page_builder_base_instance = Astra_Addon_Page_Builder_Compatibility::get_instance();
-							$page_builder_instance      = $page_builder_base_instance->get_active_page_builder( $_nav_item->megamenu_template );
+						$page_builder_base_instance = Astra_Addon_Page_Builder_Compatibility::get_instance();
+						$page_builder_instance      = $page_builder_base_instance->get_active_page_builder( $megamenu_template );
 
-							if ( is_callable( array( $page_builder_instance, 'enqueue_scripts' ) ) ) {
-								$page_builder_instance->enqueue_scripts( $_nav_item->megamenu_template );
-							}
+						if ( is_callable( array( $page_builder_instance, 'enqueue_scripts' ) ) ) {
+							$page_builder_instance->enqueue_scripts( $megamenu_template );
 						}
 					}
 				}
@@ -156,20 +212,18 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Loader' ) ) {
 		 */
 		public function load_gutenberg_addon_scripts() {
 
-			$nav_items = $this->get_cached_nav_menu_items();
+			$megamenu_templates = $this->get_cached_megamenu_templates();
 
-			if ( ! empty( $nav_items ) ) {
-				foreach ( $nav_items as $nav_item ) {
-					foreach ( $nav_item as $_nav_item ) {
-						if ( isset( $_nav_item->megamenu_template ) && '' != $_nav_item->megamenu_template ) {
+			if ( ! empty( $megamenu_templates ) ) {
+				foreach ( $megamenu_templates as $menu_templates ) {
+					foreach ( $menu_templates as $megamenu_template ) {
 
-							if ( class_exists( 'Astra_Addon_Gutenberg_Compatibility' ) ) {
+						if ( class_exists( 'Astra_Addon_Gutenberg_Compatibility' ) ) {
 
-								$astra_gutenberg_instance = new Astra_Addon_Gutenberg_Compatibility();
+							$astra_gutenberg_instance = new Astra_Addon_Gutenberg_Compatibility();
 
-								if ( is_callable( array( $astra_gutenberg_instance, 'enqueue_blocks_assets' ) ) ) {
-									$astra_gutenberg_instance->enqueue_blocks_assets( $_nav_item->megamenu_template );
-								}
+							if ( is_callable( array( $astra_gutenberg_instance, 'enqueue_blocks_assets' ) ) ) {
+								$astra_gutenberg_instance->enqueue_blocks_assets( $megamenu_template );
 							}
 						}
 					}

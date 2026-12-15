@@ -497,7 +497,20 @@ class Block extends Base {
 			}
 		}//end if
 
-		$username   = ( isset( $_POST['username'] ) ? sanitize_text_field( $_POST['username'] ) : '' );
+		// Extract username early to key the per-account rate-limit bucket (SP-AUTH-001).
+		$username = isset( $_POST['username'] ) ? sanitize_text_field( wp_unslash( $_POST['username'] ) ) : '';
+
+		// Per-IP+username transient rate limit: 5 failures → 15-minute lockout (SP-AUTH-001).
+		$rate_ip    = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP );
+		$rate_ip    = is_string( $rate_ip ) ? $rate_ip : '';
+		$rate_key   = 'spectra_login_' . md5( $rate_ip . '|' . strtolower( $username ) );
+		$rate_raw   = get_transient( $rate_key );
+		$rate_count = is_numeric( $rate_raw ) ? (int) $rate_raw : 0;
+
+		if ( $rate_count >= 5 ) {
+			wp_send_json_error( esc_html__( 'Too many login attempts. Please try again in 15 minutes.', 'spectra-pro' ), 429 );
+		}
+
 		$password   = ( isset( $_POST['password'] ) ? $_POST['password'] : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Passwords must not be modified to match WordPress core password handling.
 		$rememberme = ( isset( $_POST['rememberme'] ) ? true : false );
 		$user       = wp_signon(
@@ -527,9 +540,11 @@ class Block extends Base {
 		}
 
 		if ( is_wp_error( $user ) ) {
+			set_transient( $rate_key, $rate_count + 1, 15 * MINUTE_IN_SECONDS );
 			wp_send_json_error( $user->get_error_message() );
 		}
 
+		delete_transient( $rate_key );
 		wp_set_auth_cookie( $user->ID );  // Ensures there is seamless experience while navigating to WP Dashboard (without reauth=1).
 
 		wp_send_json_success( esc_html__( 'You have successfully logged in. Redirecting...', 'spectra-pro' ) );

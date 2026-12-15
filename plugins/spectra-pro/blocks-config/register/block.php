@@ -451,6 +451,18 @@ class Block {
 		// apply filter.
 		$role = apply_filters( 'spectra_pro_registration_form_change_new_user_role', $role );
 
+		// Security: a NON-default role is honoured only when the registration form lives
+		// on a published post whose author can actually assign roles. This blocks a
+		// low-privilege user from pointing the (nopriv) request at their own draft to
+		// self-register into an elevated role (e.g. shop_manager) read from that
+		// attacker-controlled block attribute, while leaving ordinary default-role signup
+		// working on any page regardless of who published it.
+		if ( $role !== $default_role
+			&& ( 'publish' !== $content_post->post_status || ! user_can( (int) $content_post->post_author, 'promote_users' ) )
+		) {
+			$role = $default_role;
+		}
+
 		// Email.
 		if (
 			isset( $this->saved_attributes[ $this->block_name ]['afterRegisterActions'] ) &&

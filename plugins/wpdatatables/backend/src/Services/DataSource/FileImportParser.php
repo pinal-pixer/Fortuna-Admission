@@ -450,7 +450,7 @@ class FileImportParser
                 $filterSubset = new LimitReadFilter();
                 $objReader->setReadFilter($filterSubset);
             }
-            $objPHPExcel = $objReader->load($file);
+            $objPHPExcel = $this->readerAdapter->loadReader($objReader, $file);
             $objWorksheet = $objPHPExcel->getActiveSheet();
             $highestRow = $objWorksheet->getHighestRow();
             $this->setHighestColumn($objWorksheet->getHighestDataColumn());
@@ -572,17 +572,9 @@ class FileImportParser
                             $insertArray[$dataColumnHeading] = $time ? "'" . date('H:i:s', strtotime($time)) . "'" : "NULL";
                         }
                     } elseif ($columnTypes[$dataColumnHeading] == 'float') {
-                        if ($numberFormat == 1) {
-                            $insertArray[$dataColumnHeading] = "'" . esc_sql(str_replace(',', '.', str_replace('.', '', $namedDataArray[$row][$dataColumnHeadingOriginal]))) . "'";
-                        } else {
-                            $insertArray[$dataColumnHeading] = "'" . esc_sql(str_replace(',', '', $namedDataArray[$row][$dataColumnHeadingOriginal])) . "'";
-                        }
+                        $insertArray[$dataColumnHeading] = $this->numberToSql($namedDataArray[$row][$dataColumnHeadingOriginal], $numberFormat, true);
                     } elseif ($columnTypes[$dataColumnHeading] == 'int') {
-                        if ($numberFormat == 1) {
-                            $insertArray[$dataColumnHeading] = "'" . esc_sql(str_replace('.', '', $namedDataArray[$row][$dataColumnHeadingOriginal])) . "'";
-                        } else {
-                            $insertArray[$dataColumnHeading] = "'" . esc_sql(str_replace(',', '', $namedDataArray[$row][$dataColumnHeadingOriginal])) . "'";
-                        }
+                        $insertArray[$dataColumnHeading] = $this->numberToSql($namedDataArray[$row][$dataColumnHeadingOriginal], $numberFormat, false);
                     } else {
                         if (has_filter('wpdatatables_import_entry_data_gsheet_column_type_' . $columnTypes[$dataColumnHeading])) {
                             $insertArray[$dataColumnHeading] = apply_filters(
@@ -662,17 +654,9 @@ class FileImportParser
                                 $insertArray[$dataColumnHeading] = ($date == null) ? 'NULL' : "'" . date('H:i:s', $date) . "'";
                             }
                         } elseif ($columnTypes[$dataColumnHeading] == 'float' && gettype($dataRows[$row][$dataColumnIndex]) === 'string') {
-                            if ($numberFormat == 1) {
-                                $insertArray[$dataColumnHeading] = $dataRows[$row][$dataColumnIndex] !== null ? "'" . esc_sql(str_replace(',', '.', str_replace('.', '', $dataRows[$row][$dataColumnIndex]))) . "'" : 'NULL';
-                            } else {
-                                $insertArray[$dataColumnHeading] = $dataRows[$row][$dataColumnIndex] !== null ? "'" . esc_sql(str_replace(',', '', $dataRows[$row][$dataColumnIndex])) . "'" : 'NULL';
-                            }
+                            $insertArray[$dataColumnHeading] = $this->numberToSql($dataRows[$row][$dataColumnIndex], $numberFormat, true);
                         } elseif ($columnTypes[$dataColumnHeading] == 'int') {
-                            if ($numberFormat == 1) {
-                                $insertArray[$dataColumnHeading] = $dataRows[$row][$dataColumnIndex] !== null ? "'" . esc_sql(str_replace('.', '', $dataRows[$row][$dataColumnIndex])) . "'" : 'NULL';
-                            } else {
-                                $insertArray[$dataColumnHeading] = $dataRows[$row][$dataColumnIndex] !== null ? "'" . esc_sql(str_replace(',', '', $dataRows[$row][$dataColumnIndex])) . "'" : 'NULL';
-                            }
+                            $insertArray[$dataColumnHeading] = $this->numberToSql($dataRows[$row][$dataColumnIndex], $numberFormat, false);
                         } else {
                             if ($columnTypes[$dataColumnHeading] === 'float') {
                                 $insertArray[$dataColumnHeading] = $dataRows[$row][$dataColumnIndex] !== null ? "'" . esc_sql($dataRows[$row][$dataColumnIndex]) . "'" : 'NULL';
@@ -1031,7 +1015,11 @@ class FileImportParser
                     $lastWdtId = (int)$resultLastWdtId['wdt_ID'];
                 }
 
-                $wpdb->query($insert_statement);
+                if ($wpdb->query($insert_statement) === false) {
+                    throw new Exception(
+                        __('There was an error trying to insert a new row! Error: ', 'wpdatatables') . $wpdb->last_error
+                    );
+                }
 
                 $checkColumnsQuery = "
                     SELECT COUNT(*) AS column_count
@@ -1317,6 +1305,23 @@ class FileImportParser
         }
 
         return 1000;
+    }
+
+    /**
+     * SQL value for an imported number. An empty or blank cell is NULL: '' is not a valid
+     * DECIMAL or INT value, so strict SQL mode rejects the insert and other modes store 0.
+     *
+     * @param mixed      $value
+     * @param int|string $numberFormat
+     * @param bool       $isFloat
+     *
+     * @return string
+     */
+    private function numberToSql($value, $numberFormat, $isFloat)
+    {
+        $number = ToolsService::normalizeImportedNumber($value, $numberFormat, $isFloat);
+
+        return $number === '' ? 'NULL' : "'" . esc_sql($number) . "'";
     }
 
 }

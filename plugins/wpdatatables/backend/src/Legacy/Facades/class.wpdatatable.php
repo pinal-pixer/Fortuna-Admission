@@ -2475,6 +2475,21 @@ class WPDataTable
     }
 
     /**
+     * Load a reader created by {@see createObjectReader()}.
+     *
+     * CSV loads keep numeric-looking text intact. See SpreadsheetReaderAdapter::loadReader().
+     *
+     * @param \WPDT\PhpOffice\PhpSpreadsheet\Reader\IReader $reader
+     * @param string                                        $file
+     *
+     * @return \WPDT\PhpOffice\PhpSpreadsheet\Spreadsheet
+     */
+    public static function loadObjectReader($reader, $file)
+    {
+        return Plugin::container()->get(SpreadsheetReaderAdapter::class)->loadReader($reader, $file);
+    }
+
+    /**
      * Helper method that renders the modal
      */
     public static function renderModal()

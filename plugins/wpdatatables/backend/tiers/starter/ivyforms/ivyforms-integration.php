@@ -3137,7 +3137,9 @@ class WdtIvyFormsIntegration
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             if ($finfo) {
                 $probeMime = finfo_buffer($finfo, $binary, FILEINFO_MIME_TYPE);
-                finfo_close($finfo);
+                if (PHP_VERSION_ID < 80100) {
+                    finfo_close($finfo);
+                }
                 if (is_string($probeMime) && $probeMime !== '') {
                     $probeNorm = self::normalizeSignatureImageMime($probeMime);
                     if (strpos($probeNorm, 'image/') === 0) {

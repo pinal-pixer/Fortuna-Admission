@@ -295,9 +295,11 @@ class PluginLoader {
 		} else {
 			$pro_data['boolean_values']['license_active'] = false;
 		}
-		$pro_data['dynamic_content']      = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_enable_dynamic_content' );
-		$pro_data['gbs_extension']        = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_enable_gbs_extension' );
-		$pro_data['dynamic_content_mode'] = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_dynamic_content_mode' );
+		if ( class_exists( 'UAGB_Admin_Helper' ) ) {
+			$pro_data['dynamic_content']      = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_enable_dynamic_content' );
+			$pro_data['gbs_extension']        = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_enable_gbs_extension' );
+			$pro_data['dynamic_content_mode'] = \UAGB_Admin_Helper::get_admin_settings_option( 'uag_dynamic_content_mode' );
+		}
 
 		return $pro_data;
 	}
@@ -310,6 +312,10 @@ class PluginLoader {
 	 * @return bool
 	 */
 	public function allow_spectra_pro_beta_updates( $status ) {
+		if ( ! class_exists( 'UAGB_Admin_Helper' ) ) {
+			return false;
+		}
+
 		$allow_beta = \UAGB_Admin_Helper::get_admin_settings_option( 'uagb_beta', 'no' );
 
 		return 'yes' === $allow_beta;

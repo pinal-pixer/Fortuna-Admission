@@ -100,7 +100,14 @@ class TableConfigService
         //Add data source to table if a file was used
         if (isset($tableData->file) && $tableData->file != 'http://0' && $tableData->file && $tableData->fileSourceAction) {
             if (defined('WDT_UMFF_INTEGRATION')) {
-                $tableData = \WDTIntegration\UpdateManualFromFile::addDataSourceToTable($tableData);
+                try {
+                    $tableData = \WDTIntegration\UpdateManualFromFile::addDataSourceToTable($tableData);
+                } catch (Exception $e) {
+                    $res = new stdClass();
+                    $res->error = $e->getMessage();
+
+                    return $res;
+                }
             }
         }
 
@@ -211,9 +218,16 @@ class TableConfigService
      */
     public function loadTableConfig($tableId, $tableView = null)
     {
+        global $wpdb;
+
         $res = new stdClass();
 
         try {
+            // Checked without loadTableFromDB(), which would run wpdatatables_filter_table_metadata once more before the table loads
+            if (!$wpdb->get_var($wpdb->prepare('SELECT id FROM ' . $wpdb->prefix . 'wpdatatables WHERE id = %d', $tableId))) {
+                throw new Exception(__('wpDataTable with provided ID not found!', 'wpdatatables'));
+            }
+
             $wpDataTable = WPDataTable::loadWpDataTable($tableId, $tableView);
             $tableData = $this->loadTableFromDB($tableId);
 
@@ -1122,6 +1136,10 @@ class TableConfigService
      * Rewrites the text values of a manual table column into the SQL format of
      * the date/datetime/time type the column is about to be altered to.
      * Values that cannot be read as a date or time become NULL.
+     * Text is read in the plugin's date format: the "date input format" of a column
+     * belongs to file-based tables and is not offered for manual ones.
+     * The rewrite runs in one transaction: on a transactional engine (InnoDB) a failed batch
+     * leaves the values as they were; MyISAM cannot roll back the batches already written.
      *
      * @param mixed  $connection
      * @param string $tableName
@@ -1137,7 +1155,10 @@ class TableConfigService
         $selectQuery = "SELECT wdt_ID, {$columnName} AS wdt_value FROM {$tableName} WHERE {$columnName} IS NOT NULL";
         $rows = $isSeparate ? $sql->getAssoc($selectQuery) : $wpdb->get_results($selectQuery, ARRAY_A);
         // getAssoc() on a separate connection also returns false for an empty result
-        if (!$isSeparate && $wpdb->last_error !== '') {
+        $readFailed = $isSeparate
+            ? $rows === false && (string)$sql->getLastError() !== ''
+            : $wpdb->last_error !== '';
+        if ($readFailed) {
             throw new Exception(__('The column values could not be read, so the column type was not changed.', 'wpdatatables'));
         }
         if (empty($rows)) {
@@ -1164,20 +1185,40 @@ class TableConfigService
             }
         }
 
-        foreach (array_chunk($rows, 500) as $chunk) {
-            $cases = '';
-            $ids = [];
-            foreach ($chunk as $row) {
-                $id = (int)$row['wdt_ID'];
-                $newValue = $converted[trim((string)$row['wdt_value'])];
-                $ids[] = $id;
-                $cases .= " WHEN {$id} THEN " . ($newValue === null ? 'NULL' : ToolsService::prepareSearchLiteral($newValue, $connection));
+        $run = function ($query) use ($isSeparate, $sql, $wpdb) {
+            return $isSeparate ? $sql->doQuery($query) : $wpdb->query($query);
+        };
+        $failed = __('The column values could not be converted, so the column type was not changed.', 'wpdatatables');
+        $begin = Connection::getVendor($connection) === Connection::$MSSQL ? 'BEGIN TRANSACTION' : 'START TRANSACTION';
+        if ($run($begin) === false) {
+            throw new Exception($failed);
+        }
+
+        try {
+            foreach (array_chunk($rows, 500) as $chunk) {
+                $cases = '';
+                $ids = [];
+                foreach ($chunk as $row) {
+                    $id = (int)$row['wdt_ID'];
+                    $newValue = $converted[trim((string)$row['wdt_value'])];
+                    $ids[] = $id;
+                    $cases .= " WHEN {$id} THEN " . ($newValue === null ? 'NULL' : ToolsService::prepareSearchLiteral($newValue, $connection));
+                }
+                $updateQuery = "UPDATE {$tableName} SET {$columnName} = CASE wdt_ID{$cases} END WHERE wdt_ID IN (" . implode(',', $ids) . ')';
+                if ($run($updateQuery) === false) {
+                    throw new Exception($failed);
+                }
             }
-            $updateQuery = "UPDATE {$tableName} SET {$columnName} = CASE wdt_ID{$cases} END WHERE wdt_ID IN (" . implode(',', $ids) . ')';
-            $updated = $isSeparate ? $sql->doQuery($updateQuery) : $wpdb->query($updateQuery);
-            if ($updated === false) {
-                throw new Exception(__('The column values could not be converted, so the column type was not changed.', 'wpdatatables'));
+            if ($run('COMMIT') === false) {
+                throw new Exception($failed);
             }
+        } catch (\Throwable $e) {
+            // A driver may throw instead of returning false
+            try {
+                $run('ROLLBACK');
+            } catch (\Throwable $ignored) {
+            }
+            throw new Exception($failed);
         }
     }
 

@@ -30,6 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $product_tabs      = apply_filters( 'woocommerce_product_tabs', array() );
 $product_tabs_type = astra_get_option( 'single-product-tabs-layout' );
 $current_tab_class = 'accordion' === $product_tabs_type ? 'accordion' : 'distributed';
+$expand_first      = (bool) astra_get_option( 'woo-accordion-expand-first', true );
 
 if ( ! empty( $product_tabs ) ) { ?>
 	<div class="ast-woocommerce-<?php echo esc_attr( $current_tab_class ); ?> woocommerce-tabs ast-woocommerce-tabs">
@@ -37,7 +38,7 @@ if ( ! empty( $product_tabs ) ) { ?>
 		$count = 1;
 	foreach ( $product_tabs as $key => $product_tab ) {
 		?>
-			<?php $accordion_active = 1 === $count && 'accordion' === $product_tabs_type ? 'active' : ''; ?>
+			<?php $accordion_active = 1 === $count && 'accordion' === $product_tabs_type && $expand_first ? 'active' : ''; ?>
 			<div class="ast-single-tab <?php echo esc_attr( $key ); ?>_tab">
 				<h3 class="ast-<?php echo esc_attr( $current_tab_class ); ?>-header ast-tab-header <?php echo esc_attr( $accordion_active ); ?>">
 					<?php echo wp_kses_post( apply_filters( 'woocommerce_product_' . $key . '_tab_title', $product_tab['title'], $key ) ); ?>

@@ -495,3 +495,29 @@ function bsf_get_php_version() {
 
 	return phpversion();
 }
+
+if ( ! function_exists( 'bsf_get_site_url' ) ) {
+	/**
+	 * Site URL to send to the license server.
+	 *
+	 * Reads the stored URL because domain-per-language plugins (Polylang, WPML) rewrite
+	 * the filtered one to the requested host. If the stored row cannot be read, falls back
+	 * to get_option( 'siteurl' ), which is the filtered value.
+	 *
+	 * @since 1.29.20
+	 *
+	 * @return string
+	 */
+	function bsf_get_site_url() {
+		global $wpdb;
+
+		// Multisite ignores WP_SITEURL, as core does.
+		if ( defined( 'WP_SITEURL' ) && ! is_multisite() ) {
+			return untrailingslashit( WP_SITEURL );
+		}
+
+		$url = untrailingslashit( (string) $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'siteurl' LIMIT 1" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- get_option() runs option_siteurl filters that rewrite the host per request.
+
+		return '' !== $url ? $url : (string) get_option( 'siteurl' );
+	}
+}

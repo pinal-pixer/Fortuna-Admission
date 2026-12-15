@@ -476,8 +476,19 @@
 
 			self.update_attrs();
 
+			self.lastWindowWidth = jQuery( window ).width();
+
 			// Stick me!.
 			jQuery( window ).on('resize', function() {
+
+				// Mobile browsers fire resize when the toolbar shows or hides; only the height changes, so keep the sticky state as is to avoid a content jump.
+				// Measured with jQuery width() to match update_attrs(), which sizes the bar from body width - window.innerWidth would miss scrollbar changes.
+				var currentWindowWidth = jQuery( window ).width();
+
+				if ( currentWindowWidth === self.lastWindowWidth ) {
+					return;
+				}
+				self.lastWindowWidth = currentWindowWidth;
 
 				self.stickRelease( self );
 				self.update_attrs();

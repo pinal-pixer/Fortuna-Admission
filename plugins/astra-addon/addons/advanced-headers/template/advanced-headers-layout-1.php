@@ -52,7 +52,7 @@ if ( $astra_addon_show_breadcrumb ) {
 						esc_html( apply_filters( 'astra_advanced_header_layout_1_title_tag', 'h1' ) ),
 						do_shortcode( $before_title ),
 						// Shortcodes only in singular (author-set) titles; archive/search titles carry request data (?s=).
-						is_singular() ? do_shortcode( $astra_addon_header_layout_1_title ) : $astra_addon_header_layout_1_title,
+						is_singular() ? do_shortcode( $astra_addon_header_layout_1_title ) : $astra_addon_header_layout_1_title, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Title is already escaped upstream; shortcodes expanded only on singular views.
 						do_shortcode( $after_title )
 					);
 				}

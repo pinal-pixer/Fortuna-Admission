@@ -397,6 +397,3 @@ public static function checkCurrentUsersActionsPermissions($tableData, $mySqlTab
         return ToolsService::wdtShowError($errorMessage);
     }
 }
-
-add_action('admin_footer', array('WDTTools', 'printJSVars'), 100);
-add_action('wp_footer', array('WDTTools', 'printJSVars'), 100);

@@ -101,7 +101,7 @@ class BSF_Rollback_Version_Manager {
 		$download_params = array(
 			'version_no'   => $version_no,
 			'purchase_key' => $purchase_key,
-			'site_url'     => get_site_url(),
+			'site_url'     => bsf_get_site_url(),
 		);
 
 		$download_url = bsf_get_api_site( false, true ) . 'download/' . $product_id . '?' . http_build_query( $download_params );

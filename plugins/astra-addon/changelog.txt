@@ -1,5 +1,20 @@
 *** Astra Pro Changelog ***
 
+2026-12-08 - version 4.13.14
+* New: Sticky Header - Added a Margin option under Header > Design to space the sticky header separately from the header margin.
+* New: WooCommerce - Added an Expand First Item option for the Accordion product description layout, so all items can stay collapsed on page load.
+* Improvement: Compatibility with WordPress 7.2.
+* Fix: WooCommerce - A customer name made of one long word no longer overflows the My Account navigation menu or causes horizontal scrolling on mobile.
+* Fix: Site Builder - Shortcodes inside blocks, such as a Spectra FAQ answer or a Shortcode block, render correctly again instead of showing as plain text or with extra spacing and line breaks.
+* Fix: Site Builder - Block styles for a single post using a custom template loaded too late, causing a visible layout shift when opening the post.
+* Fix: Site Builder - The Enable Code Editor button was missing from the layout editor on WordPress 7.2.
+* Fix: Sticky Header - Page content jumped by a few pixels on mobile when the browser toolbar was shown or hidden while scrolling with the Shrink option enabled.
+* Fix: Mega Menu - Resolved the repeated "incompatible with prefetching" notice logged on sites using Object Cache Pro (Redis).
+* Fix: Mega Menu - Template styles now update right away after saving mega menu options, instead of after a delay of up to a week.
+* Fix: License - The Astra Pro license no longer deactivates on its own for sites that use a separate domain per language with Polylang or WPML.
+* Security: WooCommerce - A shortcode placed in a modern shop card product link can no longer be run by unauthenticated visitors. (Props - Luke Eldridge / Patchstack)
+* Security: Updated the bundled DOMPurify library to 3.5.1, which closes template expression bypasses and hardens in-place sanitization against DOM clobbering.
+
 2026-11-12 - version 4.13.13
 * Fix: WooCommerce - A Site Builder layout placed on an Add To Cart hook no longer appears a second time inside the Sticky Add To Cart bar.
 * Fix: WooCommerce - My Account orders grid view now shows the order status with its label, instead of running the two together.

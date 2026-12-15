@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2.
 msgid ""
 msgstr ""
-"Project-Id-Version: Spectra Legacy Pro 1.3.2\n"
+"Project-Id-Version: Spectra Legacy Pro 1.3.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/spectra-pro\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

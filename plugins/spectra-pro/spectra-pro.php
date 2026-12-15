@@ -5,7 +5,7 @@
  * Author: Brainstorm Force
  * Author URI: https://www.brainstormforce.com
  * Description: Enhance Spectra with new features and blocks, as well as extended functionality for existing blocks.
- * Version: 1.3.2
+ * Version: 1.3.4
  * License: GPL v2
  * Text Domain: spectra-pro
  *
@@ -19,7 +19,7 @@ define( 'SPECTRA_PRO_FILE', __FILE__ );
 define( 'SPECTRA_PRO_BASE', plugin_basename( SPECTRA_PRO_FILE ) );
 define( 'SPECTRA_PRO_DIR', plugin_dir_path( SPECTRA_PRO_FILE ) );
 define( 'SPECTRA_PRO_URL', plugins_url( '/', SPECTRA_PRO_FILE ) );
-define( 'SPECTRA_PRO_VER', '1.3.2' );
-define( 'SPECTRA_CORE_REQUIRED_VER', '2.20.1' );
+define( 'SPECTRA_PRO_VER', '1.3.4' );
+define( 'SPECTRA_CORE_REQUIRED_VER', '2.20.9' );
 
 require_once 'plugin-loader.php';

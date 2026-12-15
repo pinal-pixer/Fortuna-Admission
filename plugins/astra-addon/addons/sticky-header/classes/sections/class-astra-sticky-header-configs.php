@@ -1816,6 +1816,85 @@ if ( ! class_exists( 'Astra_Sticky_Header_Configs' ) ) {
 					),
 				);
 			}
+
+			if ( true === astra_addon_builder_helper()->is_header_footer_builder_active ) {
+
+				$sticky_header_margin_context = array(
+					astra_addon_builder_helper()->design_tab_config,
+					array(
+						'relation' => 'OR',
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[header-above-stick]',
+							'operator' => '==',
+							'value'    => true,
+						),
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[header-main-stick]',
+							'operator' => '==',
+							'value'    => true,
+						),
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[header-below-stick]',
+							'operator' => '==',
+							'value'    => true,
+						),
+					),
+					array(
+						'relation' => 'OR',
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[sticky-header-style]',
+							'operator' => '!=',
+							'value'    => 'none',
+						),
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[sticky-hide-on-scroll]',
+							'operator' => '==',
+							'value'    => true,
+						),
+					),
+				);
+
+				/**
+				 * Option: Sticky Header Option Heading
+				 */
+				$_config[] = array(
+					'name'     => ASTRA_THEME_SETTINGS . '[sticky-header-layout-options]',
+					'type'     => 'control',
+					'control'  => 'ast-heading',
+					'section'  => 'section-header-builder-layout',
+					'title'    => __( 'Sticky Header Option', 'astra-addon' ),
+					'settings' => array(),
+					'priority' => 224,
+					'divider'  => array( 'ast_class' => 'ast-top-section-divider' ),
+					'context'  => $sticky_header_margin_context,
+				);
+
+				/**
+				 * Option: Sticky Header Margin
+				 */
+				$_config[] = array(
+					'name'              => ASTRA_THEME_SETTINGS . '[sticky-header-margin]',
+					'default'           => astra_get_option( 'sticky-header-margin' ),
+					'type'              => 'control',
+					'control'           => 'ast-responsive-spacing',
+					'sanitize_callback' => array( 'Astra_Customizer_Sanitizes', 'sanitize_responsive_spacing' ),
+					'section'           => 'section-header-builder-layout',
+					'priority'          => 225,
+					'title'             => __( 'Margin', 'astra-addon' ),
+					'description'       => __( 'Leave empty to keep the header margin on the sticky header. Left and right do not apply to the Boxed and Padded layouts.', 'astra-addon' ),
+					'linked_choices'    => true,
+					'unit_choices'      => array( 'px', 'em', '%' ),
+					'choices'           => array(
+						'top'   => __( 'Top', 'astra-addon' ),
+						'right' => __( 'Right', 'astra-addon' ),
+						'left'  => __( 'Left', 'astra-addon' ),
+					),
+					'transport'         => 'refresh',
+					'divider'           => array( 'ast_class' => 'ast-section-spacing' ),
+					'context'           => $sticky_header_margin_context,
+				);
+			}
+
 			$_config = array_merge( $_config, $_new_configs );
 
 			return array_merge( $configurations, $_config );

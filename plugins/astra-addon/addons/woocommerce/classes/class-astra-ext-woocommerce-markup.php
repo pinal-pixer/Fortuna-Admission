@@ -2019,7 +2019,7 @@ if ( ! class_exists( 'ASTRA_Ext_WooCommerce_Markup' ) ) {
 
 			$html = apply_filters( 'astra_addon_shop_cards_buttons_html', $markup, $product );
 
-			echo do_shortcode( $html );
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Pre-escaped markup; do_shortcode() intentionally omitted so a shortcode in the request-derived card link cannot be executed.
 		}
 
 		/**

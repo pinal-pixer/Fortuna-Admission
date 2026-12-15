@@ -23,7 +23,7 @@ if ( ! function_exists( 'bsf_get_remote_version' ) ) {
 			'action' => 'bsf_get_product_versions',
 			'ids' => $products,
 			'products' => $product_list,
-			'site_url' => get_site_url(),
+			'site_url' => bsf_get_site_url(),
 			'php_version' => bsf_get_php_version(),
 			'wp_version' => get_bloginfo( 'version' ),
 			'locale' => get_locale(),

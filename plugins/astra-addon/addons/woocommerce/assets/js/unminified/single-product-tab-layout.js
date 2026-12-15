@@ -10,9 +10,9 @@ if( accordionContainer ) {
 		//get content related to heading
 		singleAccordionContent = heading.nextElementSibling;
 
-		// Close all content except first by default.
+		// Open only the item the template marked active (the first one, unless "Expand First Item" is off).
 		// Use 'auto' for the active tab so dynamic content (e.g. DataTables) renders at full height.
-		if ( headingIndex == 0 ) {
+		if ( singleAccordionContent.classList.contains( activeClass ) ) {
 			singleAccordionContent.style.height = 'auto';
 		} else {
 			singleAccordionContent.style.height = 0;

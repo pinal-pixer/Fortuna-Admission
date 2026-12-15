@@ -61,6 +61,9 @@
 .woocommerce-checkout.woocommerce-order-received .woocommerce-order .woocommerce-order-details table.shop_table tr td:nth-last-child(1) .amount, .woocommerce-checkout.woocommerce-order-received .woocommerce-order .woocommerce-order-details table.shop_table tr th:nth-last-child(1) .amount {
   font-weight: 400;
 }
+.woocommerce-checkout.woocommerce-order-received .woocommerce-order .woocommerce-order-details table.shop_table tr .order-actions--heading + td {
+  justify-content: flex-end;
+}
 .woocommerce-checkout.woocommerce-order-received .woocommerce-order .woocommerce-order-details table.shop_table thead tr th {
   padding: 1em 1.2em 1em 1.2em;
   font-weight: 500;

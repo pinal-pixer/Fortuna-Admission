@@ -20,26 +20,87 @@ class Astra_Addon_Gutenberg_Compatibility extends Astra_Addon_Page_Builder_Compa
 	 * @since 2.5.1
 	 */
 	public function render_content( $post_id ) {
-		$output       = '';
 		$current_post = get_post( $post_id, OBJECT );
 
-		if ( has_blocks( $current_post ) ) {
-			// Expand author shortcodes on raw content before rendering; never over rendered output (reflected ?s= would execute).
-			$blocks = parse_blocks( do_shortcode( $current_post->post_content ) );
-			foreach ( $blocks as $block ) {
-				$output .= render_block( $block );
-			}
-
-			// Automatically embed URLs (like Vimeo) using WP_Embed.
-			if ( class_exists( 'WP_Embed' ) ) {
-				$wp_embed = new WP_Embed();
-				$output   = $wp_embed->autoembed( $output );
-			}
-
-			echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted admin-authored layout markup rendered via render_block().
-		} else {
+		if ( ! has_blocks( $current_post ) ) {
 			echo do_shortcode( shortcode_unautop( $current_post->post_content ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted admin-authored layout content.
+			return;
 		}
+
+		// Expand shortcodes in the layout's own parsed blocks before rendering, so text a block emits or re-renders at run time is never expanded.
+		$output = '';
+		foreach ( parse_blocks( $current_post->post_content ) as $block ) {
+			$output .= render_block( $this->expand_author_shortcodes( $block ) );
+		}
+
+		// Automatically embed URLs (like Vimeo) using WP_Embed.
+		if ( class_exists( 'WP_Embed' ) ) {
+			$wp_embed = new WP_Embed();
+			$output   = $wp_embed->autoembed( $output );
+		}
+
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered via render_block(); only the parsed tree's saved markup and attributes were expanded, never render output.
+	}
+
+	/**
+	 * Expand shortcodes in a layout block's author-saved content, recursively, before it renders.
+	 *
+	 * Only the parsed tree is expanded: the string chunks of each block's innerContent (saved markup,
+	 * never render output) and a dynamic block's attributes. Text a block's render callback emits or
+	 * re-renders at run time, such as a reflected search term or archive title, is never reached.
+	 *
+	 * @since 4.13.14
+	 * @param array $block Parsed block.
+	 * @return array Block with its author shortcodes expanded.
+	 */
+	public function expand_author_shortcodes( $block ) {
+		if ( ! empty( $block['innerBlocks'] ) ) {
+			foreach ( $block['innerBlocks'] as $index => $inner_block ) {
+				$block['innerBlocks'][ $index ] = $this->expand_author_shortcodes( $inner_block );
+			}
+		}
+
+		$block_name = isset( $block['blockName'] ) ? $block['blockName'] : null;
+		$block_type = $block_name ? WP_Block_Type_Registry::get_instance()->get_registered( $block_name ) : null;
+
+		// Static blocks render their saved markup, so expanding their attributes too would run each mirrored shortcode twice.
+		if ( $block_type && $block_type->is_dynamic() && ! empty( $block['attrs'] ) && is_array( $block['attrs'] ) ) {
+			foreach ( $block['attrs'] as $key => $value ) {
+				if ( is_string( $value ) && false !== strpos( $value, '[' ) ) {
+					$block['attrs'][ $key ] = do_shortcode( $value );
+				}
+			}
+		}
+
+		// Run the Shortcode block's wpautop() before expanding, then emit it as freeform markup so wpautop never reaches the shortcode output.
+		if ( 'core/shortcode' === $block_name ) {
+			$block_markup = isset( $block['innerHTML'] ) ? $block['innerHTML'] : '';
+			$expanded     = do_shortcode( shortcode_unautop( wpautop( $block_markup ) ) );
+
+			$block['blockName']    = null;
+			$block['innerHTML']    = $expanded;
+			$block['innerContent'] = array( $expanded );
+
+			return $block;
+		}
+
+		if ( empty( $block['innerContent'] ) || ! is_array( $block['innerContent'] ) ) {
+			return $block;
+		}
+
+		$has_expanded = false;
+		foreach ( $block['innerContent'] as $index => $chunk ) {
+			if ( is_string( $chunk ) && false !== strpos( $chunk, '[' ) ) {
+				$block['innerContent'][ $index ] = do_shortcode( shortcode_unautop( $chunk ) );
+				$has_expanded                    = true;
+			}
+		}
+
+		if ( $has_expanded ) {
+			$block['innerHTML'] = implode( '', array_filter( $block['innerContent'], 'is_string' ) );
+		}
+
+		return $block;
 	}
 
 	/**

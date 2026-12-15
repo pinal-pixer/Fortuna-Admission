@@ -485,6 +485,9 @@ if ( ! class_exists( 'Astra_Ext_Nav_Menu_Markup' ) ) {
 
 					update_post_meta( $menu_id, '_menu_item_' . $key, $value );
 				}
+
+				// This REST save skips wp_update_nav_menu, so clear the template cache here.
+				Astra_Ext_Nav_Menu_Loader::get_instance()->clear_nav_menu_cached_transient();
 			}
 
 			return rest_ensure_response( 'success' );

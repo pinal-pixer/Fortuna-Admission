@@ -25,6 +25,33 @@ class CustomFields {
 			return '';
 		}
 
+		// Security: the dynamic-content endpoint is reachable by Contributors (edit_posts)
+		// and renders on the public front end. Never return meta from a post the current
+		// user cannot read, and never expose a protected ('_'-prefixed) meta key — e.g.
+		// _billing_email, _edit_last — unless the user can edit that specific post.
+		//
+		// A published, publicly-viewable post's meta is public content and MUST render for
+		// logged-out visitors (ACF / Meta Box / post-meta dynamic content). Anonymous users
+		// have no 'read' capability, so gating published posts on read_post would blank the
+		// field for every visitor. Only gate NON-public posts (drafts, private, pending)
+		// behind read_post, which still blocks a Contributor from reading another author's
+		// private/draft meta.
+		$status    = (string) get_post_status( (int) $post_id );
+		$is_public = function_exists( 'is_post_status_viewable' )
+			? is_post_status_viewable( $status )
+			: ( 'publish' === $status );
+		if ( ! $is_public && ! current_user_can( 'read_post', (int) $post_id ) ) {
+			return '';
+		}
+		// Suppress custom fields of a still-locked password-protected post, matching the
+		// sibling excerpt/meta handlers that already gate on post_password_required().
+		if ( post_password_required( (int) $post_id ) && ! current_user_can( 'edit_post', (int) $post_id ) ) {
+			return '';
+		}
+		if ( is_protected_meta( (string) $meta_key, 'post' ) && ! current_user_can( 'edit_post', (int) $post_id ) ) {
+			return '';
+		}
+
 		// Check if the Advanced Custom Fields (ACF) plugin is active and available.
 		if ( class_exists( 'ACF' ) ) {
 			// Get all the field objects for the current post.
@@ -347,6 +374,17 @@ class CustomFields {
 			return get_the_author_meta( 'display_name', $user_id );
 		} elseif ( 'nicename' === $meta_key ) {
 			return get_the_author_meta( 'nickname', $user_id );
+		}
+		// Allowlist of safe author fields (DC-002). A denylist is NOT usable here because
+		// get_the_author_meta() maps short names to sensitive columns (pass -> user_pass,
+		// login -> user_login, activation_key -> user_activation_key) and 'data' returns the
+		// whole WP_User record (hash, email, login, activation key). ACF/custom user fields are
+		// handled above; everything else - user_pass, user_login, session tokens, other plugins'
+		// 2FA secrets / API tokens / WooCommerce billing meta - stays withheld. 'email' and
+		// 'user_email' are included because the author email is a legitimate, author-chosen field.
+		$allowed_author_meta = [ 'display_name', 'first_name', 'last_name', 'description', 'url', 'user_url', 'nickname', 'email', 'user_email' ];
+		if ( ! in_array( $meta_key, $allowed_author_meta, true ) ) {
+			return '';
 		}
 		return get_the_author_meta( $meta_key, $user_id );
 	}

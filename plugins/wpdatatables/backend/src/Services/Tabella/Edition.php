@@ -51,7 +51,10 @@ final class Edition
     public static function defaultSourceTableConfig() { return \wdtmcp_default_source_table_config(); }
 
     /** Appended to the system instruction; states what this edition cannot do. */
-    public static function promptNote(): string { return ''; }
+    public static function promptNote(): string {
+        if (in_array('highcharts', self::chartEngines(), true)) return '';
+        return ' Highcharts charts are not included in the wpDataTables plan of this site; they need the Standard plan or higher. When the user asks for a Highcharts chart, say that in one sentence and offer a Chart.js or Google Charts chart instead. Never return a chart with engine "highcharts".';
+    }
 
     /** Lite names the Premium features it lacks; nothing is out of reach here. */
     public static function premiumFeatures(): array { return []; }
@@ -74,7 +77,8 @@ final class Edition
         return ['list_tables', 'list_charts', 'find_tables', 'find_charts', 'inspect_table', 'inspect_chart', 'list_forms'];
     }
 
-    public static function chartEngines(): array { return ['chartjs', 'google', 'highcharts']; }
+    /** Highcharts ships with the Standard tier; the Starter zip has no such folder. */
+    public static function chartEngines(): array { return defined('WDT_HC_ROOT_PATH') ? ['chartjs', 'google', 'highcharts'] : ['chartjs', 'google']; }
 
     public static function sourceTypes(): array { return ['csv', 'xls', 'json', 'ivyforms', 'forminator']; }
 

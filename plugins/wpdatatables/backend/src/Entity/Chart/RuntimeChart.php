@@ -1371,9 +1371,9 @@ class RuntimeChart
         $this->setChartLoaderAnimationColorSettings($renderData['chartLoaderAnimationColorSettings'] ?? '');
         $this->setResponsiveWidth((bool) ($renderData['render_data']['options']['responsive_width'] ?? false));
         if (!empty($renderData['render_data']['options']['width'])) {
-            $this->setWidth($renderData['render_data']['options']['width']);
+            $this->setWidth((int) $renderData['render_data']['options']['width']);
         }
-        $this->setHeight($renderData['render_data']['options']['height'] ?? 400);
+        $this->setHeight((int) ($renderData['render_data']['options']['height'] ?? 400));
     }
 
     /**

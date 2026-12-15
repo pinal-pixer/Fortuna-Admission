@@ -634,10 +634,8 @@ class GoogleRuntimeChart extends RuntimeChart
         }
 
         // Tooltip
-        if (($renderData['render_data']['options']['tooltip']['trigger'] ?? '') == 'focus') {
-            $this->setTooltipEnabled(true);
-        } else {
-            $this->setTooltipEnabled(false);
+        if (isset($renderData['render_data']['options']['tooltip']['trigger'])) {
+            $this->setTooltipEnabled($renderData['render_data']['options']['tooltip']['trigger'] == 'focus');
         }
 
         // Legend

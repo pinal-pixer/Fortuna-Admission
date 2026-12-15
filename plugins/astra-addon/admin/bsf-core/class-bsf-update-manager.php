@@ -581,7 +581,7 @@ if ( ! class_exists( 'BSF_Update_Manager' ) ) {
 				$download_params = array(
 					'version_no'   => $version,
 					'purchase_key' => $purchase_key,
-					'site_url'     => get_site_url(),
+					'site_url'     => bsf_get_site_url(),
 					'is_bundled'   => $is_bundled,
 					'parent_product' => $parent_product,
 				);

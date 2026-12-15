@@ -1379,36 +1379,19 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Meta' ) ) {
 				$editor_type = 'wordpress_editor';
 			}
 
-			$start_wrapper = '<script id="astra-editor-button-switch-mode" type="text/html" >';
-			$end_wrapper   = '</script>';
-			$label         = __( 'Enable Code Editor', 'astra-addon' );
+			$label = __( 'Enable Code Editor', 'astra-addon' );
 
-			echo wp_kses(
-				$start_wrapper,
-				array(
-					'script' => array(
-						'id'   => array(),
-						'type' => array(),
-					),
-				)
-			);
+			// Static template wrapper printed as-is: WP 7.2's wp_kses() strips a lone, unclosed <script> tag.
 			?>
+			<script id="astra-editor-button-switch-mode" type="text/html">
 				<div class="ast-advanced-hook-enable-php-wrapper">
 					<button type="button" class="ast-advanced-hook-enable-php-btn button button-primary button-large" data-editor-type="<?php echo esc_attr( $editor_type ); ?>" data-label="<?php echo esc_attr( $label ); ?>" >
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m17 6 6 6-6 6"/><path d="m7 6-6 6 6 6"/><path d="m14.5 3-5 18"/></svg>
 						<span class="ast-btn-title"><?php echo esc_html( $label ); ?></span>
 					</button>
 				</div>
+			</script>
 			<?php
-			echo wp_kses(
-				$end_wrapper,
-				array(
-					'script' => array(
-						'id'   => array(),
-						'type' => array(),
-					),
-				)
-			);
 		}
 
 		/**

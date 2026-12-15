@@ -59,8 +59,10 @@ class HttpClient
                 $data = curl_exec($ch);
                 if (curl_error($ch)) {
                     $error = curl_error($ch);
-                    curl_close($ch);
-    
+                    if (PHP_VERSION_ID < 80000) {
+                        curl_close($ch);
+                    }
+
                     throw new Exception($error);
                 }
                 if (strpos($data, '<TITLE>Moved Temporarily</TITLE>') ||
@@ -68,7 +70,9 @@ class HttpClient
                     throw new Exception(__('wpDataTables was unable to read your Google Spreadsheet, as it\'s not been published correctly. <br/> You can publish it by going to <b>File ->Share -> Publish to the web</b> ', 'wpdatatables'));
                 }
                 $info = curl_getinfo($ch);
-                curl_close($ch);
+                if (PHP_VERSION_ID < 80000) {
+                    curl_close($ch);
+                }
     
                 if ($info['http_code'] === 404) {
                     return NULL;

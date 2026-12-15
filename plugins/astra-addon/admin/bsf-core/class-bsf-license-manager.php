@@ -147,7 +147,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 				'action'       => 'bsf_deactivate_license',
 				'purchase_key' => $license_key,
 				'product_id'   => $product_id,
-				'site_url'     => get_site_url(),
+				'site_url'     => bsf_get_site_url(),
 				'is_edd'       => $is_edd,
 				'referer'      => 'customer',
 			);
@@ -253,7 +253,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 				'user_email'               => $user_email,
 				'privacy_consent'          => $privacy_consent,
 				'terms_conditions_consent' => $terms_conditions_consent,
-				'site_url'                 => get_site_url(),
+				'site_url'                 => bsf_get_site_url(),
 				'is_edd'                   => $is_edd,
 				'referer'                  => 'customer',
 			);
@@ -449,7 +449,7 @@ if ( ! class_exists( 'BSF_License_Manager' ) ) {
 			$data = array(
 				'action'       => 'bsf_license_status',
 				'purchase_key' => $purchase_key,
-				'site_url'     => get_site_url(),
+				'site_url'     => bsf_get_site_url(),
 			);
 
 			$data     = apply_filters( 'bsf_license_status_args', $data );

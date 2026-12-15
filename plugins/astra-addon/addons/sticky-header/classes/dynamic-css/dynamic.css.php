@@ -893,6 +893,44 @@ function astra_ext_sticky_header_dynamic_css( $dynamic_css, $dynamic_css_filtere
 
 		$parse_css .= astra_parse_css( $sticky_builder_site_identity_css );
 
+		// An empty Sticky Header Margin side keeps the inherited margin; top also zeroes the rows' top margin, left/right skip Boxed and Padded layouts, which position the bar themselves.
+		$sticky_header_margin = astra_get_option( 'sticky-header-margin' );
+		$sticky_margin_media  = array(
+			'desktop' => '',
+			'tablet'  => astra_get_tablet_breakpoint(),
+			'mobile'  => astra_get_mobile_breakpoint(),
+		);
+		foreach ( $sticky_margin_media as $device => $max_width ) {
+			$sticky_vertical_css   = array();
+			$sticky_rows_css       = array();
+			$sticky_horizontal_css = array();
+			$sticky_margin_top     = astra_responsive_spacing( $sticky_header_margin, 'top', $device );
+			if ( '' !== $sticky_margin_top ) {
+				$sticky_vertical_css['margin-top'] = $sticky_margin_top;
+				$sticky_rows_css['margin-top']     = '0';
+			}
+			foreach ( array( 'left', 'right' ) as $side ) {
+				$sticky_margin = astra_responsive_spacing( $sticky_header_margin, $side, $device );
+				if ( '' !== $sticky_margin ) {
+					$sticky_horizontal_css[ 'margin-' . $side ] = $sticky_margin;
+				}
+			}
+			if ( ! empty( $sticky_horizontal_css ) ) {
+				$sticky_horizontal_css['right'] = '0';
+				$sticky_horizontal_css['width'] = 'auto';
+			}
+			$sticky_margin_css = array_filter(
+				array(
+					'.ast-hfb-header #ast-fixed-header.site-header' => $sticky_vertical_css,
+					'.ast-hfb-header #masthead #ast-fixed-header .ast-above-header-bar, .ast-hfb-header #masthead #ast-fixed-header .ast-primary-header-bar, .ast-hfb-header #masthead #ast-fixed-header .ast-below-header-bar' => $sticky_rows_css,
+					'.ast-hfb-header:not(.ast-box-layout):not(.ast-padded-layout) #ast-fixed-header.site-header' => $sticky_horizontal_css,
+				)
+			);
+			if ( ! empty( $sticky_margin_css ) ) {
+				$parse_css .= astra_parse_css( $sticky_margin_css, '', $max_width );
+			}
+		}
+
 		$num_of_header_menu = astra_addon_builder_helper()->num_of_header_menu;
 		for ( $index = 1; $index <= $num_of_header_menu; $index++ ) {
 

@@ -121,74 +121,54 @@ class LicenseService
         {
             return array(
                 'version'  => get_option('wdtVersion'),
-                'release_date' => '25.11.2026.',
+                'release_date' => '09.12.2026.',
                 'features' => [
-                    0 => [
-                        'text' => 'Added Tabella AI, an assistant in the redesigned admin that creates and edits tables and charts from a conversation. Every change is shown for review and saved only after you approve it.',
-                        'link' => ''
-                    ],
-                    1 => [
-                        'text' => 'Added a redesigned admin interface on all plugin pages, with light and dark mode. It is used by default and the classic design stays available through the Switch to classic link.',
-                        'link' => ''
-                    ],
-                    2 => [
-                        'text' => 'Added the Prism, Aurora and Editorial table skins.',
-                        'link' => ''
-                    ],
+                    // 0 => [
+                    //     'text' => 'Feature 1 description',
+                    //     'link' => '',
+                    // ],
                 ],
                 'improvements' => [
-                    0 => [
-                        'text' => 'Removed promotional banners from wpDataTables admin pages; only the license activation notice is shown.',
-                        'link' => ''
-                    ],
-                    1 => [
-                        'text' => 'The wdt_column_filter[N] URL parameter also works with a column position.',
-                        'link' => ''
-                    ],
-                    2 => [
-                        'text' => 'IvyForms entry creation date is shown and filtered in the site timezone.',
-                        'link' => ''
-                    ],
-                    3 => [
-                        'text' => 'The chart wizard no longer lists Simple tables as a data source.',
-                        'link' => ''
-                    ],
+                    // 0 => [
+                    //     'text' => 'Improvement 1',
+                    //     'link' => '',
+                    // ],
                 ],
                 'bugfixes' => [
                     0 => [
-                        'text' => 'Fixed a stored Cross-Site Scripting (XSS) vulnerability through IvyForms entry metadata and popovers, and updated the bundled Bootstrap JS to 3.4.1.',
+                        'text' => 'Fixed the checkbox filter so a cleared predefined value is not applied again after other values are selected.',
                         'link' => ''
                     ],
                     1 => [
-                        'text' => 'Fixed Excel and CSV files from a URL being saved in the working directory; they are loaded through a private temporary file.',
+                        'text' => 'Fixed Auto Update Cache so the cron job and the Auto Update URL refresh a cached table again.',
                         'link' => ''
                     ],
                     2 => [
-                        'text' => 'Fixed missing nonce and permission checks in the WP Posts and WooCommerce table wizard handlers.',
+                        'text' => 'Fixed CSV import of float values that use a thousands separator, so values such as 4.500 and 5.000 are stored correctly.',
                         'link' => ''
                     ],
                     3 => [
-                        'text' => 'Fixed a table shortcode initialising a lookalike table from the post content.',
+                        'text' => 'Fixed alignment issues in the redesigned admin that were reported after the 9.0 release.',
                         'link' => ''
                     ],
                     4 => [
-                        'text' => 'Fixed zero values written incorrectly in the minified front-end styles.',
+                        'text' => 'Fixed Tabella AI draft preview icons and controls, named cell errors, and the chat opening on the latest message.',
                         'link' => ''
                     ],
                     5 => [
-                        'text' => 'Fixed plugin uninstall not completing and leaving options and role capabilities behind, also on multisite networks.',
+                        'text' => 'Fixed a missing icon font in Folders, PHP 8.4 and 8.5 deprecation notices, and WooCommerce warnings on the Create a Table page.',
                         'link' => ''
                     ],
                     6 => [
-                        'text' => 'Fixed a JavaScript error on the Create a Chart page that opened a new chart in edit mode.',
+                        'text' => 'Fixed the Starter plan, which could not save Simple tables and broke on Highcharts charts.',
                         'link' => ''
                     ],
                     7 => [
-                        'text' => 'Fixed the WP Posts wizard preview not showing the selected custom field columns.',
+                        'text' => 'Fixed a column value conversion that continued after its database transaction could not start.',
                         'link' => ''
                     ],
                     8 => [
-                        'text' => 'Fixed PHP 8.4 deprecation notices in the webhooks constructors.',
+                        'text' => 'Fixed PHP 8.5 deprecations and fatals in charts, and WP Query and WooCommerce filters that failed when include IDs were stored as a comma-separated list or a post had no tags.',
                         'link' => ''
                     ],
                 ],

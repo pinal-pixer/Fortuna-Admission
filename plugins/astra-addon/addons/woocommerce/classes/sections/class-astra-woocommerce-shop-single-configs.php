@@ -636,12 +636,44 @@ if ( ! class_exists( 'Astra_Woocommerce_Shop_Single_Configs' ) ) {
 					'context'  => array(
 						astra_addon_builder_helper()->general_tab_config,
 						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[single-product-tabs-display]',
+							'operator' => '==',
+							'value'    => true,
+						),
+						array(
 							'setting'  => ASTRA_THEME_SETTINGS . '[single-product-tabs-layout]',
 							'operator' => '==',
 							'value'    => 'accordion',
 						),
 					),
 					'divider'  => array( 'ast_class' => 'ast-top-divider' ),
+				),
+
+				/**
+				 * Option: Expand the first accordion item on page load.
+				 */
+				array(
+					'name'        => ASTRA_THEME_SETTINGS . '[woo-accordion-expand-first]',
+					'default'     => astra_get_option( 'woo-accordion-expand-first' ),
+					'type'        => 'control',
+					'section'     => 'section-woo-shop-single',
+					'title'       => __( 'Expand First Item', 'astra-addon' ),
+					'description' => __( 'Show the first accordion item open when the page loads. Turn off to keep all items collapsed.', 'astra-addon' ),
+					'priority'    => 35,
+					'control'     => Astra_Theme_Extension::$switch_control,
+					'context'     => array(
+						astra_addon_builder_helper()->general_tab_config,
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[single-product-tabs-display]',
+							'operator' => '==',
+							'value'    => true,
+						),
+						array(
+							'setting'  => ASTRA_THEME_SETTINGS . '[single-product-tabs-layout]',
+							'operator' => '==',
+							'value'    => 'accordion',
+						),
+					),
 				),
 
 				/**

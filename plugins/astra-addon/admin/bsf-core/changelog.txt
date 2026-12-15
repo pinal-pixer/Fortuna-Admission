@@ -1,3 +1,6 @@
+### Version - 1.29.20
+# Fix: With WPML or Polylang set to a separate domain per language, a license check run from a secondary domain could show an active license as deactivated.
+
 ### Version - 1.29.19
 # Fix: A license check answered by a firewall or error page was read as "license invalid" and cached for six hours, so the product showed as deactivated while the key was still active.
 # Fix: An unreadable reply is no longer cached as an answer for six hours. The stored status is kept for an hour instead, so a passing glitch clears on the next check.

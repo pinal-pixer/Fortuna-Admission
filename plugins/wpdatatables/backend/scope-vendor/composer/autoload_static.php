@@ -4,7 +4,7 @@
 
 namespace WPDataTables\Vendor\Composer\Autoload;
 
-class ComposerStaticInit9003137b0a49864772b4e57f006f9020
+class ComposerStaticIniteadadfd7df450e89c659a78e99d4c639
 {
     public static $files = array (
         '08925158b6e81bdde1d695de10c1614d' => __DIR__ . '/..' . '/php-di/php-di/src/functions.php',
@@ -145,9 +145,9 @@ class ComposerStaticInit9003137b0a49864772b4e57f006f9020
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9003137b0a49864772b4e57f006f9020::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9003137b0a49864772b4e57f006f9020::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9003137b0a49864772b4e57f006f9020::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticIniteadadfd7df450e89c659a78e99d4c639::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticIniteadadfd7df450e89c659a78e99d4c639::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticIniteadadfd7df450e89c659a78e99d4c639::$classMap;
 
         }, null, ClassLoader::class);
     }

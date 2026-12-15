@@ -7,6 +7,8 @@
 
 namespace WPDataTables\Infrastructure\Excel;
 
+use WPDT\PhpOffice\PhpSpreadsheet\Cell\Cell;
+use WPDT\PhpOffice\PhpSpreadsheet\Cell\StringValueBinder;
 use WPDT\PhpOffice\PhpSpreadsheet\Reader\Csv;
 use WPDT\PhpOffice\PhpSpreadsheet\Reader\IReader;
 use WPDT\PhpOffice\PhpSpreadsheet\Reader\Ods;
@@ -108,7 +110,7 @@ class SpreadsheetReaderAdapter
                 throw new WDTException(esc_html__("File from provided URL is empty."));
             }
 
-            return $this->createReaderForFormat($format, $tempFileName)->load($tempFileName);
+            return $this->loadReader($this->createReaderForFormat($format, $tempFileName), $tempFileName);
         } finally {
             // Also removes a partial file left by a failed write
             if (file_exists($tempFileName)) {
@@ -142,6 +144,38 @@ class SpreadsheetReaderAdapter
                 return $objReader;
             default:
                 throw new WDTException('File format not supported!');
+        }
+    }
+
+    /**
+     * Load a workbook from an already configured reader.
+     *
+     * CSV cells stay as text. The default binder casts numeric-looking strings
+     * to floats, so "5.000" becomes 5 and "4.500" becomes 4.5. A later pass
+     * that treats "." as a thousands separator (number format 1.234,56) then
+     * stores 5 and 45. The previous binder is restored after the load so
+     * Excel/ODS readers in the same request keep numeric cells.
+     *
+     * @param IReader $reader
+     * @param string  $file
+     *
+     * @return Spreadsheet
+     */
+    public function loadReader(IReader $reader, $file)
+    {
+        $previousBinder = Cell::getValueBinder();
+        if ($reader instanceof Csv) {
+            $binder = new StringValueBinder();
+            // Keep real booleans and formulas; only stop numeric strings from being cast.
+            $binder->setBooleanConversion(false);
+            $binder->setFormulaConversion(false);
+            Cell::setValueBinder($binder);
+        }
+
+        try {
+            return $reader->load($file);
+        } finally {
+            Cell::setValueBinder($previousBinder);
         }
     }
 }

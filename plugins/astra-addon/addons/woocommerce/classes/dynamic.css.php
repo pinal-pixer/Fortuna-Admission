@@ -1820,6 +1820,13 @@ function astra_woocommerce_dynamic_css( $dynamic_css, $dynamic_css_filtered = ''
 				';
 			}
 
+			// Collapse inactive items before JS runs, so closed items don't flash open on page load.
+			$woo_tabs_accordion .= '
+				.woocommerce div.product.ast-product-tabs-layout-accordion .ast-accordion-content:not(.active) {
+					height: 0;
+				}
+			';
+
 			$css_output .= Astra_Enqueue_Scripts::trim_css( $woo_tabs_accordion );
 
 			// When accordion is inside summary section.
@@ -3966,6 +3973,10 @@ function astra_woocommerce_dynamic_css( $dynamic_css, $dynamic_css_filtered = ''
 					.ast-wooaccount-user-wrapper img {
 						-webkit-border-radius: 60px;
 						border-radius: 60px;
+					}
+					.ast-wooaccount-user-wrapper .ast-username {
+						min-width: 0;
+						overflow-wrap: anywhere;
 					}
 				';
 			}

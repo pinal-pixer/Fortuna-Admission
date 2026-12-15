@@ -68,7 +68,7 @@ class ExcelDataSource implements DataSourceInterface
                     throw new WDTException(esc_html__("File from provided URL is empty."));
                 $objPHPExcel = $this->reader->loadFromData($data, $format);
             } else {
-                $objPHPExcel = $objReader->load($xls_url);
+                $objPHPExcel = $this->reader->loadReader($objReader, $xls_url);
             }
             $objWorksheet = $objPHPExcel->getActiveSheet();
             $objWorksheet = apply_filters('wpdatatables_before_get_excel_headers', $objWorksheet, $table->getWpId(), $xls_url);

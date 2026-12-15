@@ -291,6 +291,7 @@ if ( ! class_exists( 'Astra_Ext_Woocommerce_Loader' ) ) {
 			$defaults['single-product-heading-tab-hover-color']  = '';
 			$defaults['single-product-heading-tab-active-color'] = '';
 			$defaults['single-product-tabs-layout']              = 'horizontal';
+			$defaults['woo-accordion-expand-first']              = true;
 			$defaults['single-product-up-sells-display']         = true;
 			$defaults['single-product-nav-style']                = 'disable';
 			$defaults['single-product-navigation-preview']       = false;

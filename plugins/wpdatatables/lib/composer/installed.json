@@ -214,17 +214,17 @@
         },
         {
             "name": "greenlion\/php-sql-parser",
-            "version": "v4.6.0",
-            "version_normalized": "4.6.0.0",
+            "version": "v4.7.0",
+            "version_normalized": "4.7.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/greenlion\/PHP-SQL-Parser.git",
-                "reference": "f0e4645eb1612f0a295e3d35bda4c7740ae8c366"
+                "reference": "0cd49149efc5868db9c32d1a09558ea516892586"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/greenlion\/PHP-SQL-Parser\/zipball\/f0e4645eb1612f0a295e3d35bda4c7740ae8c366",
-                "reference": "f0e4645eb1612f0a295e3d35bda4c7740ae8c366",
+                "url": "https:\/\/api.github.com\/repos\/greenlion\/PHP-SQL-Parser\/zipball\/0cd49149efc5868db9c32d1a09558ea516892586",
+                "reference": "0cd49149efc5868db9c32d1a09558ea516892586",
                 "shasum": ""
             },
             "require": {
@@ -233,9 +233,9 @@
             "require-dev": {
                 "analog\/analog": "^1.0.6",
                 "phpunit\/phpunit": "^9.5.13",
-                "squizlabs\/php_codesniffer": "^1.5.1"
+                "squizlabs\/php_codesniffer": "^2.8.1"
             },
-            "time": "2023-03-09T20:54:23+00:00",
+            "time": "2024-12-02T12:14:07+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -858,17 +858,17 @@
         },
         {
             "name": "symfony\/polyfill-mbstring",
-            "version": "v1.38.2",
-            "version_normalized": "1.38.2.0",
+            "version": "v1.43.3",
+            "version_normalized": "1.43.3.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/polyfill-mbstring.git",
-                "reference": "d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6"
+                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/polyfill-mbstring\/zipball\/d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6",
-                "reference": "d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/polyfill-mbstring\/zipball\/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
                 "shasum": ""
             },
             "require": {
@@ -881,7 +881,7 @@
             "suggest": {
                 "ext-mbstring": "For best performance"
             },
-            "time": "2026-05-27T06:59:30+00:00",
+            "time": "2026-10-28T09:35:49+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -922,7 +922,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https:\/\/github.com\/symfony\/polyfill-mbstring\/tree\/v1.38.2"
+                "source": "https:\/\/github.com\/symfony\/polyfill-mbstring\/tree\/v1.43.3"
             },
             "funding": [
                 {

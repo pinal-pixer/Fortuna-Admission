@@ -382,6 +382,22 @@ class DynamicContent {
 		// Retrieve the post meta values from the cache.
 		$meta = get_post_meta( $post_id );
 
+		if ( ! is_array( $meta ) ) {
+			return array();
+		}
+
+		// Security: this field is exposed on public REST post types, so it must not
+		// leak the meta of password-protected posts, nor any protected ('_'-prefixed)
+		// meta key (e.g. _edit_last, _uag_page_assets, other plugins' internals).
+		if ( post_password_required( $post_id ) ) {
+			return array();
+		}
+		foreach ( array_keys( $meta ) as $meta_key ) {
+			if ( is_protected_meta( (string) $meta_key, 'post' ) ) {
+				unset( $meta[ $meta_key ] );
+			}
+		}
+
 		return $meta;
 	}
 
@@ -389,12 +405,28 @@ class DynamicContent {
 	 * Get Post by ID
 	 *
 	 * @param object $request Rest API request param.
-	 * @return array|null
+	 * @return \WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function get_post_item( $request ) {
 		$post_id = (int) $request->get_param( 'ID' );
 		$post    = get_post( $post_id );
+
+		// Security: only return a post the current user is actually allowed to read,
+		// and never leak the stored password hash. Without this, a Contributor could
+		// read private posts, other authors' drafts and password-protected content
+		// (including post_password) through this editor-only endpoint.
+		if ( ! $post instanceof \WP_Post || ! current_user_can( 'read_post', $post_id ) ) {
+			return new \WP_REST_Response( null, 200 );
+		}
+		// S4b: capture the locked state BEFORE clearing post_password (post_password_required
+		// reads it), then withhold the body from anyone who cannot edit the post.
+		$hide_body           = post_password_required( $post ) && ! current_user_can( 'edit_post', $post_id );
+		$post->post_password = '';
+		if ( $hide_body ) {
+			$post->post_content = '';
+			$post->post_excerpt = '';
+		}
 		return new \WP_REST_Response( $post, 200 );
 	}
 
@@ -410,7 +442,17 @@ class DynamicContent {
 		$post_type = ( isset( $params['post_type'] ) ? $params['post_type'] : 'any' );
 		$search    = ( isset( $params['keyword'] ) ? $params['keyword'] : '' );
 		$limit     = ( isset( $params['limit'] ) ? intval( $params['limit'] ) : 5 );
-		$args      = array(
+
+		// Security: restrict searches to REST-visible post types so a caller cannot
+		// enumerate private types such as shop_coupon, while still letting the editor
+		// link picker reach legitimate types (posts, pages, reusable blocks, CPTs).
+		// Attachments are excluded so media is not injected into link results.
+		$allowed_types = array_diff( get_post_types( array( 'show_in_rest' => true ) ), array( 'attachment' ) );
+		if ( 'any' !== $post_type && ! in_array( $post_type, $allowed_types, true ) ) {
+			$post_type = array_values( $allowed_types );
+		}
+
+		$args = array(
 			'posts_per_page' => $limit,
 			'post_type'      => $post_type,
 		);
@@ -418,6 +460,26 @@ class DynamicContent {
 			$args['s'] = $search;
 		}
 		$response = get_posts( $args );
+
+		// Security: drop any result the current user is not allowed to read and never
+		// expose the stored password hash.
+		$response = array_values(
+			array_filter(
+				$response,
+				static function( $post ) {
+					return $post instanceof \WP_Post && current_user_can( 'read_post', $post->ID );
+				}
+			)
+		);
+		foreach ( $response as $post ) {
+			// S4b: capture locked state before clearing post_password.
+			$hide_body           = post_password_required( $post ) && ! current_user_can( 'edit_post', $post->ID );
+			$post->post_password = '';
+			if ( $hide_body ) {
+				$post->post_content = '';
+				$post->post_excerpt = '';
+			}
+		}
 
 		return new \WP_REST_Response( $response, 200 );
 	}
@@ -746,7 +808,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -768,7 +830,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -790,7 +852,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -812,7 +874,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -828,7 +890,7 @@ class DynamicContent {
 			case 'uagb/info-box':
 					// Link.
 				if ( isset( $dynamic_content_attr['ctaLink'] ) && $dynamic_content_attr['ctaLink']['enable'] ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['ctaLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['ctaLink'] ) );
 					$block_content  = preg_replace_callback(
 						'/(href)=("[^"]*")/U',
 						function ( $matches ) use ( $replace_string ) {
@@ -849,7 +911,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -862,7 +924,7 @@ class DynamicContent {
 
 				// Alt Text.
 				if ( isset( $dynamic_content_attr['imageAlt'] ) && $dynamic_content_attr['imageAlt']['enable'] ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['imageAlt'] );
+					$replace_string = esc_attr( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['imageAlt'] ) );
 					if ( is_string( $block_content ) ) {
 						$block_content = preg_replace_callback(
 							'/(alt)=("[^"]*")/U',
@@ -886,7 +948,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -908,7 +970,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -1013,7 +1075,7 @@ class DynamicContent {
 					break;
 				}
 				if ( isset( $dynamic_content_attr['htmlTagLink'] ) && $dynamic_content_attr['htmlTagLink']['enable'] ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['htmlTagLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['htmlTagLink'] ) );
 
 					$block_content = preg_replace_callback(
 						'/<a[^>]*class="spectra-container-link-overlay "[^>]*>.*?<\/a>/', // Define the regular expression pattern to match the anchor tag.
@@ -1034,7 +1096,7 @@ class DynamicContent {
 			case 'uagb/image':
 					// Alt Text.
 				if ( isset( $dynamic_content_attr['alt'] ) && $dynamic_content_attr['alt']['enable'] ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['alt'] );
+					$replace_string = esc_attr( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['alt'] ) );
 					$block_content  = preg_replace_callback(
 						'/(alt)=("[^"]*")/U',
 						function ( $matches ) use ( $replace_string ) {
@@ -1051,7 +1113,7 @@ class DynamicContent {
 					if ( ! is_string( $block_content ) ) {
 						break;
 					}
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['title'] );
+					$replace_string = esc_attr( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['title'] ) );
 					$block_content  = preg_replace_callback(
 						'/(title)=("[^"]*")/U',
 						function ( $matches ) use ( $replace_string ) {
@@ -1108,7 +1170,7 @@ class DynamicContent {
 
 				// Image link.
 				if ( true === Helper::has_enable_dynamic_content( $block_attr, 'bgImageLink' ) ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['bgImageLink'] ) );
 					$block_content  = preg_replace_callback(
 						"/<img\s[^>]*?src\s*=\s*['\"]([^'\"]*?)['\"][^>]*?>/U",
 						function ( $matches ) use ( $replace_string ) {
@@ -1145,7 +1207,7 @@ class DynamicContent {
 						return $block_content;
 					}
 
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['link'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['link'] ) );
 
 					if ( empty( $replace_string ) ) {
 						$block_content = '';
@@ -1172,7 +1234,7 @@ class DynamicContent {
 			case 'uagb/call-to-action':
 				// ctaLink.
 				if ( isset( $dynamic_content_attr['ctaLink'] ) && $dynamic_content_attr['ctaLink']['enable'] ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['ctaLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['ctaLink'] ) );
 					$block_content  = preg_replace_callback(
 						'/(href)=("[^"]*") class="uagb-cta__button-link-wrapper wp-block-button__link"/U',
 						function ( $matches ) use ( $replace_string ) {
@@ -1185,7 +1247,7 @@ class DynamicContent {
 
 				// secondCtaLink.
 				if ( isset( $dynamic_content_attr['secondCtaLink'] ) && $dynamic_content_attr['secondCtaLink']['enable'] ) {
-					$replace_string = Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['secondCtaLink'] );
+					$replace_string = esc_url( Helper::get_dynamic_content_from_dc_attributes( $dynamic_content_attr['secondCtaLink'] ) );
 					$block_content  = preg_replace_callback(
 						'/(href)=("[^"]*") class="uagb-cta-second__button wp-block-button__link"/U',
 						function ( $matches ) use ( $replace_string ) {
@@ -1769,14 +1831,21 @@ class DynamicContent {
 			case 'author_info':
 				$author_id = get_post_field( 'post_author', $post_id );
 				$meta_key  = 'custom_key' === $fields[2] ? $fields[3] : $fields[2];
-				if ( class_exists( 'ACF' ) ) {
-					$fields = get_field_objects( 'user_' . $author_id );
+				// Author meta for links: ACF value first (R1b), then an allowlist of safe fields
+				// (a denylist is bypassable via get_the_author_meta short names and 'data').
+				if ( class_exists( 'ACF' ) && function_exists( 'get_field_objects' ) ) {
+					$author_acf = get_field_objects( 'user_' . $author_id );
+					if ( is_array( $author_acf ) && isset( $author_acf[ $meta_key ] ) ) {
+						$link = get_field( $meta_key, 'user_' . $author_id );
+						break;
+					}
 				}
-				if ( isset( $fields[ $meta_key ] ) ) {
-					$value = get_field( $meta_key, 'user_' . $author_id );
-					$link  = $value;
+				$allowed_author_meta = [ 'display_name', 'first_name', 'last_name', 'description', 'url', 'user_url', 'nickname', 'email', 'user_email' ];
+				if ( ! in_array( $meta_key, $allowed_author_meta, true ) ) {
+					$link = '';
+					break;
 				}
-				$link = get_user_meta( absint( $author_id ), $meta_key, true );
+				$link = get_the_author_meta( $meta_key, absint( $author_id ) );
 				break;
 			case 'author_archive':
 					$author_id = get_post_field( 'post_author', $post_id );

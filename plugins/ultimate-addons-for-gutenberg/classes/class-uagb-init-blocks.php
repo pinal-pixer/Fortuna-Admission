@@ -1550,7 +1550,7 @@ class UAGB_Init_Blocks {
 			'image_sizes'                             => UAGB_Helper::get_image_sizes(),
 			'post_types'                              => UAGB_Helper::get_post_types(),
 			'uagb_ajax_nonce'                         => $uagb_ajax_nonce,
-			'uagb_svg_confirmation_nonce'             => current_user_can( 'edit_posts' ) ? wp_create_nonce( 'uagb_confirm_svg_nonce' ) : '',
+			'uagb_svg_confirmation_nonce'             => current_user_can( 'upload_files' ) ? wp_create_nonce( 'uagb_confirm_svg_nonce' ) : '',
 			'svg_confirmation'                        => current_user_can( 'edit_posts' ) ? get_option( 'spectra_svg_confirmation' ) : '',
 			'uagb_home_url'                           => home_url(),
 			'user_role'                               => $this->get_user_role(),
@@ -1746,6 +1746,9 @@ class UAGB_Init_Blocks {
 	 */
 	public function confirm_svg_upload() {
 		check_ajax_referer( 'uagb_confirm_svg_nonce', 'svg_nonce' );
+		if ( ! current_user_can( 'upload_files' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to perform this action.', 'ultimate-addons-for-gutenberg' ) ) );
+		}
 		if ( empty( $_POST['confirmation'] ) || 'yes' !== sanitize_text_field( $_POST['confirmation'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid request', 'ultimate-addons-for-gutenberg' ) ) );
 		}

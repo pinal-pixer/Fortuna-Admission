@@ -51,7 +51,7 @@ if ( ! class_exists( 'Astra_Addon_Beaver_Builder_Compatibility' ) ) {
 					// insert_layout() returns rendered output with its shortcodes expanded; no do_shortcode() over rendered output.
 					echo FLBuilderShortcodes::insert_layout( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted Beaver Builder rendered layout.
 						array(
-							'id' => $post_id,
+							'id' => $post_id, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Integer post ID passed to the trusted Beaver Builder layout renderer.
 						)
 					);
 				}

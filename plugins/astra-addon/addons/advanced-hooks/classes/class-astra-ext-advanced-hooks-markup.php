@@ -31,6 +31,17 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 		private $is_layout_content_in_process = false;
 
 		/**
+		 * Template id resolved for the current overriding-template request.
+		 *
+		 * Shared with the included template because WordPress's own template
+		 * include passes no arguments to the file.
+		 *
+		 * @since 4.13.14
+		 * @var int
+		 */
+		public static $overridden_template_id = 0;
+
+		/**
 		 *  Initiator
 		 */
 		public static function get_instance() {
@@ -179,12 +190,22 @@ if ( ! class_exists( 'Astra_Ext_Advanced_Hooks_Markup' ) ) {
 					return $template;
 				}
 
-				return astra_addon_get_template(
-					apply_filters( 'astra_addon_overriding_custom_template', 'advanced-hooks/template/dynamic-content.php' ),
-					array(
-						'template_id' => $post_id,
-					)
-				);
+				$template_name = apply_filters( 'astra_addon_overriding_custom_template', 'advanced-hooks/template/dynamic-content.php' );
+
+				// Reject traversal in the filtered name only; the astra_addon_locate_template filter can still rewrite the resolved path.
+				if ( ! is_string( $template_name ) || false !== strpos( $template_name, '..' ) ) {
+					return $template;
+				}
+
+				$located = astra_addon_locate_template( $template_name );
+				if ( ! is_file( $located ) ) {
+					return $template;
+				}
+
+				// Return the path so core include()s the template (keeps WP's style-hoist buffer); id rides the static since the include passes no args.
+				self::$overridden_template_id = $post_id;
+
+				return $located;
 			}
 
 			return $template;

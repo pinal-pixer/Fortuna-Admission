@@ -237,5 +237,11 @@ class AjaxHooks
         add_action('wp_ajax_wpdatatables_search_permission_users', array($this->permissionsController, 'searchPermissionUsers'));
 
         add_action('wp_ajax_wdtSaveDeactivationinfo', array($this->deactivationFeedbackController, 'saveDeactivationInfo'));
+
+        // Public cache auto-update URL (cron / admin-ajax, logged-out).
+        // WPDataTableCache is classmap-autoloaded, so this must run on every
+        // request. A call at the bottom of that file never runs unless something
+        // else loads the class first (WPDT-2340).
+        \WPDataTableCache::addAutoUpdateHooks();
     }
 }

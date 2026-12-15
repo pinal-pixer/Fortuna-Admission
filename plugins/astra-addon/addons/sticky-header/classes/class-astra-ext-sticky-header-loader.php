@@ -73,6 +73,8 @@ if ( ! class_exists( 'Astra_Ext_Sticky_Header_Loader' ) ) {
 				'mobile'  => '',
 			);
 
+			$defaults['sticky-header-margin'] = astra_addon_builder_helper()->default_responsive_spacing;
+
 			/**
 			 * Sticky Header
 			 */
