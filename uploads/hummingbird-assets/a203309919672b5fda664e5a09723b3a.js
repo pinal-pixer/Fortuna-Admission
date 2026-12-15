@@ -1,0 +1,2 @@
+/**handles:uag-script-3396**/
+document.addEventListener("DOMContentLoaded",function(){window.addEventListener("DOMContentLoaded",function(){UAGBModal.init(".uagb-block-4cd15152",!1,'{"modalTrigger":"custom-class","cssClass":"subscribe-newsletter","cssID":"","exitIntent":false,"showAfterSeconds":false,"noOfSecondsToShow":5,"enableCookies":false,"setCookiesOn":"close-action","hideForDays":2}')}),window.addEventListener("load",function(){UAGBButtonChild.init(".uagb-block-808946ba")})});
