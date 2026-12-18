@@ -326,92 +326,92 @@ $fa_prefill = array(
                 Harvard Business School
             </label>
             <label>
-                <input type="checkbox" name="business_schools[]" value="NYU Stern">
-                NYU Stern
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="London Business School">
-                London Business School
-            </label>
-            <label>
                 <input type="checkbox" name="business_schools[]" value="Stanford GSB">
                 Stanford GSB
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="Yale SOM">
-                Yale SOM
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="Cambridge Judge">
-                Cambridge Judge
             </label>
             <label>
                 <input type="checkbox" name="business_schools[]" value="Wharton">
                 Wharton
             </label>
             <label>
-                <input type="checkbox" name="business_schools[]" value="Dartmouth Tuck">
-                Dartmouth Tuck
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="Oxford Saïd">
-                Oxford Saïd
-            </label>
-            <label>
                 <input type="checkbox" name="business_schools[]" value="Columbia Business School">
                 Columbia Business School
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="Duke Fuqua">
-                Duke Fuqua
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="HEC Paris">
-                HEC Paris
             </label>
             <label>
                 <input type="checkbox" name="business_schools[]" value="MIT Sloan">
                 MIT Sloan
             </label>
             <label>
-                <input type="checkbox" name="business_schools[]" value="UCLA Anderson">
-                UCLA Anderson
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="IMD">
-                IMD
+                <input type="checkbox" name="business_schools[]" value="Northwestern Kellogg">
+                Northwestern Kellogg
             </label>
             <label>
                 <input type="checkbox" name="business_schools[]" value="Chicago Booth">
                 Chicago Booth
             </label>
             <label>
-                <input type="checkbox" name="business_schools[]" value="Cornell Johnson">
-                Cornell Johnson
+                <input type="checkbox" name="business_schools[]" value="NYU Stern">
+                NYU Stern
             </label>
             <label>
-                <input type="checkbox" name="business_schools[]" value="IESE">
-                IESE
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="Northwestern Kellogg">
-                Northwestern Kellogg
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="UVA Darden">
-                UVA Darden
-            </label>
-            <label>
-                <input type="checkbox" name="business_schools[]" value="IE">
-                IE
+                <input type="checkbox" name="business_schools[]" value="Dartmouth Tuck">
+                Dartmouth Tuck
             </label>
             <label>
                 <input type="checkbox" name="business_schools[]" value="UC Berkeley Haas">
                 UC Berkeley Haas
             </label>
             <label>
+                <input type="checkbox" name="business_schools[]" value="Yale SOM">
+                Yale SOM
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="UVA Darden">
+                UVA Darden
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="Duke Fuqua">
+                Duke Fuqua
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="UCLA Anderson">
+                UCLA Anderson
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="Cornell Johnson">
+                Cornell Johnson
+            </label>
+            <label>
                 <input type="checkbox" name="business_schools[]" value="INSEAD">
                 INSEAD
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="London Business School">
+                London Business School
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="Cambridge Judge">
+                Cambridge Judge
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="Oxford Saïd">
+                Oxford Saïd
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="HEC Paris">
+                HEC Paris
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="IESE">
+                IESE
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="IE">
+                IE
+            </label>
+            <label>
+                <input type="checkbox" name="business_schools[]" value="IMD">
+                IMD
             </label>
             <label>
                 <input type="checkbox" name="business_schools[]" value="Other">
