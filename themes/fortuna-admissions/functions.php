@@ -2112,11 +2112,13 @@ function mba_full_consultation_submit_ab() {
         ? fa_ab_sanitize_variation( wp_unslash($_POST['ab_variation']) )
         : 'A';
 
-    // Variation B: if the visitor's country is eligible, resolve the coach's
-    // Appointlet URL so Podio sees who was routed and the front-end can
-    // render the calendar in place of the standard thank-you redirect.
-    // Everyone else falls through to the control flow (no calendar_url in the
-    // response → JS redirects as before).
+    // Variation B: if the visitor's country is on the test-path list (see
+    // fa_ab_test_path_countries_by_coach() in inc/ab-testing.php), resolve
+    // that country's coach (Matt or Leonie) and their Appointlet URL so Podio
+    // sees who was routed and the front-end can render the calendar in place
+    // of the standard thank-you redirect. Every other country falls through to
+    // the control flow (no calendar_url in the response → JS redirects as
+    // before).
     $ab_coach_name   = '';
     $ab_calendar_url = '';
 
